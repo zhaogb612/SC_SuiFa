@@ -11,10 +11,98 @@
 
 ### 计划中
 
-- P3 剩余：人物详情页、搜索页、新增/编辑页、24 个 SVG 图标
 - P5：普通日记与加密日记
 - P6：动效、空态与数据备份导出
 - P4 剩余：WorkManager 每日补排程、BootReceiver 开机恢复、通知点击路由
+- P3 剩余：合集/分组视图、搜索历史
+
+---
+
+## [0.8.0] — 2026-11-22
+
+**主题：P3 核心界面完成，应用首次具备完整使用流程**
+
+至此，用户已经可以：搜索角色 → 添加 → 查看倒计时 → 编辑 → 删除。
+配合 P4 的提醒系统，应用已可作为日常工具使用。
+
+### 新增
+
+- **`lib/features/home/add_person_page.dart`** — 添加人物
+  - 搜索内置数据集（中文 / 拼音 / 日文 / 罗马音均可）
+  - 搜索无结果时引导手动录入
+  - 一键添加，自动带默认提醒规则
+
+- **`lib/features/home/person_edit_page.dart`** — 新增 / 编辑人物
+  - 同一页面兼顾新建与编辑
+  - 类型切换（动漫角色 / 身边的人）
+  - 月日下拉选择，切换月份时自动修正非法日期（如 4/31）
+  - 2/29 生日时提示「平年按 2/28 提醒」
+  - 删除需二次确认
+
+- **`lib/features/home/person_detail_page.dart`** — 人物详情
+  - 大号倒计时（当天显示蛋糕图标而非「0 天」）
+  - 生日 + 星座
+  - 提醒规则列表（显示启用/停用状态）
+  - 编辑入口
+
+- **`lib/features/settings/settings_page.dart`** — 设置页
+  - 提醒 / 数据 / 关于 三个分组
+  - 显示数据集版本与条目数
+
+- **`lib/core/router/app_router.dart`** 重写
+  - 改用 `StatefulShellRoute.indexedStack`，三个 Tab 各自保留导航栈
+  - 在生日簿点进详情后切到设置再切回，仍在详情页
+
+- **`assets/icons/`** — 24 个 SVG 图标
+  - 由 `scripts/gen-icons.ps1` 统一生成，非手工绘制
+  - 统一规格：24×24 视口、1.5 描边、圆角端点、`currentColor`
+  - 已验证全部打包进 APK
+
+- **`scripts/gen-icons.ps1`** — 图标生成脚本
+  - 用脚本生成为保证 24 个图标的风格完全一致
+  - 调整风格时只改脚本一处
+
+### 变更
+
+- `CharacterRecordView` 补充 `month` / `day` / `source` 字段
+  （添加人物时需要它们构造 `Person`）
+
+### 修复
+
+- `app_router.dart` 中 3 处硬编码颜色 `Color(0xFF2E6BE6)`，
+  改用 `AppColors.primary` 令牌（由 design-guard 捕获）
+- 新页面遗漏 `core/providers.dart` 导入，导致
+  `personRepositoryProvider` 未定义
+
+### 验证结果
+
+| 项目 | 结果 |
+|---|---|
+| `flutter analyze` | ✅ 无 error（68 issues 均为 info/warning） |
+| `flutter test --no-test-assets` | ✅ 158 个测试全部通过 |
+| `flutter build apk --debug` | ✅ 构建成功（21 秒） |
+| SVG 图标打包 | ✅ 24 个全部在 APK 内 |
+| design-guard | ✅ 通过（39 个文件） |
+
+### 当前应用能力
+
+```
+搜索「雷姆」→ 添加 → 首页显示「还有 N 天」
+              ↓
+            点进详情 → 大号倒计时 + 星座 + 提醒规则
+              ↓
+            编辑 → 改生日 / 备注 / 类型
+              ↓
+            删除（二次确认）
+```
+
+### 尚未完成
+
+- 日记模块（P5）
+- 数据导出 / 导入（P6）
+- 通知点击跳转（payload 已生成，路由未接）
+- WorkManager 与 BootReceiver（P4 剩余）
+- 24 个图标的视觉校正（当前是几何图形，未做像素级打磨）
 
 ---
 

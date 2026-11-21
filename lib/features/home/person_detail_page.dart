@@ -1,0 +1,258 @@
+/// 人物详情页。
+///
+/// 展示头像、倒计时、生日、星座与提醒规则。
+/// 这是用户最常停留的页面，也是「距生日还有多少天」的核心展示处。
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_sizes.dart';
+import '../../core/providers.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/birthday_calculator.dart';
+import '../../domain/models/birthday_countdown.dart';
+import '../../domain/models/person.dart';
+import '../../domain/models/reminder_rule.dart';
+import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_widgets.dart';
+import 'home_providers.dart';
+import 'person_edit_page.dart';
+
+/// 人物详情页。
+class PersonDetailPage extends ConsumerWidget {
+  /// 创建页面。
+  const PersonDetailPage({required this.personId, super.key});
+
+  /// 人物 ID。
+  final int personId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncPerson = ref.watch(personDetailProvider(personId));
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: AppIconButton(
+          assetPath: AppIcons.arrowLeft,
+          semanticLabel: '返回',
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        actions: [
+          AppIconButton(
+            assetPath: AppIcons.edit,
+            semanticLabel: '编辑',
+            onPressed: () async {
+              final changed = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => PersonEditPage(personId: personId),
+                ),
+              );
+              if (changed == true) {
+                ref.invalidate(personDetailProvider(personId));
+                ref.invalidate(personListProvider);
+              }
+            },
+          ),
+        ],
+      ),
+      body: asyncPerson.when(
+        data: (person) {
+          if (person == null) {
+            return const EmptyState(
+              iconPath: AppIcons.user,
+              title: '找不到这个人',
+              description: '可能已被删除',
+            );
+          }
+          return _buildContent(context, ref, person);
+        },
+        loading: () => const LoadingState(),
+        error: (e, _) => ErrorState(
+          message: '读取失败',
+          onRetry: () => ref.invalidate(personDetailProvider(personId)),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, WidgetRef ref, Person person) {
+    final days = BirthdayCalculator.daysUntil(
+      month: person.birthMonth,
+      day: person.birthDay,
+    );
+    final countdown = BirthdayCountdown.fromDays(days);
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      children: [
+        const SizedBox(height: AppSpacing.lg),
+        Center(
+          child: AppAvatar(
+            name: person.displayName,
+            size: AppSizes.avatarLg,
+            imagePath: person.avatarPath,
+            imageUrl: person.avatarUrl,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Center(
+          child: Text(
+            person.displayName,
+            style: AppTextStyles.h1,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        if (person.originalName != null) ...[
+          const SizedBox(height: AppSpacing.xxs),
+          Center(
+            child: Text(
+              person.originalName!,
+              style: AppTextStyles.caption,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.xxl),
+        _buildCountdown(countdown),
+        const SizedBox(height: AppSpacing.lg),
+        _buildBirthdayInfo(person),
+        if (person.note != null && person.note!.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          _buildNote(person.note!),
+        ],
+        const SizedBox(height: AppSpacing.xxl),
+        Text('提醒', style: AppTextStyles.h3),
+        const SizedBox(height: AppSpacing.md),
+        _buildRules(ref, person),
+        const SizedBox(height: AppSpacing.xxl),
+      ],
+    );
+  }
+
+  /// 倒计时（页面视觉焦点）。
+  Widget _buildCountdown(BirthdayCountdown countdown) {
+    final isToday = countdown.isToday;
+
+    return Center(
+      child: Column(
+        children: [
+          Text(
+            isToday ? '今天生日' : '距下次生日',
+            style: AppTextStyles.caption,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (isToday)
+            AppIcon(
+              AppIcons.cake,
+              size: 64,
+              color: AppColors.primary,
+              semanticLabel: '生日',
+            )
+          else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '${countdown.days}',
+                  style: AppTextStyles.display.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text('天', style: AppTextStyles.h3),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBirthdayInfo(Person person) {
+    final zodiac = BirthdayCalculator.zodiacSign(
+      person.birthMonth,
+      person.birthDay,
+    );
+
+    return Center(
+      child: Text(
+        '${person.birthdayLabel} · $zodiac',
+        style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+      ),
+    );
+  }
+
+  Widget _buildNote(String note) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Text(note, style: AppTextStyles.body),
+    );
+  }
+
+  Widget _buildRules(WidgetRef ref, Person person) {
+    final asyncRules = ref.watch(personRulesProvider(person.id));
+
+    return asyncRules.when(
+      data: (rules) {
+        if (rules.isEmpty) {
+          return Text('尚未设置提醒', style: AppTextStyles.caption);
+        }
+        return Column(
+          children: [
+            for (final rule in rules) _RuleTile(rule: rule),
+          ],
+        );
+      },
+      loading: () => const Padding(
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: LoadingState(message: ''),
+      ),
+      error: (_, __) => Text('读取提醒失败', style: AppTextStyles.caption),
+    );
+  }
+}
+
+/// 单条提醒规则展示。
+class _RuleTile extends StatelessWidget {
+  const _RuleTile({required this.rule});
+
+  final ReminderRule rule;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          AppIcon(
+            AppIcons.bell,
+            size: 18,
+            color: rule.enabled
+                ? AppColors.primary
+                : AppColors.textDisabled,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              rule.label,
+              style: AppTextStyles.body.copyWith(
+                color: rule.enabled
+                    ? AppColors.textPrimary
+                    : AppColors.textDisabled,
+              ),
+            ),
+          ),
+          if (!rule.enabled)
+            Text('已关闭', style: AppTextStyles.label),
+        ],
+      ),
+    );
+  }
+}

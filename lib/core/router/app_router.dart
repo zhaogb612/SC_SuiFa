@@ -1,39 +1,37 @@
-/// 应用路由表。
+/// 应用路由表与主框架。
 ///
-/// 使用 go_router 的声明式路由。
-///
-/// 路由命名约定：路径使用 kebab-case，名称使用 camelCase。
-/// 页面跳转统一通过 [AppRoutes] 常量与 [AppRouter] 完成。
+/// 三个 Tab（生日簿 / 日记 / 设置）使用 [StatefulShellRoute]，
+/// 各自保留独立的导航栈。
 library;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/home/add_person_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/home/person_detail_page.dart';
+import '../../features/home/person_edit_page.dart';
 import '../../features/settings/permissions_page.dart';
+import '../../features/settings/settings_page.dart';
+import '../constants/app_colors.dart';
+import '../../shared/widgets/app_icon.dart';
 
 /// 路由路径常量。
 abstract final class AppRoutes {
   /// 首页（生日簿）。
   static const String home = '/';
 
+  /// 添加人物。
+  static const String addPerson = '/add';
+
   /// 人物详情。
   static const String personDetail = '/person/:id';
-
-  /// 新增人物。
-  static const String personCreate = '/person/new';
 
   /// 编辑人物。
   static const String personEdit = '/person/:id/edit';
 
-  /// 搜索角色。
-  static const String search = '/search';
-
   /// 日记列表。
   static const String diary = '/diary';
-
-  /// 日记编辑。
-  static const String diaryEdit = '/diary/:id/edit';
 
   /// 设置。
   static const String settings = '/settings';
@@ -48,84 +46,80 @@ abstract final class AppRoutes {
   static String personEditOf(int id) => '/person/$id/edit';
 }
 
-/// 路由构建器。
-///
-/// 顶部导航（3 个 Tab）使用 go_router 的 StatefulShellRoute，
-/// 以保留各 Tab 的独立导航栈。
+/// 路由构建。
 abstract final class AppRouter {
   /// 创建路由实例。
   ///
-  /// 各 Tab 的页面在 P3 后续阶段补齐；
-  /// 当前首页已实现，其余为占位。
+  /// 使用 [StatefulShellRoute] 让三个 Tab 各自保留独立导航栈。
   static GoRouter create() {
     return GoRouter(
       initialLocation: AppRoutes.home,
       routes: [
-        GoRoute(
-          path: AppRoutes.home,
-          name: 'home',
-          builder: (context, state) => HomePage(
-            onAddPerson: () => context.push(AppRoutes.search),
-            onOpenPerson: (id) =>
-                context.push(AppRoutes.personDetailOf(id)),
-          ),
-          routes: [
-            GoRoute(
-              path: 'person/new',
-              name: 'personCreate',
-              builder: (context, state) => const _PlaceholderPage(
-                title: '添加人物',
-              ),
-            ),
-            GoRoute(
-              path: 'person/:id',
-              name: 'personDetail',
-              builder: (context, state) => _PlaceholderPage(
-                title: '人物详情 #${state.pathParameters['id']}',
-              ),
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, navigationShell) =>
+              AppShell(navigationShell: navigationShell),
+          branches: [
+            // ── Tab 1：生日簿 ────────────────────────────────
+            StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: 'edit',
-                  name: 'personEdit',
-                  builder: (context, state) => _PlaceholderPage(
-                    title: '编辑人物 #${state.pathParameters['id']}',
+                  path: AppRoutes.home,
+                  builder: (context, state) => HomePage(
+                    onAddPerson: () => context.push(AppRoutes.addPerson),
+                    onOpenPerson: (id) =>
+                        context.push(AppRoutes.personDetailOf(id)),
                   ),
+                  routes: [
+                    GoRoute(
+                      path: 'add',
+                      builder: (context, state) => const AddPersonPage(),
+                    ),
+                    GoRoute(
+                      path: 'person/:id',
+                      builder: (context, state) => PersonDetailPage(
+                        personId: int.parse(state.pathParameters['id']!),
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: 'edit',
+                          builder: (context, state) => PersonEditPage(
+                            personId:
+                                int.parse(state.pathParameters['id']!),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),
-            GoRoute(
-              path: 'search',
-              name: 'search',
-              builder: (context, state) =>
-                  const _PlaceholderPage(title: '搜索角色'),
+
+            // ── Tab 2：日记（P5 待实现）────────────────────
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.diary,
+                  builder: (context, state) =>
+                      const _PlaceholderPage(title: '日记'),
+                ),
+              ],
             ),
-          ],
-        ),
-        GoRoute(
-          path: AppRoutes.diary,
-          name: 'diary',
-          builder: (context, state) =>
-              const _PlaceholderPage(title: '日记'),
-          routes: [
-            GoRoute(
-              path: ':id/edit',
-              name: 'diaryEdit',
-              builder: (context, state) => _PlaceholderPage(
-                title: '编辑日记 #${state.pathParameters['id']}',
-              ),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: AppRoutes.settings,
-          name: 'settings',
-          builder: (context, state) =>
-              const _PlaceholderPage(title: '设置'),
-          routes: [
-            GoRoute(
-              path: 'permissions',
-              name: 'permissions',
-              builder: (context, state) => const PermissionsPage(),
+
+            // ── Tab 3：设置 ─────────────────────────────────
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.settings,
+                  builder: (context, state) => const SettingsPage(),
+                  routes: [
+                    GoRoute(
+                      path: 'permissions',
+                      builder: (context, state) =>
+                          const PermissionsPage(),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),
@@ -136,7 +130,7 @@ abstract final class AppRouter {
   }
 }
 
-/// 占位页面。P3 阶段会被真实页面替换。
+/// 占位页面（P5 完成后移除）。
 class _PlaceholderPage extends StatelessWidget {
   const _PlaceholderPage({required this.title});
 
@@ -147,11 +141,77 @@ class _PlaceholderPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: Center(
-        child: Text(
-          title,
-          style: Theme.of(context).textTheme.bodyLarge,
-          textAlign: TextAlign.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const AppIcon(AppIcons.notebook, size: 64),
+            const SizedBox(height: 16),
+            Text(title, style: Theme.of(context).textTheme.bodyLarge),
+            const SizedBox(height: 8),
+            Text(
+              '即将支持',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// 底部导航框架。
+///
+/// 用 [StatefulShellRoute] 让三个 Tab 各自保留导航栈——
+/// 例如在生日簿里点进详情后切到设置，再切回来仍在详情页。
+class AppShell extends StatelessWidget {
+  /// 创建框架。
+  const AppShell({required this.navigationShell, super.key});
+
+  /// 导航状态。
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: navigationShell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: (index) {
+          // initialLocation: true 表示再次点击当前 Tab 时回到根页面
+          navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          );
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: AppIcon(AppIcons.cake, size: 24),
+            selectedIcon: AppIcon(
+              AppIcons.cake,
+              size: 24,
+              color: AppColors.primary,
+            ),
+            label: '生日簿',
+          ),
+          NavigationDestination(
+            icon: AppIcon(AppIcons.notebook, size: 24),
+            selectedIcon: AppIcon(
+              AppIcons.notebook,
+              size: 24,
+              color: AppColors.primary,
+            ),
+            label: '日记',
+          ),
+          NavigationDestination(
+            icon: AppIcon(AppIcons.settings, size: 24),
+            selectedIcon: AppIcon(
+              AppIcons.settings,
+              size: 24,
+              color: AppColors.primary,
+            ),
+            label: '设置',
+          ),
+        ],
       ),
     );
   }

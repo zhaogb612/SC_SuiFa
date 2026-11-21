@@ -104,6 +104,9 @@ class CharacterRecordView {
     required this.aliases,
     required this.avatar,
     required this.birthdayLabel,
+    required this.month,
+    required this.day,
+    this.source,
   });
 
   /// 复合 ID。
@@ -124,6 +127,15 @@ class CharacterRecordView {
   /// 「M 月 D 日」格式化生日。
   final String birthdayLabel;
 
+  /// 出生月份。添加人物时需要用它构造 Person。
+  final int month;
+
+  /// 出生日。
+  final int day;
+
+  /// 数据来源标识（`bgm` / `anilist`）。
+  final String? source;
+
   /// 从数据集记录构造。
   factory CharacterRecordView.fromRecord(CharacterRecord rec) {
     return CharacterRecordView(
@@ -133,6 +145,9 @@ class CharacterRecordView {
       aliases: rec.aliases,
       avatar: rec.avatar,
       birthdayLabel: '${rec.month} 月 ${rec.day} 日',
+      month: rec.month,
+      day: rec.day,
+      source: rec.source,
     );
   }
 }
