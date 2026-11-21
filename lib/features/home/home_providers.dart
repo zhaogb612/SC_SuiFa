@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/utils/birthday_calculator.dart';
 import '../../data/services/character_dataset.dart';
+import '../../data/services/remote_character_service.dart';
 import '../../domain/models/birthday_countdown.dart';
 import '../../domain/models/person.dart';
 import '../../domain/models/reminder_rule.dart';
@@ -78,17 +79,110 @@ final personListWithCountdownProvider =
   });
 });
 
-/// 搜索角色（本地数据集）。
+/// 搜索角色。
 ///
-/// 空关键字返回空列表，避免无意义的全量扫描。
+/// 策略（按 `remote_character_service.dart` 的设计）：
+/// 1. 先查本地数据集（约 600 条，毫秒级、离线可用）
+/// 2. 本地**完全无结果**且用户输入非空时，才走线上兜底
+/// 3. 线上结果同样做相关性过滤，避免返回无关热门角色
+///
+/// 返回的是组合结果，UI 可据此显示「本地」/「线上」分区。
 final characterSearchProvider =
-    Provider.family<List<CharacterRecordView>, String>((ref, keyword) {
-  if (keyword.trim().isEmpty) return const [];
+    FutureProvider.family<SearchOutcome, String>((ref, keyword) async {
+  final trimmed = keyword.trim();
+  if (trimmed.isEmpty) {
+    return const SearchOutcome(
+      local: [],
+      remote: [],
+      state: SearchState.idle,
+    );
+  }
+
   final dataset = ref.watch(characterDatasetProvider);
-  final records = dataset.search(keyword, limit: 30);
-  return records
-      .map<CharacterRecordView>(CharacterRecordView.fromRecord)
+
+  // 本地搜索
+  final localHits = dataset
+      .search(trimmed, limit: 30)
+      .map(CharacterRecordView.fromRecord)
       .toList();
+
+  if (localHits.isNotEmpty) {
+    return SearchOutcome(
+      local: localHits,
+      remote: const [],
+      state: SearchState.localOnly,
+    );
+  }
+
+  // 本地无结果 → 线上兜底
+  final remote = ref.watch(remoteCharacterServiceProvider);
+  try {
+    final result = await remote.search(trimmed, localDataset: dataset);
+    return SearchOutcome(
+      local: const [],
+      remote: result.records
+          .map(CharacterRecordView.fromRecord)
+          .toList(),
+      state: result.records.isEmpty
+          ? SearchState.notFound
+          : SearchState.remoteOnly,
+      remoteError: result.error,
+    );
+  } catch (e) {
+    return SearchOutcome(
+      local: const [],
+      remote: const [],
+      state: SearchState.notFound,
+      remoteError: '线上搜索失败：$e',
+    );
+  }
+});
+
+/// 搜索状态的来源。
+enum SearchState {
+  /// 未输入。
+  idle,
+
+  /// 只命中本地。
+  localOnly,
+
+  /// 本地无，线上命中。
+  remoteOnly,
+
+  /// 都没找到。
+  notFound,
+}
+
+/// 一次搜索的完整结果。
+class SearchOutcome {
+  /// 创建结果。
+  const SearchOutcome({
+    required this.local,
+    required this.remote,
+    required this.state,
+    this.remoteError,
+  });
+
+  /// 本地命中的角色。
+  final List<CharacterRecordView> local;
+
+  /// 线上查到的角色。
+  final List<CharacterRecordView> remote;
+
+  /// 结果来源状态。
+  final SearchState state;
+
+  /// 线上搜索的错误信息（若有）。
+  final String? remoteError;
+
+  /// 是否为空。
+  bool get isEmpty => local.isEmpty && remote.isEmpty;
+}
+
+/// 线上角色搜索服务。
+final remoteCharacterServiceProvider =
+    Provider<RemoteCharacterService>((ref) {
+  return const AniListSearchService();
 });
 
 /// 搜索结果中使用的视图对象。
