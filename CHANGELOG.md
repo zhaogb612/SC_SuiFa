@@ -12,8 +12,83 @@
 ### 计划中
 
 - P6：动效、数据导出 / 导入
-- P5 剩余：把 `InMemoryEncryptedDiaryRepository` 换成真正加密的实现
 - P4 剩余：WorkManager 每日补排程、BootReceiver 开机恢复、通知点击路由
+- 加密日记：`changePassword` 尚未实现（需重新加密整库）
+- UI 层尚未全部切到 `DiaryUnlockService`（加密日记页已切）
+
+---
+
+## [0.10.0] — 2026-11-22
+
+**主题：持久化落地——数据真正写入 SQLite**
+
+此前所有数据都存在内存中，关闭应用即丢失。本次完成落盘。
+
+### 新增
+
+- **`lib/data/repositories/drift_person_repository.dart`** — 人物落盘
+  - 完整的 CRUD + 按生日排序 + 搜索
+  - **创建时在事务中同时写入人物与默认提醒规则**，
+    避免「人物建好了但提醒没建」的中间状态
+  - 依赖外键 `ON DELETE CASCADE` 实现级联删除
+
+- **`lib/data/repositories/drift_diary_repository.dart`** — 日记落盘
+  - `DriftDiaryRepository`：普通日记，存于 `app_data.db`
+  - `DriftEncryptedDiaryRepository`：加密日记，存于加密库
+  - 加密日记库**不随应用启动打开**，进入模块时才解锁
+
+- **`lib/data/repositories/diary_unlock_service.dart`** — 解锁服务
+  - 集中处理「生成盐 → PBKDF2 派生 → 打开加密库 → 持久化盐与校验值」
+  - **不存储主密钥本身**：主密钥每次由密码重新派生，不落盘。
+    这样即使 secure storage 被读取，攻击者也拿不到密钥
+  - 写入顺序有讲究：先建库成功再存盐，
+    避免留下「有密码但没有库」的坏状态
+
+- **`lib/data/services/secure_storage_service.dart`** — 完整实现
+  - `FlutterSecureStorageService`：真实实现（Keystore 后端）
+  - `InMemorySecureStorageService`：测试用，不涉平台通道
+
+### 测试
+
+新增 **28 个测试**（总计 **214 个**，全部通过）：
+
+| 分组 | 覆盖重点 |
+|---|---|
+| 人物持久化 | CRUD、别名/备注往返、**外键级联删除**、排序、搜索 |
+| 提醒规则 | 增删改、按提前天数排序 |
+| 日记持久化 | CRUD、日期格式、心情往返、搜索 |
+| 数据确在 SQLite | **绕过仓储直接查表**，确认数据真在数据库里 |
+
+关键验证点：
+
+- `expect(rows.first.entryDate, '2026-03-05')` — 确认日期真的存为
+  `YYYY-MM-DD` 文本而非时间戳
+- `expect(rules, isEmpty)` after delete — 确认 `ON DELETE CASCADE` 生效
+- 换一个仓储实例查同一个库 — 确认数据在数据库而非仓储对象内
+
+### 变更
+
+- `main.dart` 改用 `AppDatabase` + 三个 drift 仓储，
+  不再使用内存实现
+- 加密日记页改调 `DiaryUnlockService`，不再直接接触仓储的加密方法
+
+### 重要更正
+
+上一版 CHANGELOG 说「加密尚未接入真实数据库」——
+现在 `DriftEncryptedDiaryRepository` 已基于
+`EncryptedDatabaseManager` 实现，加密库的打开/关闭由
+`DiaryUnlockService` 驱动。
+
+但**仍未在真机上验证**：内存数据库中测的是普通日记仓储，
+加密库的真实读写需要真机（依赖 sqlite3mc 原生库）。
+
+### 验证结果
+
+| 项目 | 结果 |
+|---|---|
+| `flutter analyze` | ✅ 无 error（97 issues 均为 info/warning） |
+| `flutter test --no-test-assets` | ✅ **214 个测试全部通过** |
+| `flutter build apk --debug` | ✅ 构建成功（42 秒） |
 
 ---
 

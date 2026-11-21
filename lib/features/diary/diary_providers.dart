@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../data/repositories/diary_repository.dart';
+import '../../data/repositories/diary_unlock_service.dart';
+import '../../data/services/secure_storage_service.dart';
 import '../../domain/models/diary_entry.dart';
 
 /// 普通日记仓储。
@@ -19,6 +21,23 @@ final encryptedDiaryRepositoryProvider =
     Provider<EncryptedDiaryRepository>((ref) {
   throw UnimplementedError(
     'encryptedDiaryRepositoryProvider 必须在 main() 中注入。',
+  );
+});
+
+/// 安全存储服务。
+final secureStorageServiceProvider = Provider<SecureStorageService>((ref) {
+  throw UnimplementedError(
+    'secureStorageServiceProvider 必须在 main() 中注入。',
+  );
+});
+
+/// 加密日记解锁服务。
+///
+/// 封装「密钥派生 → 存取 secure storage → 打开加密库」的完整流程。
+/// UI 只依赖它，不直接接触 PBKDF2 或 secure storage 细节。
+final diaryUnlockServiceProvider = Provider<DiaryUnlockService>((ref) {
+  throw UnimplementedError(
+    'diaryUnlockServiceProvider 必须在 main() 中注入。',
   );
 });
 

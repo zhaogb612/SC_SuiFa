@@ -67,7 +67,7 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
           onPressed: () async {
             // 返回时自动上锁
             if (_unlocked) {
-              await ref.read(encryptedDiaryRepositoryProvider).lock();
+              await ref.read(diaryUnlockServiceProvider).lock();
             }
             if (context.mounted) Navigator.of(context).maybePop();
           },
@@ -212,7 +212,7 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
     });
 
     try {
-      await ref.read(encryptedDiaryRepositoryProvider).setupPassword(password);
+      await ref.read(diaryUnlockServiceProvider).setupPassword(password);
       if (!mounted) return;
       setState(() {
         _unlocked = true;
@@ -289,7 +289,7 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
     });
 
     try {
-      await ref.read(encryptedDiaryRepositoryProvider).unlock(password);
+      await ref.read(diaryUnlockServiceProvider).unlock(password);
       _lockController.recordSuccess();
       if (!mounted) return;
       _passwordController.clear();
@@ -316,7 +316,7 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
   }
 
   Future<void> _lockNow() async {
-    await ref.read(encryptedDiaryRepositoryProvider).lock();
+    await ref.read(diaryUnlockServiceProvider).lock();
     if (!mounted) return;
     _passwordController.clear();
     setState(() {
