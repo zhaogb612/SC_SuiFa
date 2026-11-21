@@ -3,20 +3,24 @@
 /// 职责仅限于：
 /// 1. 绑定 Flutter 引擎
 /// 2. 初始化时区数据库
-/// 3. 初始化通知插件
-/// 4. 装载 ProviderScope
+/// 3. 加载内置数据集
+/// 4. 装配依赖并启动 UI
 ///
-/// **不在此处做任何业务逻辑**，也不在此处加载数据库——
-/// 保持冷启动路径尽量短。
-///
-/// 当前为骨架实现，TODO 标记的初始化步骤将在 P1/P4 阶段补齐。
+/// **不在此处做业务逻辑**，保持冷启动路径尽量短。
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import 'app.dart';
+import 'core/providers.dart';
+import 'data/repositories/in_memory_person_repository.dart';
+import 'data/services/character_dataset.dart';
+
+/// 内置数据集在 assets 中的路径。
+const String kDatasetAssetPath = 'assets/data/characters.json';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,21 +30,43 @@ Future<void> main() async {
   tz_data.initializeTimeZones();
 
   // TODO(P4): 读取设备时区并 tz.setLocalLocation(...)
-  //   依赖 flutter_timezone 包：
+  //   依赖 flutter_timezone：
   //   final name = await FlutterTimezone.getLocalTimezone();
   //   tz.setLocalLocation(tz.getLocation(name));
 
-  // TODO(P4): 初始化 flutter_local_notifications
-  //   · 创建通知渠道（kNotificationChannels）
-  //   · 注册 onDidReceiveNotificationResponse 回调
-  //   · 处理冷启动启动详情
+  // ── 加载内置数据集 ────────────────────────────────────────
+  final dataset = await _loadDataset();
 
-  // TODO(P2): 初始化数据库与数据集导入
-  // TODO(P4): 注册 WorkManager 每日补排程任务
+  // ── 装配依赖 ──────────────────────────────────────────────
+  // 当前使用内存仓储，待 DriftPersonRepository 完成后替换。
+  final repository = InMemoryPersonRepository();
 
   runApp(
-    const ProviderScope(
-      child: BirthdayBookApp(),
+    ProviderScope(
+      overrides: [
+        personRepositoryProvider.overrideWithValue(repository),
+        characterDatasetProvider.overrideWithValue(dataset),
+      ],
+      child: const BirthdayBookApp(),
     ),
   );
+
+  // TODO(P4): 初始化通知插件并创建渠道
+  // TODO(P4): 注册 WorkManager 每日补排程
+}
+
+/// 加载内置角色数据集。
+///
+/// **容错策略**：数据集缺失或损坏时返回空数据集，
+/// 应用仍可正常使用（只是搜索不到内置角色）。
+/// 这比因资源缺失而白屏要好得多。
+Future<CharacterDataset> _loadDataset() async {
+  try {
+    final json = await rootBundle.loadString(kDatasetAssetPath);
+    return CharacterDataset.parse(json);
+  } catch (e) {
+    // 使用 debugPrint 而非 print，避免生产构建中输出。
+    debugPrint('内置数据集加载失败（将使用空数据集）: $e');
+    return CharacterDataset.empty;
+  }
 }

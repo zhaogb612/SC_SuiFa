@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "version": "0.0.0-placeholder",
+    "generatedAt": "2026-11-21T00:00:00Z",
+    "count": 3,
+    "sources": ["placeholder"]
+  },
+  "characters": [
+    {
+      "id": "placeholder:1",
+      "name": "雷姆",
+      "nameOriginal": "レム",
+      "aliases": ["Rem", "蕾姆"],
+      "month": 2,
+      "day": 2,
+      "avatar": null,
+      "source": "bgm",
+      "sourceId": "placeholder-1"
+    },
+    {
+      "id": "placeholder:2",
+      "name": "初音未来",
+      "nameOriginal": "初音ミク",
+      "aliases": ["Hatsune Miku", "Miku"],
+      "month": 8,
+      "day": 31,
+      "avatar": null,
+      "source": "bgm",
+      "sourceId": "placeholder-2"
+    },
+    {
+      "id": "placeholder:3",
+      "name": "拉姆",
+      "nameOriginal": "ラム",
+      "aliases": ["Ram"],
+      "month": 2,
+      "day": 5,
+      "avatar": null,
+      "source": "bgm",
+      "sourceId": "placeholder-3"
+    }
+  ]
+}

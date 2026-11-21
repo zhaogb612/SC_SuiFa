@@ -67,6 +67,25 @@ abstract final class AppColors {
 
   /// 危险色的浅色背景。
   static const Color dangerLight = Color(0xFFFEF0F0);
+
+  // ────────────────────────────────────────────────────────────
+  //  反色（用于渐变/深色背景之上）
+  // ────────────────────────────────────────────────────────────
+
+  /// 完全透明。用于 Material 包裹层。
+  static const Color transparent = Color(0x00000000);
+
+  /// 渐变卡片等深色背景上的主文字色。
+  static const Color onPrimary = Color(0xFFFFFFFF);
+
+  /// 深色背景上的次级文字（85% 不透明）。
+  static const Color onPrimarySecondary = Color(0xD9FFFFFF);
+
+  /// 深色背景上的弱化文字（70% 不透明）。
+  static const Color onPrimaryMuted = Color(0xB3FFFFFF);
+
+  /// 深色背景上的填充块（18% 不透明）。
+  static const Color onPrimaryFill = Color(0x2EFFFFFF);
 }
 
 /// 品牌渐变色。
