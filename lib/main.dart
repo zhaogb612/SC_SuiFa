@@ -34,24 +34,29 @@ const String kDatasetAssetPath = 'assets/data/characters.json';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ── 时区初始化 ────────────────────────────────────────────
-  // 生日提醒依赖精确的时间计算，必须在任何日期运算前完成。
+  // ═══════════════════════════════════════════════════════════
+  //  启动性能约定
+  //
+  //  首帧之前的每一个 await 都会直接拖慢启动。实测发现
+  //  `secureStorage.read()` 与 `rootBundle.loadString()` 各自
+  //  要走一次平台通道 / 解压，在低端机上合计数百毫秒。
+  //
+  //  因此这里的原则是：
+  //    · 只做「没有它 UI 就画不出来」的同步初始化
+  //    · 其余全部改为惰性：需要时才加载
+  // ═══════════════════════════════════════════════════════════
+
+  // 时区数据库是纯内存操作，开销小且日期计算到处都要用，保留同步。
   tz_data.initializeTimeZones();
 
-  // TODO(P4): 读取设备时区并 tz.setLocalLocation(...)
-  //   依赖 flutter_timezone：
-  //   final name = await FlutterTimezone.getLocalTimezone();
-  //   tz.setLocalLocation(tz.getLocation(name));
-
-  // ── 加载内置数据集 ────────────────────────────────────────
-  final dataset = await _loadDataset();
+  // 中文日期格式同理，是纯内存的表加载。
+  initializeDateFormatting('zh_CN');
 
   // ── 数据库 ────────────────────────────────────────────────
-  // 主数据库（人物、提醒、普通日记）
+  // 用 LazyDatabase 打开，构造时不碰磁盘，首次查询才真正连接。
   final database = AppDatabase();
 
-  // 加密日记库：此时不打开，用户进入加密日记模块时才解锁。
-  // 路径与主库同目录，便于统一备份与清理。
+  // 加密日记库：不打开，用户进入加密日记模块时才解锁。
   final docsDir = (await getApplicationDocumentsDirectory()).path;
   final encryptedManager = EncryptedDatabaseManager(
     databasePath: resolveEncryptedDbPath(docsDir),
@@ -70,19 +75,19 @@ Future<void> main() async {
     manager: encryptedManager,
   );
 
-  // 判断是否已设置过密码，决定 UI 显示「设置密码」还是「解锁」
-  await unlockService.initialize();
+  // 注意：这里**不再** await unlockService.initialize()。
+  // 它内部要读 secure storage（平台通道），会阻塞首帧。
+  // 改由加密日记页在打开时自行判断（见 EncryptedDiaryPage.initState）。
 
-  // ── 中文日期格式 ──────────────────────────────────────────
-  // DiaryEntry 的日期显示用 DateFormat('...', 'zh_CN')，
-  // 必须先初始化对应的 locale 数据，否则会抛异常。
-  initializeDateFormatting('zh_CN');
+  // 数据集同理：改为异步加载，UI 先出来再填入搜索结果。
+  // 用 FutureProvider 承接，加载完成前搜索页显示「加载中」。
+  final datasetFuture = _loadDataset();
 
   runApp(
     ProviderScope(
       overrides: [
         personRepositoryProvider.overrideWithValue(personRepository),
-        characterDatasetProvider.overrideWithValue(dataset),
+        characterDatasetFutureProvider.overrideWith((ref) => datasetFuture),
         diaryRepositoryProvider.overrideWithValue(diaryRepository),
         encryptedDiaryRepositoryProvider
             .overrideWithValue(encryptedDiaryRepository),
@@ -92,9 +97,6 @@ Future<void> main() async {
       child: const BirthdayBookApp(),
     ),
   );
-
-  // TODO(P4): 初始化通知插件并创建渠道
-  // TODO(P4): 注册 WorkManager 每日补排程
 }
 
 /// 加载内置角色数据集。

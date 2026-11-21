@@ -49,8 +49,8 @@ class AppAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.primaryLight,
-        border: Border.all(color: AppColors.divider, width: 1),
+        // 用浅灰底而非浅蓝底——浅蓝头像一多，整屏就发蓝，显廉价
+        color: AppColors.surfaceSunken,
       ),
       clipBehavior: Clip.antiAlias,
       child: _buildContent(),
@@ -71,6 +71,8 @@ class AppAvatar extends StatelessWidget {
       return Image.network(
         imageUrl!,
         fit: BoxFit.cover,
+        // 缓存到内存，避免列表滚动时反复请求
+        cacheWidth: (size * 3).toInt(),
         errorBuilder: (_, __, ___) => _buildInitial(),
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
@@ -85,14 +87,17 @@ class AppAvatar extends StatelessWidget {
   /// 首字母占位。
   ///
   /// 中文取第一个字，英文取首字母大写。
+  /// 用中性灰而非品牌蓝——头像只是辅助信息，
+  /// 不该抢走天数的视觉重心。
   Widget _buildInitial() {
     return Center(
       child: Text(
         _initialOf(name),
         style: TextStyle(
-          fontSize: size * 0.4,
-          fontWeight: FontWeight.w600,
-          color: AppColors.primary,
+          fontSize: size * 0.38,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textSecondary,
+          height: 1,
         ),
       ),
     );

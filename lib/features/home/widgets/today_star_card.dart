@@ -1,7 +1,14 @@
 /// 今日寿星卡片。
 ///
-/// 首页的视觉焦点，使用品牌渐变背景。
-/// 设计规范：渐变**仅**用于此卡片与倒计时进度环。
+/// ═══════════════════════════════════════════════════════════════
+///  设计说明
+/// ═══════════════════════════════════════════════════════════════
+///
+/// 这是全屏**唯一的重色块**。整页其他部分都是浅色留白，
+/// 只有这里用深墨色，形成绝对视觉焦点——这是大厂设计的常用手法。
+///
+/// 不用蓝色渐变：蓝色渐变已经被用滥了，且与浅色页面撞色。
+/// 深墨蓝（#0F1A2E）与浅背景形成强对比，更沉稳。
 library;
 
 import 'package:flutter/material.dart';
@@ -11,10 +18,9 @@ import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../domain/models/person.dart';
 import '../../../shared/widgets/app_icon.dart';
+import '../../../shared/widgets/app_widgets.dart';
 
 /// 今日寿星卡片。
-///
-/// [persons] 为空时由调用方决定是否渲染（通常不渲染）。
 class TodayStarCard extends StatelessWidget {
   /// 创建卡片。
   const TodayStarCard({
@@ -36,106 +42,111 @@ class TodayStarCard extends StatelessWidget {
     final primary = persons.first;
     final isMultiple = persons.length > 1;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Material(
-        color: AppColors.transparent,
+    return Material(
+      color: AppColors.ink,
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: kBrandGradient,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        splashColor: AppColors.onInkMuted.withValues(alpha: 0.1),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 顶部：小标签
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      AppIcon(
-                        AppIcons.cake,
-                        size: 16,
-                        color: AppColors.onPrimarySecondary,
-                        semanticLabel: '生日',
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        isMultiple ? '今天有 ${persons.length} 位寿星' : '今天',
-                        style: AppTextStyles.label.copyWith(
-                          color: AppColors.onPrimarySecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
                   Text(
-                    '${primary.displayName} 的生日',
-                    style: AppTextStyles.h1.copyWith(color: AppColors.onPrimary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    '今天',
+                    style: AppTextStyles.overline.copyWith(
+                      color: AppColors.onInkMuted,
+                    ),
                   ),
-                  if (primary.originalName != null) ...[
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      primary.originalName!,
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.onPrimaryMuted,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  if (isMultiple) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      persons.skip(1).map((p) => p.displayName).join('、'),
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.onPrimaryMuted,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.lg),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.onPrimaryFill,
-                          borderRadius:
-                              BorderRadius.circular(AppRadius.full),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              primary.birthdayLabel,
-                              style: AppTextStyles.label.copyWith(
-                                color: AppColors.onPrimary,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            AppIcon(
-                              AppIcons.chevronRight,
-                              size: 12,
-                              color: AppColors.onPrimary,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  const SizedBox(width: AppSpacing.sm),
+                  Container(
+                    width: 16,
+                    height: 1,
+                    color: AppColors.onInkMuted,
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // 主信息：头像 + 名字
+              Row(
+                children: [
+                  if (!isMultiple)
+                    AppAvatar(
+                      name: primary.displayName,
+                      size: 44,
+                      imagePath: primary.avatarPath,
+                      imageUrl: primary.avatarUrl,
+                    ),
+                  if (!isMultiple) const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isMultiple
+                              ? '${persons.length} 位寿星'
+                              : primary.displayName,
+                          style: AppTextStyles.h2.copyWith(
+                            color: AppColors.onInk,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (!isMultiple && primary.originalName != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            primary.originalName!,
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.onInkMuted,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                        if (isMultiple) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            persons
+                                .map((p) => p.displayName)
+                                .join('、'),
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.onInkMuted,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // 底部：日期 + 箭头
+              Row(
+                children: [
+                  Text(
+                    primary.birthdayLabel,
+                    style: AppTextStyles.numberSmall.copyWith(
+                      color: AppColors.onInkSecondary,
+                    ),
+                  ),
+                  const Spacer(),
+                  AppIcon(
+                    AppIcons.chevronRight,
+                    size: 16,
+                    color: AppColors.onInkMuted,
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

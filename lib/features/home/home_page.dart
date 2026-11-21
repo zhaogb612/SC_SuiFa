@@ -1,9 +1,18 @@
 /// 生日簿首页。
 ///
-/// 结构：
-///   今日寿星卡片（有寿星时）
-///   即将到来（按距生日天数排序的列表）
-///   空态（无数据时）
+/// ═══════════════════════════════════════════════════════════════
+///  设计说明
+/// ═══════════════════════════════════════════════════════════════
+///
+/// 旧版：居中标题 + 满屏卡片 + 浮动按钮，典型 AI 堆砌。
+///
+/// 新版参考 Apple 备忘录 / Notion 的信息架构：
+///
+/// · **左对齐大标题**，右侧留白——不对称产生呼吸感
+/// · **今日寿星**用深墨色块，是全屏唯一的重色锚点
+/// · **列表不套卡片**，靠留白与细分隔线组织
+/// · **小标题用全大写 + 字距**（OVERLINE 风格），
+///   比普通灰色小字精致
 library;
 
 import 'package:flutter/material.dart';
@@ -12,7 +21,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
-import '../../domain/models/person.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'home_providers.dart';
@@ -44,10 +52,12 @@ class HomePage extends ConsumerWidget {
     final todayAsync = ref.watch(todayPersonsProvider);
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: CustomScrollView(
           slivers: [
-            _buildAppBar(context),
+            _buildHeader(context, ref),
             ...asyncPersons.when(
               data: (items) => _buildContent(
                 context,
@@ -73,36 +83,48 @@ class HomePage extends ConsumerWidget {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: onAddPerson,
-        child: const AppIcon(
-          AppIcons.plus,
-          size: 24,
-          color: AppColors.white,
-          semanticLabel: '添加人物',
-        ),
-      ),
+      floatingActionButton: _buildFab(),
     );
   }
 
-  Widget _buildAppBar(BuildContext context) {
+  /// 顶部：左对齐大标题 + 右上角操作。
+  ///
+  /// 不用 AppBar——AppBar 自带的高度与居中标题是「工具感」的来源。
+  /// 改成自由布局后，标题可以更大、留白更充裕。
+  Widget _buildHeader(BuildContext context, WidgetRef ref) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: AppSpacing.lg,
-          top: AppSpacing.lg,
-          bottom: AppSpacing.md,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.xl,
+          AppSpacing.lg,
+          AppSpacing.md,
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Text('生日簿', style: AppTextStyles.h1),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '岁笺',
+                    style: AppTextStyles.h1,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _todayLabel(),
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                ],
+              ),
             ),
             AppIconButton(
               assetPath: AppIcons.search,
               semanticLabel: '搜索角色',
-              onPressed: () {},
+              onPressed: onAddPerson,
             ),
           ],
         ),
@@ -110,10 +132,17 @@ class HomePage extends ConsumerWidget {
     );
   }
 
+  /// 「2026 年 11 月 22 日 · 周六」这类日期行。
+  static String _todayLabel() {
+    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+    final now = DateTime.now();
+    return '${now.year} 年 ${now.month} 月 ${now.day} 日 · 周${weekdays[now.weekday - 1]}';
+  }
+
   List<Widget> _buildContent(
     BuildContext context,
     List<PersonWithCountdown> items,
-    List<Person> today,
+    List<dynamic> today,
   ) {
     if (items.isEmpty) {
       return [
@@ -121,9 +150,9 @@ class HomePage extends ConsumerWidget {
           hasScrollBody: false,
           child: EmptyState(
             iconPath: AppIcons.cake,
-            title: '还没有生日记录',
-            description: '添加一个喜欢的角色，或记录身边人的生日',
-            actionLabel: '添加',
+            title: '还没有记录',
+            description: '添加一个喜欢的角色，或记下身边人的生日',
+            actionLabel: '添加第一个',
             onAction: onAddPerson,
           ),
         ),
@@ -131,16 +160,34 @@ class HomePage extends ConsumerWidget {
     }
 
     return [
-      if (today.isNotEmpty)
+      if (today.isNotEmpty) ...[
         SliverToBoxAdapter(
-          child: TodayStarCard(
-            persons: today,
-            onTap: onOpenToday,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            child: TodayStarCard(
+              persons: today.cast(),
+              onTap: onOpenToday,
+            ),
           ),
         ),
+      ],
       SliverToBoxAdapter(
-        child: SectionHeader(
-          today.isEmpty ? '全部生日' : '即将到来',
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            today.isEmpty ? AppSpacing.lg : AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Text(
+            today.isEmpty ? '全部' : '即将到来',
+            style: AppTextStyles.overline,
+          ),
         ),
       ),
       SliverList.builder(
@@ -149,6 +196,7 @@ class HomePage extends ConsumerWidget {
           final item = items[index];
           return BirthdayTile(
             item: item,
+            showDivider: index < items.length - 1,
             onTap: () => onOpenPerson?.call(item.person.id),
           );
         },
@@ -157,5 +205,35 @@ class HomePage extends ConsumerWidget {
         child: SizedBox(height: AppSpacing.huge + AppSpacing.xxl),
       ),
     ];
+  }
+
+  /// 添加按钮。
+  ///
+  /// 用方形圆角而非正圆——正圆 FAB 是最常见的俗套。
+  Widget _buildFab() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Material(
+        color: AppColors.ink,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        elevation: 0,
+        child: InkWell(
+          onTap: onAddPerson,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: const SizedBox(
+            width: 52,
+            height: 52,
+            child: Center(
+              child: AppIcon(
+                AppIcons.plus,
+                size: 22,
+                color: AppColors.white,
+                semanticLabel: '添加人物',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

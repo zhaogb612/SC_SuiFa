@@ -1,7 +1,17 @@
 /// 生日列表项。
 ///
-/// 展示头像、名称、倒计时与日期。
-/// 今天生日的人使用主色强调。
+/// ═══════════════════════════════════════════════════════════════
+///  设计要点
+/// ═══════════════════════════════════════════════════════════════
+///
+/// 旧版的问题：每行都包一张圆角卡片 + 1px 边框，
+/// 整屏看上去像「一堆小盒子」，这是典型的 AI 风格。
+///
+/// 新版参考 Notion / Linear 的做法：
+/// · 不用卡片，用**留白 + 极浅分隔线**
+/// · 天数用大字号+深墨色，成为视觉重心
+/// · 今天生日的行左侧有一条品牌色标记，而非整行染色
+/// · 头像尺寸缩小，让它退居次要
 library;
 
 import 'package:flutter/material.dart';
@@ -21,6 +31,7 @@ class BirthdayTile extends StatelessWidget {
     required this.item,
     super.key,
     this.onTap,
+    this.showDivider = true,
   });
 
   /// 人物 + 倒计时。
@@ -29,6 +40,9 @@ class BirthdayTile extends StatelessWidget {
   /// 点击回调。
   final VoidCallback? onTap;
 
+  /// 是否显示底部分隔线（最后一行通常不显示）。
+  final bool showDivider;
+
   @override
   Widget build(BuildContext context) {
     final person = item.person;
@@ -36,97 +50,152 @@ class BirthdayTile extends StatelessWidget {
     final isToday = countdown.isToday;
 
     return Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       child: InkWell(
         onTap: onTap,
-        child: Container(
-          height: AppSizes.listTileHeight,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Row(
-            children: [
-              AppAvatar(
-                name: person.displayName,
-                imagePath: person.avatarPath,
-                imageUrl: person.avatarUrl,
+        splashColor: AppColors.primarySoft,
+        highlightColor: AppColors.primarySoft.withValues(alpha: 0.5),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        if (person.isFavorite) ...[
-                          AppIcon(
-                            AppIcons.heart,
-                            size: 12,
-                            color: AppColors.primary,
-                            semanticLabel: '已收藏',
-                          ),
-                          const SizedBox(width: AppSpacing.xxs),
-                        ],
-                        Flexible(
-                          child: Text(
-                            person.displayName,
-                            style: AppTextStyles.bodyStrong,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      '${countdown.headline} · ${person.birthdayLabel}',
-                      style: AppTextStyles.caption.copyWith(
-                        color: isToday
-                            ? AppColors.primary
-                            : AppColors.textSecondary,
-                        fontWeight:
-                            isToday ? FontWeight.w600 : FontWeight.w400,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
+              child: Row(
+                children: [
+                  _buildLeading(isToday),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(child: _buildInfo(person, countdown)),
+                  const SizedBox(width: AppSpacing.md),
+                  _buildTrailing(countdown),
+                ],
               ),
-              const SizedBox(width: AppSpacing.sm),
-              _buildTrailing(countdown),
-            ],
-          ),
+            ),
+            if (showDivider)
+              Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.lg + 36),
+                child: Container(height: 1, color: AppColors.hairline),
+              ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildTrailing(BirthdayCountdown countdown) {
-    if (countdown.isToday) {
-      return Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xxs,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.primaryLight,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: Text(
-          '今天',
-          style: AppTextStyles.label.copyWith(color: AppColors.primary),
+  /// 左侧：今天用色条标记，其余是头像。
+  Widget _buildLeading(bool isToday) {
+    if (isToday) {
+      return SizedBox(
+        width: 28,
+        height: 28,
+        child: Center(
+          child: Container(
+            width: 3,
+            height: 20,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
         ),
       );
     }
 
-    return Text(
-      countdown.days.toString(),
-      style: AppTextStyles.h3.copyWith(
-        color: countdown.isWithinWeek
-            ? AppColors.primary
-            : AppColors.textSecondary,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+    return AppAvatar(
+      name: item.person.displayName,
+      size: 28,
+      imagePath: item.person.avatarPath,
+      imageUrl: item.person.avatarUrl,
+    );
+  }
+
+  /// 中间：名称 + 日期。
+  Widget _buildInfo(dynamic person, BirthdayCountdown countdown) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Row(
+          children: [
+            if (person.isFavorite as bool) ...[
+              AppIcon(
+                AppIcons.heart,
+                size: 11,
+                color: AppColors.primary,
+                semanticLabel: '已收藏',
+              ),
+              const SizedBox(width: 4),
+            ],
+            Flexible(
+              child: Text(
+                person.displayName as String,
+                style: AppTextStyles.bodyStrong.copyWith(
+                  color: countdown.isToday
+                      ? AppColors.primary
+                      : AppColors.textPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 3),
+        Text(
+          person.birthdayLabel as String,
+          style: AppTextStyles.numberSmall.copyWith(
+            color: AppColors.textTertiary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 右侧：天数。
+  ///
+  /// 这是整行的视觉重心——用 18sp 深墨色，
+  /// 比名称（15sp）更大更重，形成明确的阅读顺序。
+  Widget _buildTrailing(BirthdayCountdown countdown) {
+    if (countdown.isToday) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        child: Text(
+          '今天',
+          style: AppTextStyles.label.copyWith(
+            color: AppColors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '${countdown.days}',
+          style: AppTextStyles.number.copyWith(
+            color: countdown.isWithinWeek
+                ? AppColors.primary
+                : AppColors.ink,
+          ),
+        ),
+        const SizedBox(width: 2),
+        Text(
+          '天',
+          style: AppTextStyles.label.copyWith(
+            color: AppColors.textTertiary,
+            letterSpacing: 0,
+          ),
+        ),
+      ],
     );
   }
 }

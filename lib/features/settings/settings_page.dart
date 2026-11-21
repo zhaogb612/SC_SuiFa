@@ -1,7 +1,6 @@
 /// 设置页。
 ///
-/// 入口页，汇总所有可配置项。
-/// 权限相关的细项在 `permissions_page.dart`。
+/// 设计：分组列表，无卡片边框，靠留白与 overline 小标题组织。
 library;
 
 import 'package:flutter/material.dart';
@@ -11,7 +10,9 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../data/services/update_service.dart';
 import '../../shared/widgets/app_icon.dart';
+import 'about_page.dart';
 import 'permissions_page.dart';
 
 /// 设置页。
@@ -22,73 +23,93 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dataset = ref.watch(characterDatasetProvider);
+    final datasetReady = ref.watch(datasetReadyProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('设置')),
-      body: ListView(
-        children: [
-          const SizedBox(height: AppSpacing.sm),
-          _SettingsGroup(
-            title: '提醒',
-            children: [
-              _SettingsTile(
-                iconPath: AppIcons.shield,
-                label: '权限与提醒',
-                subtitle: '通知、精确闹钟、后台可靠性',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const PermissionsPage(),
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.huge),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: Text('设置', style: AppTextStyles.h1),
+            ),
+
+            _Section(
+              title: '提醒',
+              children: [
+                _Row(
+                  iconPath: AppIcons.shield,
+                  label: '权限与提醒',
+                  subtitle: '通知、精确闹钟、后台可靠性',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const PermissionsPage(),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          _SettingsGroup(
-            title: '数据',
-            children: [
-              _SettingsTile(
-                iconPath: AppIcons.download,
-                label: '角色数据集',
-                subtitle: dataset.isEmpty
-                    ? '未加载（搜索不可用）'
-                    : '版本 ${dataset.meta.version} · ${dataset.length} 条',
-                enabled: false,
-              ),
-              _SettingsTile(
-                iconPath: AppIcons.upload,
-                label: '导出备份',
-                subtitle: '即将支持',
-                enabled: false,
-              ),
-            ],
-          ),
-          _SettingsGroup(
-            title: '关于',
-            children: [
-              _SettingsTile(
-                iconPath: AppIcons.notebook,
-                label: '角色生日簿',
-                subtitle: '版本 0.7.0',
-                enabled: false,
-              ),
-              _SettingsTile(
-                iconPath: AppIcons.lock,
-                label: '隐私说明',
-                subtitle: '所有数据仅保存在本机，永不上传',
-                enabled: false,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-        ],
+              ],
+            ),
+
+            _Section(
+              title: '数据',
+              children: [
+                _Row(
+                  iconPath: AppIcons.download,
+                  label: '角色数据集',
+                  subtitle: !datasetReady
+                      ? '正在加载…'
+                      : dataset.isEmpty
+                          ? '未加载'
+                          : '${dataset.meta.version} · ${dataset.length} 条',
+                  enabled: false,
+                ),
+                _Row(
+                  iconPath: AppIcons.upload,
+                  label: '导出备份',
+                  subtitle: '即将支持',
+                  enabled: false,
+                ),
+              ],
+            ),
+
+            _Section(
+              title: '关于',
+              children: [
+                _Row(
+                  iconPath: AppIcons.notebook,
+                  label: '关于岁笺',
+                  subtitle: AppVersion.current.version,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const AboutPage(),
+                    ),
+                  ),
+                ),
+                _Row(
+                  iconPath: AppIcons.lock,
+                  label: '隐私',
+                  subtitle: '数据只在本机，永不上传',
+                  enabled: false,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// 设置分组。
-class _SettingsGroup extends StatelessWidget {
-  const _SettingsGroup({required this.title, required this.children});
+/// 分组。
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.children});
 
   final String title;
   final List<Widget> children;
@@ -99,12 +120,13 @@ class _SettingsGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.lg,
-            top: AppSpacing.xl,
-            bottom: AppSpacing.sm,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xs,
           ),
-          child: Text(title, style: AppTextStyles.caption),
+          child: Text(title, style: AppTextStyles.overline),
         ),
         ...children,
       ],
@@ -113,8 +135,8 @@ class _SettingsGroup extends StatelessWidget {
 }
 
 /// 设置项。
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
+class _Row extends StatelessWidget {
+  const _Row({
     required this.iconPath,
     required this.label,
     required this.subtitle,
@@ -143,9 +165,9 @@ class _SettingsTile extends StatelessWidget {
             children: [
               AppIcon(
                 iconPath,
-                size: 20,
+                size: 18,
                 color: enabled
-                    ? AppColors.primary
+                    ? AppColors.textSecondary
                     : AppColors.textDisabled,
               ),
               const SizedBox(width: AppSpacing.md),
@@ -161,16 +183,16 @@ class _SettingsTile extends StatelessWidget {
                             : AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(subtitle, style: AppTextStyles.label),
+                    const SizedBox(height: 1),
+                    Text(subtitle, style: AppTextStyles.caption),
                   ],
                 ),
               ),
               if (enabled && onTap != null)
                 AppIcon(
                   AppIcons.chevronRight,
-                  size: 16,
-                  color: AppColors.textSecondary,
+                  size: 14,
+                  color: AppColors.textTertiary,
                 ),
             ],
           ),

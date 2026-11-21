@@ -1,256 +1,345 @@
-/// 角色数据集抓取脚本。
+/// 从 AniList 抓取角色数据，生成内置数据集。
 ///
-/// **用途**：P2 阶段的一次性工具。在具备正常网络环境的机器上运行，
-/// 抓取 Bangumi 与 AniList 的角色数据，生成
-/// `assets/data/characters.json` 供应用内置使用。
+/// **为什么用 AniList**：P0 实测确认它是当前网络下**唯一可达**的数据源
+/// （Bangumi 与 Jikan 均被 DNS 污染 + SNI 阻断）。
+/// 详见 `scripts/api-samples/P0-验证报告.md`。
 ///
-/// **为什么需要预先生成**：
-/// AniList 当前实际限流仅 30 次/分钟，若让 App 在运行时查 API，
-/// 用户多点几下就会撞墙。预生成数据集可获得毫秒级离线搜索。
-/// 详见 `docs/03-数据接口规格.md` §2.6。
+/// **重要限制**：AniList 的 `search` 只匹配罗马音，不支持中日文。
+/// 因此本脚本不做名称搜索，而是**按热门作品遍历角色**，
+/// 再把日文名与罗马音都存下来，中文名由拼音检索补足。
 ///
-/// 运行方式：
+/// 运行：
 /// ```
-/// dart run scripts/fetch_characters.dart --max-subjects 1500
+/// dart run scripts/fetch_characters.dart
 /// ```
 ///
-/// 产物：`assets/data/characters.json`
-///
-/// ⚠️ **本脚本目前是骨架**。三个源的请求与解析逻辑需在 P0 验证通过后，
-/// 依据真实返回结构实现。
+/// 限流：实测 30 次/分钟。脚本按 2.2 秒/请求节流。
 library;
 
 import 'dart:convert';
 import 'dart:io';
 
-/// 命令行参数。
-class _Options {
-  _Options({
-    required this.maxSubjects,
-    required this.outputPath,
-    required this.skipBangumi,
-    required this.skipAniList,
-  });
+/// AniList GraphQL 端点。
+const _endpoint = 'https://graphql.anilist.co';
 
-  final int maxSubjects;
-  final String outputPath;
-  final bool skipBangumi;
-  final bool skipAniList;
+/// 目标作品数（每部作品取其角色）。
+const _defaultSubjectCount = 120;
 
-  static _Options parse(List<String> args) {
-    var maxSubjects = 1500;
-    var output = 'assets/data/characters.json';
-    var skipBgm = false;
-    var skipAni = false;
+/// 每部作品取的角色数。
+const _charactersPerSubject = 12;
 
-    for (var i = 0; i < args.length; i++) {
-      switch (args[i]) {
-        case '--max-subjects':
-          maxSubjects = int.parse(args[++i]);
-        case '--output':
-          output = args[++i];
-        case '--skip-bangumi':
-          skipBgm = true;
-        case '--skip-anilist':
-          skipAni = true;
-        case '--help':
-          _printUsage();
-          exit(0);
+/// 请求间隔。AniList 实测限流 30 次/分钟 → 2 秒/次。
+const _throttle = Duration(milliseconds: 2200);
+
+Future<void> main(List<String> args) async {
+  var subjectCount = _defaultSubjectCount;
+  var output = 'assets/data/characters.json';
+
+  for (var i = 0; i < args.length; i++) {
+    switch (args[i]) {
+      case '--subjects':
+        subjectCount = int.parse(args[++i]);
+      case '--output':
+        output = args[++i];
+      case '--help':
+        stdout.writeln('用法: dart run scripts/fetch_characters.dart '
+            '[--subjects N] [--output PATH]');
+        return;
+    }
+  }
+
+  stdout.writeln('=== AniList 角色数据抓取 ===');
+  stdout.writeln('目标作品数: $subjectCount');
+  stdout.writeln('输出: $output');
+  stdout.writeln('');
+
+  final client = HttpClient();
+  client.connectionTimeout = const Duration(seconds: 30);
+
+  try {
+    // 1. 取热门作品
+    stdout.writeln('[1/3] 获取热门作品 ...');
+    final media = await _fetchPopularMedia(client, subjectCount);
+    stdout.writeln('  获得 ${media.length} 部作品');
+
+    // 2. 逐部取角色
+    stdout.writeln('[2/3] 抓取角色 ...');
+    final records = <_CharacterRecord>[];
+    var idx = 0;
+    for (final m in media) {
+      idx++;
+      stdout.write('\r  [$idx/${media.length}] ${m.title}');
+      try {
+        final chars = await _fetchCharacters(client, m.id);
+        records.addAll(chars);
+      } catch (e) {
+        stdout.writeln('\n  ! 作品 ${m.id} 失败: $e');
+      }
+      await Future<void>.delayed(_throttle);
+    }
+    stdout.writeln('');
+    stdout.writeln('  原始角色 ${records.length} 条');
+
+    // 3. 去重 + 排序 + 写文件
+    stdout.writeln('[3/3] 去重并写入 ...');
+    final deduped = _dedupe(records);
+    stdout.writeln('  去重后 ${deduped.length} 条');
+
+    _writeDataset(deduped, output);
+    stdout.writeln('');
+    stdout.writeln('完成 → $output');
+  } finally {
+    client.close();
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+//  GraphQL
+// ─────────────────────────────────────────────────────────────
+
+Future<List<_Media>> _fetchPopularMedia(HttpClient client, int count) async {
+  const query = r'''
+    query ($page: Int, $perPage: Int) {
+      Page(page: $page, perPage: $perPage) {
+        media(sort: POPULARITY_DESC, type: ANIME, isAdult: false) {
+          id
+          title { native romaji }
+        }
       }
     }
+  ''';
 
-    return _Options(
-      maxSubjects: maxSubjects,
-      outputPath: output,
-      skipBangumi: skipBgm,
-      skipAniList: skipAni,
+  final result = <_Media>[];
+  var page = 1;
+
+  while (result.length < count) {
+    final perPage = count - result.length;
+    final capped = perPage > 50 ? 50 : perPage;
+
+    final data = await _post(client, query, {
+      'page': page,
+      'perPage': capped,
+    });
+
+    final list = data['data']['Page']['media'] as List;
+    if (list.isEmpty) break;
+
+    for (final m in list) {
+      final native = m['title']['native'] as String?;
+      final romaji = m['title']['romaji'] as String?;
+      result.add(
+        _Media(
+          id: m['id'] as int,
+          title: native ?? romaji ?? '未知',
+        ),
+      );
+    }
+
+    if (list.length < capped) break;
+    page++;
+    await Future<void>.delayed(_throttle);
+  }
+
+  return result;
+}
+
+Future<List<_CharacterRecord>> _fetchCharacters(
+  HttpClient client,
+  int mediaId,
+) async {
+  const query = r'''
+    query ($mediaId: Int, $perPage: Int) {
+      Media(id: $mediaId) {
+        characters(page: 1, perPage: $perPage, sort: [ROLE, RELEVANCE, ID]) {
+          nodes {
+            id
+            name { full native alternative }
+            dateOfBirth { month day }
+            image { large }
+            favourites
+          }
+        }
+      }
+    }
+  ''';
+
+  final data = await _post(client, query, {
+    'mediaId': mediaId,
+    'perPage': _charactersPerSubject,
+  });
+
+  final media = data['data']['Media'];
+  if (media == null) return [];
+
+  final nodes = media['characters']['nodes'] as List;
+  final out = <_CharacterRecord>[];
+
+  for (final n in nodes) {
+    final dob = n['dateOfBirth'];
+    if (dob == null) continue;
+
+    final month = dob['month'] as int?;
+    final day = dob['day'] as int?;
+    if (month == null || day == null) continue;
+    if (month < 1 || month > 12 || day < 1 || day > 31) continue;
+
+    final names = n['name'];
+    final full = names['full'] as String?;
+    final native = names['native'] as String?;
+
+    final image = n['image'];
+    final avatar = image?['large'] as String?;
+
+    out.add(
+      _CharacterRecord(
+        id: 'anilist:${n['id']}',
+        sourceId: '${n['id']}',
+        // full 是罗马音（AniList 的惯例），native 是日文原名
+        nameRomaji: full ?? native ?? '未知',
+        nameNative: native,
+        month: month,
+        day: day,
+        avatar: avatar,
+        favourites: (n['favourites'] as int?) ?? 0,
+      ),
     );
   }
 
-  static void _printUsage() {
-    stdout.writeln('''
-用法: dart run scripts/fetch_characters.dart [选项]
-
-选项:
-  --max-subjects <n>   每个源最多抓取的条目数（默认 1500）
-  --output <path>      输出路径（默认 assets/data/characters.json）
-  --skip-bangumi       跳过 Bangumi
-  --skip-anilist       跳过 AniList
-  --help               显示此帮助
-''');
-  }
+  return out;
 }
 
-/// 数据集中的一条角色记录。
+Future<Map<String, dynamic>> _post(
+  HttpClient client,
+  String query,
+  Map<String, dynamic> variables,
+) async {
+  final req = await client.postUrl(Uri.parse(_endpoint));
+  req.headers
+    ..set('Content-Type', 'application/json')
+    ..set('Accept', 'application/json');
+  req.write(jsonEncode({'query': query, 'variables': variables}));
+
+  final resp = await req.close();
+
+  // 处理限流：读 Retry-After 后重试一次
+  if (resp.statusCode == 429) {
+    final retry = resp.headers.value('retry-after');
+    final wait = int.tryParse(retry ?? '') ?? 60;
+    await resp.drain<void>();
+    stdout.writeln('\n  限流，等待 ${wait}s ...');
+    await Future<void>.delayed(Duration(seconds: wait));
+    return _post(client, query, variables);
+  }
+
+  final body = await resp.transform(utf8.decoder).join();
+
+  if (resp.statusCode != 200) {
+    throw HttpException('HTTP ${resp.statusCode}: ${body.substring(0, 200)}');
+  }
+
+  final decoded = jsonDecode(body) as Map<String, dynamic>;
+  if (decoded['errors'] != null) {
+    throw Exception('GraphQL 错误: ${decoded['errors']}');
+  }
+  return decoded;
+}
+
+// ─────────────────────────────────────────────────────────────
+//  数据模型
+// ─────────────────────────────────────────────────────────────
+
+class _Media {
+  _Media({required this.id, required this.title});
+  final int id;
+  final String title;
+}
+
 class _CharacterRecord {
   _CharacterRecord({
     required this.id,
-    required this.name,
-    required this.source,
     required this.sourceId,
+    required this.nameRomaji,
     required this.month,
     required this.day,
-    this.nameOriginal,
-    this.aliases = const [],
+    this.nameNative,
     this.avatar,
+    required this.favourites,
   });
 
   final String id;
-  final String name;
-  final String source;
   final String sourceId;
+  final String nameRomaji;
+  final String? nameNative;
   final int month;
   final int day;
-  final String? nameOriginal;
-  final List<String> aliases;
   final String? avatar;
-
-  Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'nameOriginal': nameOriginal,
-        'aliases': aliases,
-        'month': month,
-        'day': day,
-        'avatar': avatar,
-        'source': source,
-        'sourceId': sourceId,
-      };
-}
-
-Future<void> main(List<String> args) async {
-  final opts = _Options.parse(args);
-
-  stdout.writeln('=== 角色数据集抓取 ===');
-  stdout.writeln('最多条目数: ${opts.maxSubjects}');
-  stdout.writeln('输出: ${opts.outputPath}');
-  stdout.writeln('');
-
-  final records = <_CharacterRecord>[];
-
-  if (!opts.skipBangumi) {
-    stdout.writeln('[1/3] 抓取 Bangumi ...');
-    final bgm = await _fetchBangumi(opts.maxSubjects);
-    records.addAll(bgm);
-    stdout.writeln('  获得 ${bgm.length} 条');
-  }
-
-  if (!opts.skipAniList) {
-    stdout.writeln('[2/3] 抓取 AniList ...');
-    final ani = await _fetchAniList(opts.maxSubjects);
-    records.addAll(ani);
-    stdout.writeln('  获得 ${ani.length} 条');
-  }
-
-  stdout.writeln('[3/3] 对齐去重 ...');
-  final deduped = _deduplicate(records);
-  stdout.writeln('  ${records.length} -> ${deduped.length} 条');
-
-  _writeDataset(deduped, opts.outputPath);
-
-  stdout.writeln('');
-  stdout.writeln('完成，共 ${deduped.length} 条 -> ${opts.outputPath}');
-}
-
-// ─────────────────────────────────────────────────────────────
-//  数据源实现（骨架）
-// ─────────────────────────────────────────────────────────────
-
-Future<List<_CharacterRecord>> _fetchBangumi(int maxSubjects) async {
-  // TODO(P2): 实现步骤
-  //   1. GET /v0/subjects?type=2&sort=rank&limit=50 分页取热门番剧
-  //   2. 对每部番剧 GET /v0/subjects/{id}/characters 取角色列表
-  //   3. 对每个角色 GET /v0/characters/{id} 取生日（列表接口不含生日）
-  //   4. 从 infobox 中提取「简体中文名」作为显示名
-  //   5. 限速：每个请求间隔 500ms，避免触发上游限制
-  //
-  // 关键约束：
-  //   · 必须设置可识别的 User-Agent
-  //   · 角色数量可能远超预期，需按 maxSubjects 截断
-  //   · images 可能为 null，需容忍
-  throw UnimplementedError(
-    'Bangumi 抓取待 P2 阶段实现。'
-    '请先运行 scripts/verify_apis.dart 确认实际返回结构。',
-  );
-}
-
-Future<List<_CharacterRecord>> _fetchAniList(int maxSubjects) async {
-  // TODO(P2): 实现步骤
-  //   1. 用 GraphQL 分页查询热门 Media，带 characters 字段
-  //   2. 强制传 isAdult: false
-  //   3. 抽取 dateOfBirth 非空的角色
-  //   4. 限速：AniList 当前实际限流 30 次/分钟，
-  //      每请求间隔 2500ms，且需处理 429 + Retry-After
-  //
-  // 关键约束：
-  //   · Page 的 page * perPage 不得超过 5000
-  //   · CharacterSort 枚举中没有 BIRTHDAY，不要尝试按生日排序
-  throw UnimplementedError(
-    'AniList 抓取待 P2 阶段实现。'
-    '请先运行 scripts/verify_apis.dart 确认实际返回结构。',
-  );
+  final int favourites;
 }
 
 // ─────────────────────────────────────────────────────────────
 //  后处理
 // ─────────────────────────────────────────────────────────────
 
-/// 按「原名 + 别名」去重，冲突时保留先出现的（Bangumi 优先）。
-List<_CharacterRecord> _deduplicate(List<_CharacterRecord> input) {
-  final seen = <String, _CharacterRecord>{};
+/// 按 AniList ID 去重，保留收藏数高的。
+List<_CharacterRecord> _dedupe(List<_CharacterRecord> input) {
+  final map = <String, _CharacterRecord>{};
 
   for (final r in input) {
-    // 过滤非法日期
-    if (r.month < 1 || r.month > 12) continue;
-    if (r.day < 1 || r.day > 31) continue;
-
-    // 过滤不存在的日期（如 2/30、4/31）
-    if (!_isValidDate(r.month, r.day)) continue;
-
-    // 用「规范化名称」作为去重键
-    final key = _normalizeName(r.nameOriginal ?? r.name);
-    seen.putIfAbsent(key, () => r);
+    final existing = map[r.id];
+    if (existing == null || r.favourites > existing.favourites) {
+      map[r.id] = r;
+    }
   }
 
-  return seen.values.toList();
-}
+  final list = map.values.toList()
+    ..sort((a, b) => b.favourites.compareTo(a.favourites));
 
-/// 判断「月-日」是否真实存在（按闰年判断，2/29 视为合法）。
-bool _isValidDate(int month, int day) {
-  const daysInMonth = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  if (month < 1 || month > 12) return false;
-  return day >= 1 && day <= daysInMonth[month - 1];
-}
-
-/// 规范化名称用于去重：去空格、转小写、去常见后缀。
-String _normalizeName(String name) {
-  return name
-      .trim()
-      .toLowerCase()
-      .replaceAll(RegExp(r'[\s\u3000]'), '')
-      .replaceAll(RegExp(r'[（(].*?[）)]'), '');
+  return list;
 }
 
 void _writeDataset(List<_CharacterRecord> records, String path) {
+  final now = DateTime.now();
+  final version =
+      '${now.year}.${now.month.toString().padLeft(2, '0')}';
+
+  // 转成应用期望的格式。
+  //
+  // 注意 name 字段：应用把它当"显示名"。
+  // 由于我们拿不到可靠的中文名，这里用罗马音作显示名，
+  // 日文名放 nameNative 供日文用户检索。
+  // 拼音字段留空——中文名缺失时无法生成，
+  // 待将来接入中文数据源再补。
+  final characters = records.map((r) {
+    return {
+      'id': r.id,
+      'name': r.nameRomaji,
+      'nameNative': r.nameNative,
+      'nameOriginal': r.nameRomaji,
+      'aliases': <String>[],
+      'month': r.month,
+      'day': r.day,
+      'avatar': r.avatar,
+      'source': 'anilist',
+      'sourceId': r.sourceId,
+    };
+  }).toList();
+
   final output = {
     'meta': {
-      'version': _versionTag(),
-      'generatedAt': DateTime.now().toUtc().toIso8601String(),
-      'count': records.length,
-      'sources': ['bgm', 'anilist'],
+      'version': version,
+      'generatedAt': now.toUtc().toIso8601String(),
+      'count': characters.length,
+      'sources': ['anilist'],
     },
-    'characters': records.map((r) => r.toJson()).toList(),
+    'characters': characters,
   };
 
   final file = File(path);
   file.parent.createSync(recursive: true);
   file.writeAsStringSync(
-    const JsonEncoder.withIndent('  ').convert(output),
+    const JsonEncoder.withIndent(' ').convert(output),
   );
-}
 
-/// 生成形如 `2026.11` 的版本标签。
-String _versionTag() {
-  final now = DateTime.now();
-  return '${now.year}.${now.month.toString().padLeft(2, '0')}';
+  final size = file.lengthSync();
+  stdout.writeln('  文件大小: ${(size / 1024).toStringAsFixed(0)} KB');
 }

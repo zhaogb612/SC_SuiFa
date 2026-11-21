@@ -29,11 +29,32 @@ final personRepositoryProvider = Provider<PersonRepository>((ref) {
   );
 });
 
-/// 角色数据集 Provider。
+/// 角色数据集 Provider（同步版）。
 ///
-/// 由 `main()` 在启动时加载 `assets/data/characters.json` 后注入。
-/// 若数据集缺失（见 `assets/data/README.md`），注入空数据集即可，
-/// 应用的其他功能不受影响。
+/// 保留它是为了在不改变调用方的前提下，让异步加载结果可用。
+/// 实际数据由 [characterDatasetFutureProvider] 提供。
 final characterDatasetProvider = Provider<CharacterDataset>((ref) {
+  // 异步加载完成前返回空数据集；完成后自动拿到真实数据。
+  // 这使 UI 代码无需处理 AsyncValue，只需在加载中显示提示。
+  final async = ref.watch(characterDatasetFutureProvider);
+  return async.asData?.value ?? CharacterDataset.empty;
+});
+
+/// 角色数据集（异步加载）。
+///
+/// **为什么要异步**：数据集文件在数万条量级时可达数 MB，
+/// `rootBundle.loadString` 需要解压 + 解析，在低端机上要几百毫秒。
+/// 若在 `main()` 里 await，会直接拖慢首帧。
+///
+/// 改为 FutureProvider 后，UI 先渲染出来，
+/// 搜索页在加载完成前显示「正在加载数据集」。
+final characterDatasetFutureProvider =
+    FutureProvider<CharacterDataset>((ref) async {
   return CharacterDataset.empty;
+});
+
+/// 数据集是否已加载完成（供 UI 显示加载状态）。
+final datasetReadyProvider = Provider<bool>((ref) {
+  final async = ref.watch(characterDatasetFutureProvider);
+  return async.hasValue && !async.isLoading;
 });
