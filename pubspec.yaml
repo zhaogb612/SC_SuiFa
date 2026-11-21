@@ -3,7 +3,7 @@ description: >-
   角色生日簿 — 记录动漫角色与身边人的生日，提供倒计时提醒与可加密的日记。
   一个纯本地、离线优先、蓝白极简风格的 Android 应用。
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.12.0
@@ -20,12 +20,14 @@ dependencies:
   go_router: ^16.0.0
 
   # ── 本地数据库 ────────────────────────────────────────────
-  # drift 提供类型安全的 SQL 与响应式查询；sqlite3 3.x 通过
-  # Dart Native Hooks 编入 SQLite3MultipleCiphers 以支持整库加密。
+  # drift 提供类型安全的 SQL 与响应式查询。
+  #
+  # sqlite3 3.x 起自带预编译二进制（通过 Dart native hooks），
+  # **不再需要** sqlite3_flutter_libs（该包已 EOL，最新版 0.6.0+eol）。
+  # 加密由下方的 `hooks:` 配置启用 SQLite3MultipleCiphers 实现。
   # 参见: docs/06-加密日记设计.md
   drift: ^2.35.4
   sqlite3: ^3.9.1
-  sqlite3_flutter_libs: ^0.6.0
   path_provider: ^2.1.0
   path: ^1.9.0
 
@@ -64,6 +66,36 @@ dev_dependencies:
   build_runner: ^2.4.13
   drift_dev: ^2.35.4
   mocktail: ^1.0.4
+
+# ─────────────────────────────────────────────────────────────
+#  Native Hooks 配置
+# ─────────────────────────────────────────────────────────────
+# Package:sqlite3 3.x 通过 Dart native hooks 在构建时下载预编译二进制。
+# 默认使用上游 SQLite（无加密）。
+#
+# 这里选择 SQLite3MultipleCiphers 以获得整库加密能力：
+#   db.execute("PRAGMA key = '<密钥>';");
+#
+# 可用取值：
+#   sqlite3    — 上游 SQLite（默认，无加密）
+#   sqlite3mc  — SQLite3MultipleCiphers（本项目采用）
+#   sqlcipher  — SQLCipher 社区版（Android 上需链接 OpenSSL，体积更大）
+#   system     — 使用操作系统自带的 SQLite（无加密）
+#   source     — 从源码编译（可自定义编译选项）
+#
+# ⚠️ 许可证提示：SQLite 本身是公有领域，但 SQLite3MultipleCiphers
+#    采用 Zlib 许可证，SQLCipher 采用 BSD 风格许可证，二者均需遵守。
+#
+# ⚠️ 构建提示：启用加密后，首次 `flutter build` 会从 GitHub Releases
+#    下载约 2–4 MB 的加密版二进制。若 CI 环境无法访问 GitHub，
+#    可改用 `url_pattern` 指向内部制品库。
+#
+# 若加密验证失败需要回退，把 source 改回 sqlite3 并参考
+# docs/06-加密日记设计.md 的方案 B（字段级 AES 加密）。
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
 
 flutter:
   uses-material-design: true

@@ -12,12 +12,70 @@
 ### 计划中
 
 - P0：Bangumi / AniList / Jikan 三源真实 API 验证与样本归档
-- P1：`sqlite3` Native Hooks 加密库 Spike 验证
 - P2：角色数据抓取脚本与 `characters.json` 数据集生成
 - P3：生日簿核心 UI 与 SVG 图标组件库
 - P4：提醒排程引擎与权限中心
 - P5：普通日记与加密日记
 - P6：动效、空态与数据备份导出
+
+---
+
+## [0.2.0] — 2026-11-21
+
+**主题：P1 加密方案落地**
+
+### 新增
+
+- **`lib/data/database/encrypted_database.dart`** — 加密数据库管理器
+  - `EncryptedDatabaseManager`：打开/关闭 SQLite3MultipleCiphers 加密库
+  - 密钥以十六进制字面量传入 `PRAGMA key`，避免转义问题
+  - 打开后主动探测 `sqlite_master` 以验证密钥正确性
+  - `close()` 时立即释放句柄与密钥引用
+  - `KeyDerivation`：PBKDF2-HMAC-SHA256 参数定义（迭代 100,000 次、盐 16 字节、密钥 32 字节）
+  - 支持 `chacha20` 与 `aes256cbc` 两种 cipher
+
+- **`scripts/verify_encryption.dart`** — P1 Spike 验证脚本
+  - 自动执行 7 项加密验证并输出 PASS/FAIL 报告
+  - 包含「对照组」自我校验，防止检查逻辑失效导致假阳性
+  - 检测最危险的失败模式：`sqlite3mc` 未生效时 `PRAGMA key` 被静默忽略
+
+- **`pubspec.yaml` 的 `hooks` 配置** — 启用 SQLite3MultipleCiphers
+  ```yaml
+  hooks:
+    user_defines:
+      sqlite3:
+        source: sqlite3mc
+  ```
+
+### 修复
+
+- **移除 `sqlite3_flutter_libs` 依赖**
+  该包与 `sqlcipher_flutter_libs` 一同废弃，最新版 `0.6.0+eol`，
+  描述为「Not used anymore, update to version 3.x of package:sqlite3 instead」。
+  `sqlite3` 3.x 已通过 native hooks 自带预编译二进制，无需此辅助包。
+  （这是初版 `pubspec.yaml` 中的一个真实错误，已修正。）
+
+### 文档
+
+- `docs/06-加密日记设计.md` §3.2 重写：从官方 hook 文档逐字核对，
+  补充 `source` 全部可选值、许可证对照、供应链说明、Android 架构支持
+- 新增 §3.3：说明 `sqlite3_flutter_libs` 也已废弃
+- §10 Spike 清单重构为可执行的检查表，并说明每项检查的意义
+
+### 决策记录
+
+- 加密实现选用 **SQLite3MultipleCiphers** 而非 SQLCipher
+  - 理由：SQLCipher 在 Android 上需链接 OpenSSL，体积与复杂度更高
+  - 代价：需遵守 Zlib 许可证（SQLite3MultipleCiphers）
+- cipher 选用 `chacha20` 而非 AES
+  - 理由：移动端无 AES 硬件加速时性能更优，且 sqlite3mc 原生支持
+
+### 已知限制
+
+- `KeyDerivation.derive` / `generateSalt` 仍为占位实现，**故意抛出异常**
+  以避免误用不安全的逻辑，待 P5 基于 `package:cryptography` 实现
+- 加密方案**尚未在真机验证**：需要 Flutter 环境运行验证脚本
+- `drift` 与加密库的配合（Spike 第 8 项）尚未验证
 
 ---
 

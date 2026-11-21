@@ -173,13 +173,18 @@ birthday-book/
 | 状态管理 | Riverpod | ^3.0.0 | 编译期安全的依赖注入 |
 | 路由 | go_router | ^16.0.0 | 官方维护的声明式路由 |
 | 数据库 | drift | ^2.35.4 | 类型安全 SQL + 响应式查询 |
-| SQLite 引擎 | sqlite3 | ^3.9.1 | 经 Native Hooks 编入加密实现 |
+| SQLite 引擎 | sqlite3 | ^3.9.1 | 经 Dart native hooks 自带预编译二进制 |
+| 加密实现 | SQLite3MultipleCiphers | 随 sqlite3 打包 | 整库加密，Zlib 许可 |
 | 通知 | flutter_local_notifications | ^23.0.3 | 支持精确闹钟与通知渠道 |
 | 后台任务 | workmanager | ^0.10.10 | 每日补排程 |
 | 密钥存储 | flutter_secure_storage | ^11.2.0 | Android Keystore 后端 |
 | SVG | flutter_svg | ^2.5.0 | 全 SVG 图标方案 |
 
-> **关于加密**：`sqlcipher_flutter_libs` 已正式废弃（EOL），本项目改用 `sqlite3` 3.x 的 Dart Native Hooks 机制集成 SQLite3MultipleCiphers。详见 [docs/06-加密日记设计.md](docs/06-加密日记设计.md)。
+> **关于加密**：`sqlcipher_flutter_libs` **与** `sqlite3_flutter_libs` 均已废弃（EOL）。
+> `sqlite3` 3.x 起通过 Dart native hooks 自带预编译二进制，加密能力由
+> `pubspec.yaml` 中的 `hooks.user_defines.sqlite3.source: sqlite3mc` 启用，
+> 不再需要任何 `*_flutter_libs` 辅助包。
+> 详见 [docs/06-加密日记设计.md](docs/06-加密日记设计.md)。
 
 ---
 
@@ -243,15 +248,23 @@ birthday-book/
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| **P0** | 真实 API 验证（三源实测 + 样本归档） | ⬜ 未开始 |
-| **P1** | 加密库 Spike + 工程骨架 + 主题令牌 | 🟨 部分完成（骨架已搭） |
+| **P0** | 真实 API 验证（三源实测 + 样本归档） | 🟨 脚本就绪，待运行 |
+| **P1** | 加密库 Spike + 工程骨架 + 主题令牌 | 🟨 代码与验证脚本就绪，待真机验证 |
 | **P2** | 数据层：抓取脚本、`characters.json`、drift 建库 | ⬜ 未开始 |
 | **P3** | 核心 UI：生日簿、详情、倒计时、SVG 图标库 | ⬜ 未开始 |
 | **P4** | 提醒系统：排程、权限中心、机型引导 | ⬜ 未开始 |
 | **P5** | 日记：普通日记 + 加密日记 + 生物识别 | ⬜ 未开始 |
 | **P6** | 打磨：动效、空态、备份导出 | ⬜ 未开始 |
 
-> **P0 与 P1 是整个方案的两个不确定点，必须优先验证。** 详见 [docs/08-开发路线与风险.md](docs/08-开发路线与风险.md)。
+> **P0 与 P1 是整个方案的两个不确定点，必须优先验证。**
+> 两个验证脚本已就绪，可在具备 Flutter 环境与正常网络的机器上直接运行：
+>
+> ```bash
+> dart run scripts/verify_apis.dart        # P0
+> dart run scripts/verify_encryption.dart  # P1
+> ```
+>
+> 详见 [docs/08-开发路线与风险.md](docs/08-开发路线与风险.md)。
 
 ---
 
