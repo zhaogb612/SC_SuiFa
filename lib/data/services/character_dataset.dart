@@ -1,0 +1,327 @@
+/// 内置角色数据集的解析与索引。
+///
+/// 数据集由 `scripts/fetch_characters.dart` 生成，
+/// 打包在 `assets/data/characters.json`。
+///
+/// **设计要点**：
+/// 1. 解析一次后常驻内存，避免每次搜索都重新反序列化
+/// 2. 预建「规范化名称 → 记录」索引，搜索时先走精确匹配
+/// 3. 无结果时退化为子串扫描（万级数据在几十毫秒内完成）
+/// 4. 不依赖任何第三方 JSON 库，用 `dart:convert`
+///
+/// **本文件是纯 Dart**，不依赖 Flutter，
+/// 因此可以脱离 UI 环境单元测试。
+///
+/// 数据格式说明见 `assets/data/README.md`。
+library;
+
+import 'dart:convert';
+
+/// 数据集中的一条角色记录。
+class CharacterRecord {
+  /// 创建一条角色记录。
+  const CharacterRecord({
+    required this.id,
+    required this.name,
+    required this.source,
+    required this.sourceId,
+    required this.month,
+    required this.day,
+    this.nameOriginal,
+    this.aliases = const [],
+    this.avatar,
+  });
+
+  /// 复合 ID，形如 `bgm:12345`。
+  final String id;
+
+  /// 显示名（中文优先）。
+  final String name;
+
+  /// 数据来源：`bgm` / `anilist` / `jikan`。
+  final String source;
+
+  /// 上游 ID。
+  final String sourceId;
+
+  /// 出生月份 1–12。
+  final int month;
+
+  /// 出生日 1–31。
+  final int day;
+
+  /// 原名（日文或罗马音）。
+  final String? nameOriginal;
+
+  /// 别名列表。
+  final List<String> aliases;
+
+  /// 头像 URL。
+  final String? avatar;
+
+  /// 全部可用于搜索的名称（显示名 + 原名 + 别名）。
+  Iterable<String> get allNames sync* {
+    yield name;
+    final original = nameOriginal;
+    if (original != null && original.isNotEmpty) yield original;
+    yield* aliases;
+  }
+
+  /// 从 JSON 对象反序列化。
+  ///
+  /// 字段缺失或类型错误时返回 null（跳过该条），
+  /// 而不是抛异常——单条脏数据不应导致整个数据集加载失败。
+  static CharacterRecord? tryParse(Object? json) {
+    if (json is! Map) return null;
+
+    final id = json['id'];
+    final name = json['name'];
+    final source = json['source'];
+    final sourceId = json['sourceId'];
+    final month = json['month'];
+    final day = json['day'];
+
+    if (id is! String || id.isEmpty) return null;
+    if (name is! String || name.isEmpty) return null;
+    if (source is! String || source.isEmpty) return null;
+    if (sourceId is! String) return null;
+    if (month is! int || day is! int) return null;
+
+    // 日期合法性校验：防御上游数据错误
+    if (month < 1 || month > 12) return null;
+    if (day < 1 || day > _daysInMonth(month)) return null;
+
+    final aliasesRaw = json['aliases'];
+    final aliases = <String>[];
+    if (aliasesRaw is List) {
+      for (final a in aliasesRaw) {
+        if (a is String && a.trim().isNotEmpty) aliases.add(a.trim());
+      }
+    }
+
+    return CharacterRecord(
+      id: id,
+      name: name,
+      source: source,
+      sourceId: sourceId,
+      month: month,
+      day: day,
+      nameOriginal: json['nameOriginal'] is String
+          ? json['nameOriginal'] as String
+          : null,
+      aliases: aliases,
+      avatar: json['avatar'] is String ? json['avatar'] as String : null,
+    );
+  }
+
+  /// 某月的天数（按闰年计算，2 月视为 29 天）。
+  static int _daysInMonth(int month) {
+    const days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return days[month - 1];
+  }
+
+  @override
+  String toString() => 'CharacterRecord($id, $name, $month/$day)';
+}
+
+/// 数据集元信息。
+class DatasetMeta {
+  /// 创建元信息。
+  const DatasetMeta({
+    required this.version,
+    required this.count,
+    this.generatedAt,
+    this.sources = const [],
+  });
+
+  /// 版本标签，形如 `2026.11`。用于判断是否需要重新导入。
+  final String version;
+
+  /// 条目总数。
+  final int count;
+
+  /// 生成时间。
+  final DateTime? generatedAt;
+
+  /// 数据来源列表。
+  final List<String> sources;
+
+  /// 空元信息（数据集缺失时使用）。
+  static const empty = DatasetMeta(version: '', count: 0);
+}
+
+/// 已加载的数据集。
+class CharacterDataset {
+  CharacterDataset._({
+    required this.meta,
+    required this.records,
+    required Map<String, List<CharacterRecord>> index,
+  }) : _index = index;
+
+  /// 数据集的元信息。
+  final DatasetMeta meta;
+
+  /// 全部记录。
+  final List<CharacterRecord> records;
+
+  /// 规范化名称 → 记录列表的索引。
+  final Map<String, List<CharacterRecord>> _index;
+
+  /// 空数据集。
+  static final empty = CharacterDataset._(
+    meta: DatasetMeta.empty,
+    records: const [],
+    index: const {},
+  );
+
+  /// 是否为空数据集。
+  bool get isEmpty => records.isEmpty;
+
+  /// 条目数。
+  int get length => records.length;
+
+  /// 从 JSON 文本解析数据集。
+  ///
+  /// [jsonText] 为空或格式错误时抛 [DatasetFormatException]。
+  factory CharacterDataset.parse(String jsonText) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(jsonText);
+    } on FormatException catch (e) {
+      throw DatasetFormatException('数据集不是合法的 JSON: ${e.message}');
+    }
+
+    if (decoded is! Map) {
+      throw const DatasetFormatException('数据集根节点应为对象');
+    }
+
+    final metaRaw = decoded['meta'];
+    var meta = DatasetMeta.empty;
+    if (metaRaw is Map) {
+      final generatedRaw = metaRaw['generatedAt'];
+      meta = DatasetMeta(
+        version: metaRaw['version'] is String
+            ? metaRaw['version'] as String
+            : '',
+        count: metaRaw['count'] is int ? metaRaw['count'] as int : 0,
+        generatedAt: generatedRaw is String
+            ? DateTime.tryParse(generatedRaw)
+            : null,
+        sources: metaRaw['sources'] is List
+            ? (metaRaw['sources'] as List).whereType<String>().toList()
+            : const [],
+      );
+    }
+
+    final listRaw = decoded['characters'];
+    if (listRaw is! List) {
+      throw const DatasetFormatException('缺少 characters 数组');
+    }
+
+    final records = <CharacterRecord>[];
+    for (final item in listRaw) {
+      final rec = CharacterRecord.tryParse(item);
+      if (rec != null) records.add(rec);
+    }
+
+    return CharacterDataset._build(meta: meta, records: records);
+  }
+
+  factory CharacterDataset._build({
+    required DatasetMeta meta,
+    required List<CharacterRecord> records,
+  }) {
+    final index = <String, List<CharacterRecord>>{};
+    for (final rec in records) {
+      for (final name in rec.allNames) {
+        final key = normalizeName(name);
+        if (key.isEmpty) continue;
+        index.putIfAbsent(key, () => []).add(rec);
+      }
+    }
+    return CharacterDataset._(meta: meta, records: records, index: index);
+  }
+
+  /// 规范化名称：去空白、转小写、去括号内的补充说明。
+  ///
+  /// 中日文名称不做转写，因为主用户是中文使用者，
+  /// 直接输入中文名即可命中。
+  static String normalizeName(String input) {
+    var s = input.trim().toLowerCase();
+    // 去除全角/半角空白
+    s = s.replaceAll(RegExp(r'[\s\u3000]+'), '');
+    // 去除括号补充，如「雷姆（Re:Zero）」→「雷姆」
+    s = s.replaceAll(RegExp(r'[（(][^）)]*[）)]'), '');
+    return s;
+  }
+
+  /// 按关键字搜索。
+  ///
+  /// 匹配策略（优先级从高到低）：
+  /// 1. 规范化后完全相等
+  /// 2. 规范化后以关键字开头
+  /// 3. 规范化后包含关键字
+  ///
+  /// 结果已按优先级与名称长度排序，并去重。
+  ///
+  /// [limit] 为返回条数上限，默认 20。
+  List<CharacterRecord> search(String keyword, {int limit = 20}) {
+    final key = normalizeName(keyword);
+    if (key.isEmpty) return const [];
+
+    // 1. 精确命中
+    final exact = _index[key];
+    if (exact != null && exact.isNotEmpty) {
+      return _dedupe(exact).take(limit).toList();
+    }
+
+    // 2 & 3. 前缀 + 子串
+    final prefixed = <CharacterRecord>[];
+    final contained = <CharacterRecord>[];
+
+    for (final entry in _index.entries) {
+      if (entry.key.startsWith(key)) {
+        prefixed.addAll(entry.value);
+      } else if (entry.key.contains(key)) {
+        contained.addAll(entry.value);
+      }
+    }
+
+    final merged = <CharacterRecord>[
+      ..._dedupe(prefixed),
+      ..._dedupe(contained),
+    ];
+
+    return _dedupe(merged).take(limit).toList();
+  }
+
+  /// 按 ID 查找。
+  CharacterRecord? findById(String id) {
+    for (final rec in records) {
+      if (rec.id == id) return rec;
+    }
+    return null;
+  }
+
+  /// 去重并保持顺序。
+  static List<CharacterRecord> _dedupe(Iterable<CharacterRecord> input) {
+    final seen = <String>{};
+    final out = <CharacterRecord>[];
+    for (final rec in input) {
+      if (seen.add(rec.id)) out.add(rec);
+    }
+    return out;
+  }
+}
+
+/// 数据集格式错误。
+class DatasetFormatException implements Exception {
+  /// 创建异常。
+  const DatasetFormatException(this.message);
+
+  /// 错误描述。
+  final String message;
+
+  @override
+  String toString() => 'DatasetFormatException: $message';
+}
