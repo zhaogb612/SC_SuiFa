@@ -1,25 +1,13 @@
 {
  "meta": {
   "version": "2026.11",
-  "generatedAt": "2026-11-21T18:48:45.237051Z",
-  "count": 555,
+  "generatedAt": "2026-11-21T18:52:10.673771Z",
+  "count": 665,
   "sources": [
    "anilist"
   ]
  },
  "characters": [
-  {
-   "id": "anilist:307",
-   "name": "Guy Might",
-   "nameNative": "マイト・ガイ",
-   "nameOriginal": "Guy Might",
-   "aliases": [],
-   "month": 1,
-   "day": 1,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b307-xieUEdhdTVwQ.png",
-   "source": "anilist",
-   "sourceId": "307"
-  },
   {
    "id": "anilist:908",
    "name": "Yoruichi Shihouin",
@@ -117,6 +105,18 @@
    "sourceId": "16"
   },
   {
+   "id": "anilist:307",
+   "name": "Guy Might",
+   "nameNative": "マイト・ガイ",
+   "nameOriginal": "Guy Might",
+   "aliases": [],
+   "month": 1,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b307-xieUEdhdTVwQ.png",
+   "source": "anilist",
+   "sourceId": "307"
+  },
+  {
    "id": "anilist:129761",
    "name": "Mirai Sasaki",
    "nameNative": "佐々木未来",
@@ -177,6 +177,30 @@
    "sourceId": "131561"
   },
   {
+   "id": "anilist:43137",
+   "name": "Tatsuma Suguro",
+   "nameNative": "勝呂達磨",
+   "nameOriginal": "Tatsuma Suguro",
+   "aliases": [],
+   "month": 1,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/43137.jpg",
+   "source": "anilist",
+   "sourceId": "43137"
+  },
+  {
+   "id": "anilist:38984",
+   "name": "Konekomaru Miwa",
+   "nameNative": "三輪子猫丸",
+   "nameOriginal": "Konekomaru Miwa",
+   "aliases": [],
+   "month": 1,
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b38984-nTBWABvnb24V.png",
+   "source": "anilist",
+   "sourceId": "38984"
+  },
+  {
    "id": "anilist:198999",
    "name": "Leslie",
    "nameNative": "レスリー",
@@ -201,6 +225,30 @@
    "sourceId": "137776"
   },
   {
+   "id": "anilist:85291",
+   "name": "Kaede Kayano",
+   "nameNative": "茅野カエデ",
+   "nameOriginal": "Kaede Kayano",
+   "aliases": [],
+   "month": 1,
+   "day": 9,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/85291-io7X60xBW1LK.jpg",
+   "source": "anilist",
+   "sourceId": "85291"
+  },
+  {
+   "id": "anilist:88950",
+   "name": "Yuu Otosaka",
+   "nameNative": "乙坂有宇",
+   "nameOriginal": "Yuu Otosaka",
+   "aliases": [],
+   "month": 1,
+   "day": 9,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88950-0ER2ke5pswxq.png",
+   "source": "anilist",
+   "sourceId": "88950"
+  },
+  {
    "id": "anilist:2039",
    "name": "Haku",
    "nameNative": "白",
@@ -213,16 +261,16 @@
    "sourceId": "2039"
   },
   {
-   "id": "anilist:85291",
-   "name": "Kaede Kayano",
-   "nameNative": "茅野カエデ",
-   "nameOriginal": "Kaede Kayano",
+   "id": "anilist:89196",
+   "name": "Yukichi Fukuzawa",
+   "nameNative": "福沢諭吉",
+   "nameOriginal": "Yukichi Fukuzawa",
    "aliases": [],
    "month": 1,
-   "day": 9,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/85291-io7X60xBW1LK.jpg",
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89196-E2tIf6nIPKnW.png",
    "source": "anilist",
-   "sourceId": "85291"
+   "sourceId": "89196"
   },
   {
    "id": "anilist:73679",
@@ -333,6 +381,18 @@
    "sourceId": "46492"
   },
   {
+   "id": "anilist:171921",
+   "name": "Masataka Kiyomizu",
+   "nameNative": "清水将貴",
+   "nameOriginal": "Masataka Kiyomizu",
+   "aliases": [],
+   "month": 1,
+   "day": 18,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b171921-XYszdVg9q8TU.jpg",
+   "source": "anilist",
+   "sourceId": "171921"
+  },
+  {
    "id": "anilist:1662",
    "name": "Gaara",
    "nameNative": "我愛羅",
@@ -357,6 +417,18 @@
    "sourceId": "18062"
   },
   {
+   "id": "anilist:72449",
+   "name": "Sakura Kouno",
+   "nameNative": "河野桜",
+   "nameOriginal": "Sakura Kouno",
+   "aliases": [],
+   "month": 1,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b72449-wTynovkFnQpC.png",
+   "source": "anilist",
+   "sourceId": "72449"
+  },
+  {
    "id": "anilist:134167",
    "name": "Maki Zenin",
    "nameNative": "禪院真希",
@@ -367,6 +439,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b134167-5TCytk45YByD.png",
    "source": "anilist",
    "sourceId": "134167"
+  },
+  {
+   "id": "anilist:170483",
+   "name": "Tetta Kisaki",
+   "nameNative": "稀咲鉄太",
+   "nameOriginal": "Tetta Kisaki",
+   "aliases": [],
+   "month": 1,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b170483-mXcSRDNqVwCP.png",
+   "source": "anilist",
+   "sourceId": "170483"
   },
   {
    "id": "anilist:134168",
@@ -381,16 +465,16 @@
    "sourceId": "134168"
   },
   {
-   "id": "anilist:72449",
-   "name": "Sakura Kouno",
-   "nameNative": "河野桜",
-   "nameOriginal": "Sakura Kouno",
+   "id": "anilist:88475",
+   "name": "Nui Harime",
+   "nameNative": "針目縫",
+   "nameOriginal": "Nui Harime",
    "aliases": [],
    "month": 1,
-   "day": 20,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b72449-wTynovkFnQpC.png",
+   "day": 22,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88475-gZiGkkhyOuDM.jpg",
    "source": "anilist",
-   "sourceId": "72449"
+   "sourceId": "88475"
   },
   {
    "id": "anilist:90178",
@@ -403,6 +487,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b90178-olaN8k9RJRxo.png",
    "source": "anilist",
    "sourceId": "90178"
+  },
+  {
+   "id": "anilist:123214",
+   "name": "Kikyou Kushida",
+   "nameNative": "櫛田桔梗",
+   "nameOriginal": "Kikyou Kushida",
+   "aliases": [],
+   "month": 1,
+   "day": 23,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123214-Ym9cldopi3yR.png",
+   "source": "anilist",
+   "sourceId": "123214"
   },
   {
    "id": "anilist:88423",
@@ -501,6 +597,18 @@
    "sourceId": "89901"
   },
   {
+   "id": "anilist:191508",
+   "name": "Chie Hoshinomiya",
+   "nameNative": "星之宮知恵",
+   "nameOriginal": "Chie Hoshinomiya",
+   "aliases": [],
+   "month": 2,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b191508-GekReas1uAlI.png",
+   "source": "anilist",
+   "sourceId": "191508"
+  },
+  {
    "id": "anilist:35253",
    "name": "Mayuri Shiina",
    "nameNative": "椎名まゆり",
@@ -513,40 +621,16 @@
    "sourceId": "35253"
   },
   {
-   "id": "anilist:726",
-   "name": "Vivi Nefertari",
-   "nameNative": "ネフェルタリ・ビビ",
-   "nameOriginal": "Vivi Nefertari",
+   "id": "anilist:127624",
+   "name": "Frieda Reiss",
+   "nameNative": "フリーダ・レイス",
+   "nameOriginal": "Frieda Reiss",
    "aliases": [],
    "month": 2,
    "day": 2,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b726-DqAIpscMuYYx.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n127624-mmQqGCYRW69r.jpg",
    "source": "anilist",
-   "sourceId": "726"
-  },
-  {
-   "id": "anilist:88575",
-   "name": "Rem",
-   "nameNative": "レム",
-   "nameOriginal": "Rem",
-   "aliases": [],
-   "month": 2,
-   "day": 2,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88575-Ayu8UPDA8NS6.png",
-   "source": "anilist",
-   "sourceId": "88575"
-  },
-  {
-   "id": "anilist:88576",
-   "name": "Ram",
-   "nameNative": "ラム",
-   "nameOriginal": "Ram",
-   "aliases": [],
-   "month": 2,
-   "day": 2,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88576-NWkotUiJ3mK3.png",
-   "source": "anilist",
-   "sourceId": "88576"
+   "sourceId": "127624"
   },
   {
    "id": "anilist:1130",
@@ -561,16 +645,40 @@
    "sourceId": "1130"
   },
   {
-   "id": "anilist:133699",
-   "name": "Suguru Getou",
-   "nameNative": "夏油傑",
-   "nameOriginal": "Suguru Getou",
+   "id": "anilist:88576",
+   "name": "Ram",
+   "nameNative": "ラム",
+   "nameOriginal": "Ram",
    "aliases": [],
    "month": 2,
-   "day": 3,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b133699-FCnXaISgazAi.png",
+   "day": 2,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88576-NWkotUiJ3mK3.png",
    "source": "anilist",
-   "sourceId": "133699"
+   "sourceId": "88576"
+  },
+  {
+   "id": "anilist:88575",
+   "name": "Rem",
+   "nameNative": "レム",
+   "nameOriginal": "Rem",
+   "aliases": [],
+   "month": 2,
+   "day": 2,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88575-Ayu8UPDA8NS6.png",
+   "source": "anilist",
+   "sourceId": "88575"
+  },
+  {
+   "id": "anilist:726",
+   "name": "Vivi Nefertari",
+   "nameNative": "ネフェルタリ・ビビ",
+   "nameOriginal": "Vivi Nefertari",
+   "aliases": [],
+   "month": 2,
+   "day": 2,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b726-DqAIpscMuYYx.png",
+   "source": "anilist",
+   "sourceId": "726"
   },
   {
    "id": "anilist:10138",
@@ -585,16 +693,16 @@
    "sourceId": "10138"
   },
   {
-   "id": "anilist:124145",
-   "name": "Chrome",
-   "nameNative": "クロム",
-   "nameOriginal": "Chrome",
+   "id": "anilist:133699",
+   "name": "Suguru Getou",
+   "nameNative": "夏油傑",
+   "nameOriginal": "Suguru Getou",
    "aliases": [],
    "month": 2,
-   "day": 4,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124145-EEvQmsj8jku4.png",
+   "day": 3,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b133699-FCnXaISgazAi.png",
    "source": "anilist",
-   "sourceId": "124145"
+   "sourceId": "133699"
   },
   {
    "id": "anilist:88409",
@@ -607,6 +715,30 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88409-rOaEex2Ml2ah.png",
    "source": "anilist",
    "sourceId": "88409"
+  },
+  {
+   "id": "anilist:137512",
+   "name": "Gin Akutagawa",
+   "nameNative": "芥川銀",
+   "nameOriginal": "Gin Akutagawa",
+   "aliases": [],
+   "month": 2,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b137512-5mJhKeyVdMB5.jpg",
+   "source": "anilist",
+   "sourceId": "137512"
+  },
+  {
+   "id": "anilist:124145",
+   "name": "Chrome",
+   "nameNative": "クロム",
+   "nameOriginal": "Chrome",
+   "aliases": [],
+   "month": 2,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124145-EEvQmsj8jku4.png",
+   "source": "anilist",
+   "sourceId": "124145"
   },
   {
    "id": "anilist:18",
@@ -681,18 +813,6 @@
    "sourceId": "130050"
   },
   {
-   "id": "anilist:136446",
-   "name": "Kaseki",
-   "nameNative": "カセキ",
-   "nameOriginal": "Kaseki",
-   "aliases": [],
-   "month": 2,
-   "day": 9,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136446-gpvtw5cb2I3Q.jpg",
-   "source": "anilist",
-   "sourceId": "136446"
-  },
-  {
    "id": "anilist:85815",
    "name": "Yuzuki Fuwa",
    "nameNative": "不破優月",
@@ -705,16 +825,28 @@
    "sourceId": "85815"
   },
   {
-   "id": "anilist:40881",
-   "name": "Mikasa Ackerman",
-   "nameNative": "ミカサ・アッカーマン",
-   "nameOriginal": "Mikasa Ackerman",
+   "id": "anilist:171927",
+   "name": "Kazushi Yamagishi",
+   "nameNative": "山岸一司",
+   "nameOriginal": "Kazushi Yamagishi",
    "aliases": [],
    "month": 2,
-   "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b40881-F3gr1PkreDvj.png",
+   "day": 9,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b171927-AUKa88Vnnfpg.png",
    "source": "anilist",
-   "sourceId": "40881"
+   "sourceId": "171927"
+  },
+  {
+   "id": "anilist:136446",
+   "name": "Kaseki",
+   "nameNative": "カセキ",
+   "nameOriginal": "Kaseki",
+   "aliases": [],
+   "month": 2,
+   "day": 9,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136446-gpvtw5cb2I3Q.jpg",
+   "source": "anilist",
+   "sourceId": "136446"
   },
   {
    "id": "anilist:125660",
@@ -729,16 +861,16 @@
    "sourceId": "125660"
   },
   {
-   "id": "anilist:905",
-   "name": "Soi Fon",
-   "nameNative": "砕蜂",
-   "nameOriginal": "Soi Fon",
+   "id": "anilist:40881",
+   "name": "Mikasa Ackerman",
+   "nameNative": "ミカサ・アッカーマン",
+   "nameOriginal": "Mikasa Ackerman",
    "aliases": [],
    "month": 2,
-   "day": 11,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b905-zKwCoIRiYJSr.png",
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b40881-F3gr1PkreDvj.png",
    "source": "anilist",
-   "sourceId": "905"
+   "sourceId": "40881"
   },
   {
    "id": "anilist:4959",
@@ -753,16 +885,16 @@
    "sourceId": "4959"
   },
   {
-   "id": "anilist:89223",
-   "name": "Tsuyu Asui",
-   "nameNative": "蛙吹梅雨",
-   "nameOriginal": "Tsuyu Asui",
+   "id": "anilist:905",
+   "name": "Soi Fon",
+   "nameNative": "砕蜂",
+   "nameOriginal": "Soi Fon",
    "aliases": [],
    "month": 2,
-   "day": 12,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89223-5762vburxnlz.png",
+   "day": 11,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b905-zKwCoIRiYJSr.png",
    "source": "anilist",
-   "sourceId": "89223"
+   "sourceId": "905"
   },
   {
    "id": "anilist:910",
@@ -777,6 +909,18 @@
    "sourceId": "910"
   },
   {
+   "id": "anilist:89223",
+   "name": "Tsuyu Asui",
+   "nameNative": "蛙吹梅雨",
+   "nameOriginal": "Tsuyu Asui",
+   "aliases": [],
+   "month": 2,
+   "day": 12,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89223-5762vburxnlz.png",
+   "source": "anilist",
+   "sourceId": "89223"
+  },
+  {
    "id": "anilist:1255",
    "name": "Makoto Hyuuga",
    "nameNative": "日向マコト",
@@ -787,18 +931,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1255-U6CSCHcOpUpS.png",
    "source": "anilist",
    "sourceId": "1255"
-  },
-  {
-   "id": "anilist:141858",
-   "name": "Petra Leyte",
-   "nameNative": "ペトラ・レイテ",
-   "nameOriginal": "Petra Leyte",
-   "aliases": [],
-   "month": 2,
-   "day": 14,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b141858-wO0Uj6o4OpUI.jpg",
-   "source": "anilist",
-   "sourceId": "141858"
   },
   {
    "id": "anilist:77605",
@@ -813,6 +945,18 @@
    "sourceId": "77605"
   },
   {
+   "id": "anilist:141858",
+   "name": "Petra Leyte",
+   "nameNative": "ペトラ・レイテ",
+   "nameOriginal": "Petra Leyte",
+   "aliases": [],
+   "month": 2,
+   "day": 14,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b141858-wO0Uj6o4OpUI.jpg",
+   "source": "anilist",
+   "sourceId": "141858"
+  },
+  {
    "id": "anilist:89899",
    "name": "Mezou Shouji",
    "nameNative": "障子目蔵",
@@ -823,6 +967,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89899-vIokiJ5jMESf.png",
    "source": "anilist",
    "sourceId": "89899"
+  },
+  {
+   "id": "anilist:123213",
+   "name": "Suzune Horikita",
+   "nameNative": "堀北鈴音",
+   "nameOriginal": "Suzune Horikita",
+   "aliases": [],
+   "month": 2,
+   "day": 15,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123213-jUfrGBXfW7BL.png",
+   "source": "anilist",
+   "sourceId": "123213"
   },
   {
    "id": "anilist:1126",
@@ -849,6 +1005,18 @@
    "sourceId": "75514"
   },
   {
+   "id": "anilist:121168",
+   "name": "Ougai Mori",
+   "nameNative": "森鷗外",
+   "nameOriginal": "Ougai Mori",
+   "aliases": [],
+   "month": 2,
+   "day": 17,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b121168-XkWaYGESyQpZ.png",
+   "source": "anilist",
+   "sourceId": "121168"
+  },
+  {
    "id": "anilist:71479",
    "name": "Ymir",
    "nameNative": "ユミル",
@@ -861,16 +1029,16 @@
    "sourceId": "71479"
   },
   {
-   "id": "anilist:1903",
-   "name": "Suigetsu Houzuki",
-   "nameNative": "鬼灯水月",
-   "nameOriginal": "Suigetsu Houzuki",
+   "id": "anilist:89854",
+   "name": "Motojirou Kajii",
+   "nameNative": "梶井基次郎",
+   "nameOriginal": "Motojirou Kajii",
    "aliases": [],
    "month": 2,
-   "day": 18,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/1903.jpg",
+   "day": 17,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89854-OJkUYnorbaRZ.png",
    "source": "anilist",
-   "sourceId": "1903"
+   "sourceId": "89854"
   },
   {
    "id": "anilist:157864",
@@ -885,18 +1053,6 @@
    "sourceId": "157864"
   },
   {
-   "id": "anilist:3769",
-   "name": "Halle Bullook",
-   "nameNative": "ハル・ブロック",
-   "nameOriginal": "Halle Bullook",
-   "aliases": [],
-   "month": 2,
-   "day": 18,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n3769-QJUZtTvWhOJt.png",
-   "source": "anilist",
-   "sourceId": "3769"
-  },
-  {
    "id": "anilist:1254",
    "name": "Hikari Horaki",
    "nameNative": "洞木ヒカリ",
@@ -907,6 +1063,30 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1254-Ps0twCqNZZH2.png",
    "source": "anilist",
    "sourceId": "1254"
+  },
+  {
+   "id": "anilist:1903",
+   "name": "Suigetsu Houzuki",
+   "nameNative": "鬼灯水月",
+   "nameOriginal": "Suigetsu Houzuki",
+   "aliases": [],
+   "month": 2,
+   "day": 18,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/1903.jpg",
+   "source": "anilist",
+   "sourceId": "1903"
+  },
+  {
+   "id": "anilist:3769",
+   "name": "Halle Bullook",
+   "nameNative": "ハル・ブロック",
+   "nameOriginal": "Halle Bullook",
+   "aliases": [],
+   "month": 2,
+   "day": 18,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n3769-QJUZtTvWhOJt.png",
+   "source": "anilist",
+   "sourceId": "3769"
   },
   {
    "id": "anilist:124117",
@@ -945,16 +1125,16 @@
    "sourceId": "124444"
   },
   {
-   "id": "anilist:130851",
-   "name": "Hinata",
-   "nameNative": "ヒナタ",
-   "nameOriginal": "Hinata",
+   "id": "anilist:191507",
+   "name": "Masumi Kamuro",
+   "nameNative": "神室真澄",
+   "nameOriginal": "Masumi Kamuro",
    "aliases": [],
    "month": 2,
-   "day": 22,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b130851-qvvfvw5UWYbE.jpg",
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b191507-YIt6i1p7GIXU.png",
    "source": "anilist",
-   "sourceId": "130851"
+   "sourceId": "191507"
   },
   {
    "id": "anilist:130849",
@@ -993,6 +1173,18 @@
    "sourceId": "73673"
   },
   {
+   "id": "anilist:130851",
+   "name": "Hinata",
+   "nameNative": "ヒナタ",
+   "nameOriginal": "Hinata",
+   "aliases": [],
+   "month": 2,
+   "day": 22,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b130851-qvvfvw5UWYbE.jpg",
+   "source": "anilist",
+   "sourceId": "130851"
+  },
+  {
    "id": "anilist:136070",
    "name": "Shinobu Kochou",
    "nameNative": "胡蝶しのぶ",
@@ -1005,6 +1197,18 @@
    "sourceId": "136070"
   },
   {
+   "id": "anilist:171925",
+   "name": "Haruki Hayashida",
+   "nameNative": "林田春樹",
+   "nameOriginal": "Haruki Hayashida",
+   "aliases": [],
+   "month": 2,
+   "day": 24,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b171925-l21FnUg2rgPa.png",
+   "source": "anilist",
+   "sourceId": "171925"
+  },
+  {
    "id": "anilist:124381",
    "name": "Zero Two",
    "nameNative": "ゼロツー",
@@ -1015,6 +1219,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124381-2gAVq76HPfL2.png",
    "source": "anilist",
    "sourceId": "124381"
+  },
+  {
+   "id": "anilist:163519",
+   "name": "Maya Satou",
+   "nameNative": "佐藤麻耶",
+   "nameOriginal": "Maya Satou",
+   "aliases": [],
+   "month": 2,
+   "day": 28,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b163519-as1ccGaDehxI.jpg",
+   "source": "anilist",
+   "sourceId": "163519"
   },
   {
    "id": "anilist:71457",
@@ -1041,6 +1257,18 @@
    "sourceId": "80"
   },
   {
+   "id": "anilist:2405",
+   "name": "Kabuto Yakushi",
+   "nameNative": "薬師カブト",
+   "nameOriginal": "Kabuto Yakushi",
+   "aliases": [],
+   "month": 2,
+   "day": 29,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2405-CqbcGW2tfaMV.png",
+   "source": "anilist",
+   "sourceId": "2405"
+  },
+  {
    "id": "anilist:120652",
    "name": "Yunyun",
    "nameNative": "ゆんゆん",
@@ -1053,16 +1281,28 @@
    "sourceId": "120652"
   },
   {
-   "id": "anilist:2405",
-   "name": "Kabuto Yakushi",
-   "nameNative": "薬師カブト",
-   "nameOriginal": "Kabuto Yakushi",
+   "id": "anilist:89199",
+   "name": "Ryuunosuke Akutagawa",
+   "nameNative": "芥川龍之介",
+   "nameOriginal": "Ryuunosuke Akutagawa",
    "aliases": [],
-   "month": 2,
-   "day": 29,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2405-CqbcGW2tfaMV.png",
+   "month": 3,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89199-h8tHKG8vKPNZ.png",
    "source": "anilist",
-   "sourceId": "2405"
+   "sourceId": "89199"
+  },
+  {
+   "id": "anilist:89275",
+   "name": "Satoru Fujinuma",
+   "nameNative": "藤沼悟",
+   "nameOriginal": "Satoru Fujinuma",
+   "aliases": [],
+   "month": 3,
+   "day": 2,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89275-xCGzh6jAGe2v.png",
+   "source": "anilist",
+   "sourceId": "89275"
   },
   {
    "id": "anilist:305",
@@ -1089,16 +1329,16 @@
    "sourceId": "89276"
   },
   {
-   "id": "anilist:89275",
-   "name": "Satoru Fujinuma",
-   "nameNative": "藤沼悟",
-   "nameOriginal": "Satoru Fujinuma",
+   "id": "anilist:85803",
+   "name": "Yukiko Kanzaki",
+   "nameNative": "神崎由紀子",
+   "nameOriginal": "Yukiko Kanzaki",
    "aliases": [],
    "month": 3,
-   "day": 2,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89275-xCGzh6jAGe2v.png",
+   "day": 3,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/85803-bsBxjH7Z9wqc.jpg",
    "source": "anilist",
-   "sourceId": "89275"
+   "sourceId": "85803"
   },
   {
    "id": "anilist:121103",
@@ -1113,18 +1353,6 @@
    "sourceId": "121103"
   },
   {
-   "id": "anilist:67325",
-   "name": "Ryuunosuke Tanaka",
-   "nameNative": "田中龍之介",
-   "nameOriginal": "Ryuunosuke Tanaka",
-   "aliases": [],
-   "month": 3,
-   "day": 3,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b67325-yPkbZJkofp5w.jpg",
-   "source": "anilist",
-   "sourceId": "67325"
-  },
-  {
    "id": "anilist:130783",
    "name": "Princess Hibana",
    "nameNative": "プリンセス火華",
@@ -1135,18 +1363,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b130783-10kVdsVrwpuO.png",
    "source": "anilist",
    "sourceId": "130783"
-  },
-  {
-   "id": "anilist:29",
-   "name": "Leorio Paradinight",
-   "nameNative": "レオリオ・パラディナイト",
-   "nameOriginal": "Leorio Paradinight",
-   "aliases": [],
-   "month": 3,
-   "day": 3,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b29-RgzoSeKmDYzl.jpg",
-   "source": "anilist",
-   "sourceId": "29"
   },
   {
    "id": "anilist:88424",
@@ -1161,16 +1377,28 @@
    "sourceId": "88424"
   },
   {
-   "id": "anilist:145065",
-   "name": "Homura Momiji",
-   "nameNative": "紅葉ほむら",
-   "nameOriginal": "Homura Momiji",
+   "id": "anilist:121102",
+   "name": "Yuu Ishigami",
+   "nameNative": "石上優",
+   "nameOriginal": "Yuu Ishigami",
    "aliases": [],
    "month": 3,
    "day": 3,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b145065-NjHaMBBRg49I.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b121102-tiQFxnSEIAwm.png",
    "source": "anilist",
-   "sourceId": "145065"
+   "sourceId": "121102"
+  },
+  {
+   "id": "anilist:67325",
+   "name": "Ryuunosuke Tanaka",
+   "nameNative": "田中龍之介",
+   "nameOriginal": "Ryuunosuke Tanaka",
+   "aliases": [],
+   "month": 3,
+   "day": 3,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b67325-yPkbZJkofp5w.jpg",
+   "source": "anilist",
+   "sourceId": "67325"
   },
   {
    "id": "anilist:1125",
@@ -1185,28 +1413,28 @@
    "sourceId": "1125"
   },
   {
-   "id": "anilist:85803",
-   "name": "Yukiko Kanzaki",
-   "nameNative": "神崎由紀子",
-   "nameOriginal": "Yukiko Kanzaki",
+   "id": "anilist:145065",
+   "name": "Homura Momiji",
+   "nameNative": "紅葉ほむら",
+   "nameOriginal": "Homura Momiji",
    "aliases": [],
    "month": 3,
    "day": 3,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/85803-bsBxjH7Z9wqc.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b145065-NjHaMBBRg49I.png",
    "source": "anilist",
-   "sourceId": "85803"
+   "sourceId": "145065"
   },
   {
-   "id": "anilist:121102",
-   "name": "Yuu Ishigami",
-   "nameNative": "石上優",
-   "nameOriginal": "Yuu Ishigami",
+   "id": "anilist:29",
+   "name": "Leorio Paradinight",
+   "nameNative": "レオリオ・パラディナイト",
+   "nameOriginal": "Leorio Paradinight",
    "aliases": [],
    "month": 3,
    "day": 3,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b121102-tiQFxnSEIAwm.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b29-RgzoSeKmDYzl.jpg",
    "source": "anilist",
-   "sourceId": "121102"
+   "sourceId": "29"
   },
   {
    "id": "anilist:137974",
@@ -1221,16 +1449,28 @@
    "sourceId": "137974"
   },
   {
-   "id": "anilist:150498",
-   "name": "Darya Nikitina",
-   "nameNative": "ダリヤ・ニキーチナ",
-   "nameOriginal": "Darya Nikitina",
+   "id": "anilist:133676",
+   "name": "Marin Kitagawa",
+   "nameNative": "喜多川海夢",
+   "nameOriginal": "Marin Kitagawa",
+   "aliases": [],
+   "month": 3,
+   "day": 5,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b133676-kV2czE3C8Qls.png",
+   "source": "anilist",
+   "sourceId": "133676"
+  },
+  {
+   "id": "anilist:30430",
+   "name": "Shiemi Moriyama",
+   "nameNative": "杜山しえみ",
+   "nameOriginal": "Shiemi Moriyama",
    "aliases": [],
    "month": 3,
    "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b150498-lNfkfOS4Stgi.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b30430-LwO3yM6dg0HF.png",
    "source": "anilist",
-   "sourceId": "150498"
+   "sourceId": "30430"
   },
   {
    "id": "anilist:126290",
@@ -1245,6 +1485,18 @@
    "sourceId": "126290"
   },
   {
+   "id": "anilist:150498",
+   "name": "Darya Nikitina",
+   "nameNative": "ダリヤ・ニキーチナ",
+   "nameOriginal": "Darya Nikitina",
+   "aliases": [],
+   "month": 3,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b150498-lNfkfOS4Stgi.jpg",
+   "source": "anilist",
+   "sourceId": "150498"
+  },
+  {
    "id": "anilist:129571",
    "name": "Yuuta Okkotsu",
    "nameNative": "乙骨憂太",
@@ -1257,40 +1509,52 @@
    "sourceId": "129571"
   },
   {
-   "id": "anilist:54099",
-   "name": "Andrew Gilbert Mills",
-   "nameNative": "アンドリュー・ギルバート・ミルズ",
-   "nameOriginal": "Andrew Gilbert Mills",
+   "id": "anilist:129928",
+   "name": "Jin-U Seong",
+   "nameNative": "성진우",
+   "nameOriginal": "Jin-U Seong",
    "aliases": [],
    "month": 3,
-   "day": 9,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b54099-fOi8orxVTHt1.png",
+   "day": 8,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b129928-BCEjVaP0AQSw.png",
    "source": "anilist",
-   "sourceId": "54099"
+   "sourceId": "129928"
   },
   {
-   "id": "anilist:150497",
-   "name": "Shamil  Volkov",
-   "nameNative": "シャミール・ヴォルコフ",
-   "nameOriginal": "Shamil  Volkov",
+   "id": "anilist:141122",
+   "name": "Kei Karuizawa",
+   "nameNative": "軽井沢恵",
+   "nameOriginal": "Kei Karuizawa",
    "aliases": [],
    "month": 3,
-   "day": 9,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b150497-e3XqWcXpTp4I.jpg",
+   "day": 8,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b141122-6Zk52eU3VK3O.png",
    "source": "anilist",
-   "sourceId": "150497"
+   "sourceId": "141122"
   },
   {
-   "id": "anilist:64",
-   "name": "Franky",
-   "nameNative": "フランキー",
-   "nameOriginal": "Franky",
+   "id": "anilist:122687",
+   "name": "Mary Saotome",
+   "nameNative": "早乙女芽亜里",
+   "nameOriginal": "Mary Saotome",
+   "aliases": [],
+   "month": 3,
+   "day": 8,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b122687-jl1wk9rjO57e.png",
+   "source": "anilist",
+   "sourceId": "122687"
+  },
+  {
+   "id": "anilist:48511",
+   "name": "Yuri Egin",
+   "nameNative": "ユリ・エギン",
+   "nameOriginal": "Yuri Egin",
    "aliases": [],
    "month": 3,
    "day": 9,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n64-ChX6ZzHHjXqA.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b48511-FfvuZ6i6Czep.png",
    "source": "anilist",
-   "sourceId": "64"
+   "sourceId": "48511"
   },
   {
    "id": "anilist:727",
@@ -1317,6 +1581,42 @@
    "sourceId": "2064"
   },
   {
+   "id": "anilist:64",
+   "name": "Franky",
+   "nameNative": "フランキー",
+   "nameOriginal": "Franky",
+   "aliases": [],
+   "month": 3,
+   "day": 9,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n64-ChX6ZzHHjXqA.png",
+   "source": "anilist",
+   "sourceId": "64"
+  },
+  {
+   "id": "anilist:150497",
+   "name": "Shamil  Volkov",
+   "nameNative": "シャミール・ヴォルコフ",
+   "nameOriginal": "Shamil  Volkov",
+   "aliases": [],
+   "month": 3,
+   "day": 9,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b150497-e3XqWcXpTp4I.jpg",
+   "source": "anilist",
+   "sourceId": "150497"
+  },
+  {
+   "id": "anilist:54099",
+   "name": "Andrew Gilbert Mills",
+   "nameNative": "アンドリュー・ギルバート・ミルズ",
+   "nameOriginal": "Andrew Gilbert Mills",
+   "aliases": [],
+   "month": 3,
+   "day": 9,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b54099-fOi8orxVTHt1.png",
+   "source": "anilist",
+   "sourceId": "54099"
+  },
+  {
    "id": "anilist:90177",
    "name": "Anastasia Hoshin",
    "nameNative": "アナスタシア・ホーシン",
@@ -1341,6 +1641,18 @@
    "sourceId": "38558"
   },
   {
+   "id": "anilist:124691",
+   "name": "Arisu Sakayanagi",
+   "nameNative": "坂柳有栖",
+   "nameOriginal": "Arisu Sakayanagi",
+   "aliases": [],
+   "month": 3,
+   "day": 12,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124691-S9GyfwMAkkJ9.jpg",
+   "source": "anilist",
+   "sourceId": "124691"
+  },
+  {
    "id": "anilist:129807",
    "name": "Akemi  Hinazuki",
    "nameNative": "雛月明美",
@@ -1363,6 +1675,30 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b65643-jimrOw0RGtoB.png",
    "source": "anilist",
    "sourceId": "65643"
+  },
+  {
+   "id": "anilist:86681",
+   "name": "Elaine",
+   "nameNative": "エレイン",
+   "nameOriginal": "Elaine",
+   "aliases": [],
+   "month": 3,
+   "day": 14,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/86681-6kx3mfwNhraK.png",
+   "source": "anilist",
+   "sourceId": "86681"
+  },
+  {
+   "id": "anilist:1083",
+   "name": "Ryuuken Ishida",
+   "nameNative": "石田竜弦",
+   "nameOriginal": "Ryuuken Ishida",
+   "aliases": [],
+   "month": 3,
+   "day": 14,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1083-NnfsmUxq9493.png",
+   "source": "anilist",
+   "sourceId": "1083"
   },
   {
    "id": "anilist:127841",
@@ -1399,30 +1735,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b130862-jScLEFMkfo27.png",
    "source": "anilist",
    "sourceId": "130862"
-  },
-  {
-   "id": "anilist:86681",
-   "name": "Elaine",
-   "nameNative": "エレイン",
-   "nameOriginal": "Elaine",
-   "aliases": [],
-   "month": 3,
-   "day": 14,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/86681-6kx3mfwNhraK.png",
-   "source": "anilist",
-   "sourceId": "86681"
-  },
-  {
-   "id": "anilist:1083",
-   "name": "Ryuuken Ishida",
-   "nameNative": "石田竜弦",
-   "nameOriginal": "Ryuuken Ishida",
-   "aliases": [],
-   "month": 3,
-   "day": 14,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1083-NnfsmUxq9493.png",
-   "source": "anilist",
-   "sourceId": "1083"
   },
   {
    "id": "anilist:88428",
@@ -1473,18 +1785,6 @@
    "sourceId": "2672"
   },
   {
-   "id": "anilist:127212",
-   "name": "Yuuji Itadori",
-   "nameNative": "虎杖悠仁",
-   "nameOriginal": "Yuuji Itadori",
-   "aliases": [],
-   "month": 3,
-   "day": 20,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png",
-   "source": "anilist",
-   "sourceId": "127212"
-  },
-  {
    "id": "anilist:126357",
    "name": "Kai Chisaki",
    "nameNative": "治崎廻",
@@ -1495,6 +1795,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/126357-d5wTLYqKchRv.jpg",
    "source": "anilist",
    "sourceId": "126357"
+  },
+  {
+   "id": "anilist:127212",
+   "name": "Yuuji Itadori",
+   "nameNative": "虎杖悠仁",
+   "nameOriginal": "Yuuji Itadori",
+   "aliases": [],
+   "month": 3,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png",
+   "source": "anilist",
+   "sourceId": "127212"
   },
   {
    "id": "anilist:1111",
@@ -1521,6 +1833,18 @@
    "sourceId": "121700"
   },
   {
+   "id": "anilist:133678",
+   "name": "Wakana Gojou",
+   "nameNative": "五条新菜",
+   "nameOriginal": "Wakana Gojou",
+   "aliases": [],
+   "month": 3,
+   "day": 21,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b133678-IitCgjDxQGgu.png",
+   "source": "anilist",
+   "sourceId": "133678"
+  },
+  {
    "id": "anilist:124458",
    "name": "Dorothy Unsworth",
    "nameNative": "ドロシー・アンズワース",
@@ -1533,18 +1857,6 @@
    "sourceId": "124458"
   },
   {
-   "id": "anilist:1930",
-   "name": "Arayoshi Hatori",
-   "nameNative": "葉鳥新義",
-   "nameOriginal": "Arayoshi Hatori",
-   "aliases": [],
-   "month": 3,
-   "day": 22,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n1930-1ILYLHyqkMQb.png",
-   "source": "anilist",
-   "sourceId": "1930"
-  },
-  {
    "id": "anilist:46490",
    "name": "Annie Leonhart",
    "nameNative": "アニ・レオンハート",
@@ -1555,6 +1867,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b46490-tan274Ifc1Jf.jpg",
    "source": "anilist",
    "sourceId": "46490"
+  },
+  {
+   "id": "anilist:1930",
+   "name": "Arayoshi Hatori",
+   "nameNative": "葉鳥新義",
+   "nameOriginal": "Arayoshi Hatori",
+   "aliases": [],
+   "month": 3,
+   "day": 22,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n1930-1ILYLHyqkMQb.png",
+   "source": "anilist",
+   "sourceId": "1930"
   },
   {
    "id": "anilist:88416",
@@ -1591,6 +1915,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b66171-o2vk3689wWFK.png",
    "source": "anilist",
    "sourceId": "66171"
+  },
+  {
+   "id": "anilist:89209",
+   "name": "Naomi Tanizaki",
+   "nameNative": "谷崎ナオミ",
+   "nameOriginal": "Naomi Tanizaki",
+   "aliases": [],
+   "month": 3,
+   "day": 26,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89209-ABXFID46q7LW.png",
+   "source": "anilist",
+   "sourceId": "89209"
   },
   {
    "id": "anilist:130712",
@@ -1641,18 +1977,6 @@
    "sourceId": "558"
   },
   {
-   "id": "anilist:40882",
-   "name": "Eren Yeager",
-   "nameNative": "エレン・イェーガー",
-   "nameOriginal": "Eren Yeager",
-   "aliases": [],
-   "month": 3,
-   "day": 30,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b40882-dsj7IP943WFF.jpg",
-   "source": "anilist",
-   "sourceId": "40882"
-  },
-  {
    "id": "anilist:1258",
    "name": "Yui Ikari",
    "nameNative": "碇ユイ",
@@ -1663,6 +1987,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/1258-FiCAgSWsP2Xz.png",
    "source": "anilist",
    "sourceId": "1258"
+  },
+  {
+   "id": "anilist:40882",
+   "name": "Eren Yeager",
+   "nameNative": "エレン・イェーガー",
+   "nameOriginal": "Eren Yeager",
+   "aliases": [],
+   "month": 3,
+   "day": 30,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b40882-dsj7IP943WFF.jpg",
+   "source": "anilist",
+   "sourceId": "40882"
   },
   {
    "id": "anilist:86",
@@ -1701,16 +2037,16 @@
    "sourceId": "124147"
   },
   {
-   "id": "anilist:724",
-   "name": "Usopp",
-   "nameNative": "ウソップ",
-   "nameOriginal": "Usopp",
+   "id": "anilist:127445",
+   "name": "Gen Asagiri",
+   "nameNative": "あさぎりゲン",
+   "nameOriginal": "Gen Asagiri",
    "aliases": [],
    "month": 4,
    "day": 1,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b724-GFGgI9AJQkfy.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b127445-oUCyS7Tl8l5D.png",
    "source": "anilist",
-   "sourceId": "724"
+   "sourceId": "127445"
   },
   {
    "id": "anilist:88573",
@@ -1725,18 +2061,6 @@
    "sourceId": "88573"
   },
   {
-   "id": "anilist:127445",
-   "name": "Gen Asagiri",
-   "nameNative": "あさぎりゲン",
-   "nameOriginal": "Gen Asagiri",
-   "aliases": [],
-   "month": 4,
-   "day": 1,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b127445-oUCyS7Tl8l5D.png",
-   "source": "anilist",
-   "sourceId": "127445"
-  },
-  {
    "id": "anilist:2671",
    "name": "Sakura Kinomoto",
    "nameNative": "木之本さくら",
@@ -1747,6 +2071,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/2671-DflaemZz0xJo.png",
    "source": "anilist",
    "sourceId": "2671"
+  },
+  {
+   "id": "anilist:724",
+   "name": "Usopp",
+   "nameNative": "ウソップ",
+   "nameOriginal": "Usopp",
+   "aliases": [],
+   "month": 4,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b724-GFGgI9AJQkfy.jpg",
+   "source": "anilist",
+   "sourceId": "724"
   },
   {
    "id": "anilist:83801",
@@ -1809,18 +2145,6 @@
    "sourceId": "124146"
   },
   {
-   "id": "anilist:5627",
-   "name": "Brook",
-   "nameNative": "ブルック",
-   "nameOriginal": "Brook",
-   "aliases": [],
-   "month": 4,
-   "day": 3,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b5627-av8oD3zhKvDl.png",
-   "source": "anilist",
-   "sourceId": "5627"
-  },
-  {
    "id": "anilist:35256",
    "name": "Rumiho Akiha",
    "nameNative": "秋葉留美穂",
@@ -1833,52 +2157,28 @@
    "sourceId": "35256"
   },
   {
-   "id": "anilist:90185",
-   "name": "Crusch Karsten",
-   "nameNative": "クルシュ・カルステン",
-   "nameOriginal": "Crusch Karsten",
+   "id": "anilist:5627",
+   "name": "Brook",
+   "nameNative": "ブルック",
+   "nameOriginal": "Brook",
    "aliases": [],
    "month": 4,
-   "day": 4,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b90185-FR9JHyNe5038.jpg",
+   "day": 3,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b5627-av8oD3zhKvDl.png",
    "source": "anilist",
-   "sourceId": "90185"
+   "sourceId": "5627"
   },
   {
-   "id": "anilist:28",
-   "name": "Kurapika",
-   "nameNative": "クラピカ",
-   "nameOriginal": "Kurapika",
+   "id": "anilist:158988",
+   "name": "Rokusuke Kouenji",
+   "nameNative": "高円寺六助",
+   "nameOriginal": "Rokusuke Kouenji",
    "aliases": [],
    "month": 4,
-   "day": 4,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b28-ivA7UGnfE40a.png",
+   "day": 3,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b158988-P28e8SU3WpGK.png",
    "source": "anilist",
-   "sourceId": "28"
-  },
-  {
-   "id": "anilist:89226",
-   "name": "Tomura Shigaraki",
-   "nameNative": "死柄木弔",
-   "nameOriginal": "Tomura Shigaraki",
-   "aliases": [],
-   "month": 4,
-   "day": 4,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89226-qGXqFthO4SM3.jpg",
-   "source": "anilist",
-   "sourceId": "89226"
-  },
-  {
-   "id": "anilist:156848",
-   "name": "Kasumi Miwa",
-   "nameNative": "三輪霞",
-   "nameOriginal": "Kasumi Miwa",
-   "aliases": [],
-   "month": 4,
-   "day": 4,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b156848-Rf0tuoQCNyZV.png",
-   "source": "anilist",
-   "sourceId": "156848"
+   "sourceId": "158988"
   },
   {
    "id": "anilist:8087",
@@ -1893,6 +2193,66 @@
    "sourceId": "8087"
   },
   {
+   "id": "anilist:156848",
+   "name": "Kasumi Miwa",
+   "nameNative": "三輪霞",
+   "nameOriginal": "Kasumi Miwa",
+   "aliases": [],
+   "month": 4,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b156848-Rf0tuoQCNyZV.png",
+   "source": "anilist",
+   "sourceId": "156848"
+  },
+  {
+   "id": "anilist:89226",
+   "name": "Tomura Shigaraki",
+   "nameNative": "死柄木弔",
+   "nameOriginal": "Tomura Shigaraki",
+   "aliases": [],
+   "month": 4,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89226-qGXqFthO4SM3.jpg",
+   "source": "anilist",
+   "sourceId": "89226"
+  },
+  {
+   "id": "anilist:28",
+   "name": "Kurapika",
+   "nameNative": "クラピカ",
+   "nameOriginal": "Kurapika",
+   "aliases": [],
+   "month": 4,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b28-ivA7UGnfE40a.png",
+   "source": "anilist",
+   "sourceId": "28"
+  },
+  {
+   "id": "anilist:90185",
+   "name": "Crusch Karsten",
+   "nameNative": "クルシュ・カルステン",
+   "nameOriginal": "Crusch Karsten",
+   "aliases": [],
+   "month": 4,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b90185-FR9JHyNe5038.jpg",
+   "source": "anilist",
+   "sourceId": "90185"
+  },
+  {
+   "id": "anilist:134326",
+   "name": "Tsubame Koyasu",
+   "nameNative": "子安つばめ",
+   "nameOriginal": "Tsubame Koyasu",
+   "aliases": [],
+   "month": 4,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b134326-GOZE06QSlJSb.png",
+   "source": "anilist",
+   "sourceId": "134326"
+  },
+  {
    "id": "anilist:70861",
    "name": "Keishin Ukai",
    "nameNative": "烏養繋心",
@@ -1903,30 +2263,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b70861-mW9IE5G9Ov8J.jpg",
    "source": "anilist",
    "sourceId": "70861"
-  },
-  {
-   "id": "anilist:138102",
-   "name": "Yor Forger",
-   "nameNative": "ヨル・フォージャー",
-   "nameOriginal": "Yor Forger",
-   "aliases": [],
-   "month": 4,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b138102-ZOAu9jI2d5ke.png",
-   "source": "anilist",
-   "sourceId": "138102"
-  },
-  {
-   "id": "anilist:2751",
-   "name": "Newgate Edward",
-   "nameNative": "エドワード・二ューゲート",
-   "nameOriginal": "Newgate Edward",
-   "aliases": [],
-   "month": 4,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2751-NnzW0N2vCTjX.jpg",
-   "source": "anilist",
-   "sourceId": "2751"
   },
   {
    "id": "anilist:89363",
@@ -1941,52 +2277,28 @@
    "sourceId": "89363"
   },
   {
-   "id": "anilist:143270",
-   "name": "Ginrou",
-   "nameNative": "銀狼",
-   "nameOriginal": "Ginrou",
+   "id": "anilist:2751",
+   "name": "Newgate Edward",
+   "nameNative": "エドワード・二ューゲート",
+   "nameOriginal": "Newgate Edward",
    "aliases": [],
    "month": 4,
-   "day": 7,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b143270-8kC2e32r7CyE.jpg",
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2751-NnzW0N2vCTjX.jpg",
    "source": "anilist",
-   "sourceId": "143270"
+   "sourceId": "2751"
   },
   {
-   "id": "anilist:124439",
-   "name": "Magna Swing",
-   "nameNative": "マグナ・スウィング",
-   "nameOriginal": "Magna Swing",
+   "id": "anilist:138102",
+   "name": "Yor Forger",
+   "nameNative": "ヨル・フォージャー",
+   "nameOriginal": "Yor Forger",
    "aliases": [],
    "month": 4,
-   "day": 7,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124439-EqjbyC8GOKW0.jpg",
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b138102-ZOAu9jI2d5ke.png",
    "source": "anilist",
-   "sourceId": "124439"
-  },
-  {
-   "id": "anilist:88407",
-   "name": "Koutarou Amon",
-   "nameNative": "亜門鋼太朗",
-   "nameOriginal": "Koutarou Amon",
-   "aliases": [],
-   "month": 4,
-   "day": 7,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88407-YwE6D75Xskxl.png",
-   "source": "anilist",
-   "sourceId": "88407"
-  },
-  {
-   "id": "anilist:46498",
-   "name": "Jean Kirstein",
-   "nameNative": "ジャン・キルシュタイン",
-   "nameOriginal": "Jean Kirstein",
-   "aliases": [],
-   "month": 4,
-   "day": 7,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b46498-ritqAj9FW6jX.png",
-   "source": "anilist",
-   "sourceId": "46498"
+   "sourceId": "138102"
   },
   {
    "id": "anilist:575",
@@ -2001,6 +2313,54 @@
    "sourceId": "575"
   },
   {
+   "id": "anilist:46498",
+   "name": "Jean Kirstein",
+   "nameNative": "ジャン・キルシュタイン",
+   "nameOriginal": "Jean Kirstein",
+   "aliases": [],
+   "month": 4,
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b46498-ritqAj9FW6jX.png",
+   "source": "anilist",
+   "sourceId": "46498"
+  },
+  {
+   "id": "anilist:88407",
+   "name": "Koutarou Amon",
+   "nameNative": "亜門鋼太朗",
+   "nameOriginal": "Koutarou Amon",
+   "aliases": [],
+   "month": 4,
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88407-YwE6D75Xskxl.png",
+   "source": "anilist",
+   "sourceId": "88407"
+  },
+  {
+   "id": "anilist:124439",
+   "name": "Magna Swing",
+   "nameNative": "マグナ・スウィング",
+   "nameOriginal": "Magna Swing",
+   "aliases": [],
+   "month": 4,
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124439-EqjbyC8GOKW0.jpg",
+   "source": "anilist",
+   "sourceId": "124439"
+  },
+  {
+   "id": "anilist:143270",
+   "name": "Ginrou",
+   "nameNative": "銀狼",
+   "nameOriginal": "Ginrou",
+   "aliases": [],
+   "month": 4,
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b143270-8kC2e32r7CyE.jpg",
+   "source": "anilist",
+   "sourceId": "143270"
+  },
+  {
    "id": "anilist:74029",
    "name": "Nobuyuki Kai",
    "nameNative": "海信行",
@@ -2011,42 +2371,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n74029-xW8i6uI2NdEY.jpg",
    "source": "anilist",
    "sourceId": "74029"
-  },
-  {
-   "id": "anilist:85809",
-   "name": "Ryouma Terasaka",
-   "nameNative": "寺坂竜馬",
-   "nameOriginal": "Ryouma Terasaka",
-   "aliases": [],
-   "month": 4,
-   "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b85809-BFkfxOTFfjbw.png",
-   "source": "anilist",
-   "sourceId": "85809"
-  },
-  {
-   "id": "anilist:127843",
-   "name": "Shouko Makinohara",
-   "nameNative": "牧之原翔子",
-   "nameOriginal": "Shouko Makinohara",
-   "aliases": [],
-   "month": 4,
-   "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n127843-nz8GbQ9rhB8R.jpg",
-   "source": "anilist",
-   "sourceId": "127843"
-  },
-  {
-   "id": "anilist:130716",
-   "name": "Iris",
-   "nameNative": "アイリス",
-   "nameOriginal": "Iris",
-   "aliases": [],
-   "month": 4,
-   "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n130716-5564jUgQxK9a.png",
-   "source": "anilist",
-   "sourceId": "130716"
   },
   {
    "id": "anilist:127221",
@@ -2061,6 +2385,42 @@
    "sourceId": "127221"
   },
   {
+   "id": "anilist:130716",
+   "name": "Iris",
+   "nameNative": "アイリス",
+   "nameOriginal": "Iris",
+   "aliases": [],
+   "month": 4,
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n130716-5564jUgQxK9a.png",
+   "source": "anilist",
+   "sourceId": "130716"
+  },
+  {
+   "id": "anilist:127843",
+   "name": "Shouko Makinohara",
+   "nameNative": "牧之原翔子",
+   "nameOriginal": "Shouko Makinohara",
+   "aliases": [],
+   "month": 4,
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n127843-nz8GbQ9rhB8R.jpg",
+   "source": "anilist",
+   "sourceId": "127843"
+  },
+  {
+   "id": "anilist:85809",
+   "name": "Ryouma Terasaka",
+   "nameNative": "寺坂竜馬",
+   "nameOriginal": "Ryouma Terasaka",
+   "aliases": [],
+   "month": 4,
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b85809-BFkfxOTFfjbw.png",
+   "source": "anilist",
+   "sourceId": "85809"
+  },
+  {
    "id": "anilist:12295",
    "name": "Ryuuji Takasu",
    "nameNative": "高須竜児",
@@ -2071,6 +2431,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b12295-d45uTNeJHuus.png",
    "source": "anilist",
    "sourceId": "12295"
+  },
+  {
+   "id": "anilist:167843",
+   "name": "Naoto Tachibana",
+   "nameNative": "橘直人",
+   "nameOriginal": "Naoto Tachibana",
+   "aliases": [],
+   "month": 4,
+   "day": 12,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b167843-w9Lc6OWif5zy.jpg",
+   "source": "anilist",
+   "sourceId": "167843"
   },
   {
    "id": "anilist:85819",
@@ -2109,18 +2481,6 @@
    "sourceId": "143272"
   },
   {
-   "id": "anilist:69405",
-   "name": "Ryouta Watari",
-   "nameNative": "渡里遼",
-   "nameOriginal": "Ryouta Watari",
-   "aliases": [],
-   "month": 4,
-   "day": 14,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/69405-IpsjziJkHrHj.png",
-   "source": "anilist",
-   "sourceId": "69405"
-  },
-  {
    "id": "anilist:125659",
    "name": "Gabi Braun",
    "nameNative": "ガビ・ブラウン",
@@ -2131,6 +2491,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b125659-O37MZQWibV7g.png",
    "source": "anilist",
    "sourceId": "125659"
+  },
+  {
+   "id": "anilist:69405",
+   "name": "Ryouta Watari",
+   "nameNative": "渡里遼",
+   "nameOriginal": "Ryouta Watari",
+   "aliases": [],
+   "month": 4,
+   "day": 14,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/69405-IpsjziJkHrHj.png",
+   "source": "anilist",
+   "sourceId": "69405"
   },
   {
    "id": "anilist:72465",
@@ -2157,18 +2529,6 @@
    "sourceId": "66173"
   },
   {
-   "id": "anilist:89248",
-   "name": "Mei Hatsume",
-   "nameNative": "発目明",
-   "nameOriginal": "Mei Hatsume",
-   "aliases": [],
-   "month": 4,
-   "day": 18,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89248-8QeMSMjjJ5RO.png",
-   "source": "anilist",
-   "sourceId": "89248"
-  },
-  {
    "id": "anilist:143289",
    "name": "Vulcan Joseph",
    "nameNative": "ヴァルカンジョゼフ",
@@ -2181,28 +2541,16 @@
    "sourceId": "143289"
   },
   {
-   "id": "anilist:124437",
-   "name": "Klaus Lunettes",
-   "nameNative": "クラウス・リュネット",
-   "nameOriginal": "Klaus Lunettes",
+   "id": "anilist:89248",
+   "name": "Mei Hatsume",
+   "nameNative": "発目明",
+   "nameOriginal": "Mei Hatsume",
    "aliases": [],
    "month": 4,
-   "day": 19,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124437-3C1plJbD8jSn.png",
+   "day": 18,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89248-8QeMSMjjJ5RO.png",
    "source": "anilist",
-   "sourceId": "124437"
-  },
-  {
-   "id": "anilist:150509",
-   "name": "Kokuyo",
-   "nameNative": "コクヨウ",
-   "nameOriginal": "Kokuyo",
-   "aliases": [],
-   "month": 4,
-   "day": 19,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b150509-6LyHh2A6wVyc.jpg",
-   "source": "anilist",
-   "sourceId": "150509"
+   "sourceId": "89248"
   },
   {
    "id": "anilist:36831",
@@ -2217,6 +2565,42 @@
    "sourceId": "36831"
   },
   {
+   "id": "anilist:150509",
+   "name": "Kokuyo",
+   "nameNative": "コクヨウ",
+   "nameOriginal": "Kokuyo",
+   "aliases": [],
+   "month": 4,
+   "day": 19,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b150509-6LyHh2A6wVyc.jpg",
+   "source": "anilist",
+   "sourceId": "150509"
+  },
+  {
+   "id": "anilist:124437",
+   "name": "Klaus Lunettes",
+   "nameNative": "クラウス・リュネット",
+   "nameOriginal": "Klaus Lunettes",
+   "aliases": [],
+   "month": 4,
+   "day": 19,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124437-3C1plJbD8jSn.png",
+   "source": "anilist",
+   "sourceId": "124437"
+  },
+  {
+   "id": "anilist:189238",
+   "name": "Kiyotaka Ijichi",
+   "nameNative": "伊地知潔高",
+   "nameOriginal": "Kiyotaka Ijichi",
+   "aliases": [],
+   "month": 4,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b189238-ItSLams6lRk9.png",
+   "source": "anilist",
+   "sourceId": "189238"
+  },
+  {
    "id": "anilist:88892",
    "name": "Katsuki Bakugou",
    "nameNative": "爆豪勝己",
@@ -2227,18 +2611,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88892-bdOha3lNcaN6.png",
    "source": "anilist",
    "sourceId": "88892"
-  },
-  {
-   "id": "anilist:2519",
-   "name": "Kuro",
-   "nameNative": "クロ",
-   "nameOriginal": "Kuro",
-   "aliases": [],
-   "month": 4,
-   "day": 22,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2519-OfgRt6mP6Ae8.jpg",
-   "source": "anilist",
-   "sourceId": "2519"
   },
   {
    "id": "anilist:129130",
@@ -2253,6 +2625,42 @@
    "sourceId": "129130"
   },
   {
+   "id": "anilist:2519",
+   "name": "Kuro",
+   "nameNative": "クロ",
+   "nameOriginal": "Kuro",
+   "aliases": [],
+   "month": 4,
+   "day": 22,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2519-OfgRt6mP6Ae8.jpg",
+   "source": "anilist",
+   "sourceId": "2519"
+  },
+  {
+   "id": "anilist:123219",
+   "name": "Manabu Horikita",
+   "nameNative": "堀北学",
+   "nameOriginal": "Manabu Horikita",
+   "aliases": [],
+   "month": 4,
+   "day": 24,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123219-OEMawnnYXMFY.png",
+   "source": "anilist",
+   "sourceId": "123219"
+  },
+  {
+   "id": "anilist:191401",
+   "name": "Chiaki Matsushita",
+   "nameNative": "松下千秋",
+   "nameOriginal": "Chiaki Matsushita",
+   "aliases": [],
+   "month": 4,
+   "day": 25,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b191401-QIpXOM9iZoG2.jpg",
+   "source": "anilist",
+   "sourceId": "191401"
+  },
+  {
    "id": "anilist:126504",
    "name": "Anna",
    "nameNative": "アンナ",
@@ -2265,16 +2673,16 @@
    "sourceId": "126504"
   },
   {
-   "id": "anilist:126849",
-   "name": "Nifa",
-   "nameNative": "ニファ",
-   "nameOriginal": "Nifa",
+   "id": "anilist:203561",
+   "name": "Yasuhiro Mutou",
+   "nameNative": "武藤泰宏",
+   "nameOriginal": "Yasuhiro Mutou",
    "aliases": [],
    "month": 4,
    "day": 28,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/126849-jH0gw54UpbDQ.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b203561-8RDWUtzcfSJ8.png",
    "source": "anilist",
-   "sourceId": "126849"
+   "sourceId": "203561"
   },
   {
    "id": "anilist:129783",
@@ -2289,16 +2697,28 @@
    "sourceId": "129783"
   },
   {
-   "id": "anilist:90180",
-   "name": "Elsa Granhiert",
-   "nameNative": "エルザ・グランヒルテ",
-   "nameOriginal": "Elsa Granhiert",
+   "id": "anilist:126849",
+   "name": "Nifa",
+   "nameNative": "ニファ",
+   "nameOriginal": "Nifa",
+   "aliases": [],
+   "month": 4,
+   "day": 28,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/126849-jH0gw54UpbDQ.jpg",
+   "source": "anilist",
+   "sourceId": "126849"
+  },
+  {
+   "id": "anilist:89853",
+   "name": "Chuuya Nakahara",
+   "nameNative": "中原中也",
+   "nameOriginal": "Chuuya Nakahara",
    "aliases": [],
    "month": 4,
    "day": 29,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b90180-YXbXfcSlalav.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89853-06qMPkrGlgP1.png",
    "source": "anilist",
-   "sourceId": "90180"
+   "sourceId": "89853"
   },
   {
    "id": "anilist:1257",
@@ -2313,6 +2733,18 @@
    "sourceId": "1257"
   },
   {
+   "id": "anilist:90180",
+   "name": "Elsa Granhiert",
+   "nameNative": "エルザ・グランヒルテ",
+   "nameOriginal": "Elsa Granhiert",
+   "aliases": [],
+   "month": 4,
+   "day": 29,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b90180-YXbXfcSlalav.png",
+   "source": "anilist",
+   "sourceId": "90180"
+  },
+  {
    "id": "anilist:144797",
    "name": "Uzuki Hirokawa",
    "nameNative": "広川卯月",
@@ -2323,18 +2755,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b144797-4Wbf9gYygNNC.png",
    "source": "anilist",
    "sourceId": "144797"
-  },
-  {
-   "id": "anilist:2179",
-   "name": "Quillsh Wammy",
-   "nameNative": "キルシュワイミー",
-   "nameOriginal": "Quillsh Wammy",
-   "aliases": [],
-   "month": 5,
-   "day": 1,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n2179-qF49l5qEurt5.png",
-   "source": "anilist",
-   "sourceId": "2179"
   },
   {
    "id": "anilist:2008",
@@ -2349,6 +2769,30 @@
    "sourceId": "2008"
   },
   {
+   "id": "anilist:2179",
+   "name": "Quillsh Wammy",
+   "nameNative": "キルシュワイミー",
+   "nameOriginal": "Quillsh Wammy",
+   "aliases": [],
+   "month": 5,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n2179-qF49l5qEurt5.png",
+   "source": "anilist",
+   "sourceId": "2179"
+  },
+  {
+   "id": "anilist:89855",
+   "name": "Ichiyou Higuchi",
+   "nameNative": "樋口一葉",
+   "nameOriginal": "Ichiyou Higuchi",
+   "aliases": [],
+   "month": 5,
+   "day": 2,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/89855-wWUfJVCKhGOJ.png",
+   "source": "anilist",
+   "sourceId": "89855"
+  },
+  {
    "id": "anilist:46486",
    "name": "Connie Springer",
    "nameNative": "コニー・スプリンガー",
@@ -2359,18 +2803,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n46486-izhPjzut6WCZ.png",
    "source": "anilist",
    "sourceId": "46486"
-  },
-  {
-   "id": "anilist:30",
-   "name": "Gon Freecss",
-   "nameNative": "ゴン＝フリークス",
-   "nameOriginal": "Gon Freecss",
-   "aliases": [],
-   "month": 5,
-   "day": 5,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b30-lyFExKyDhefc.jpg",
-   "source": "anilist",
-   "sourceId": "30"
   },
   {
    "id": "anilist:1252",
@@ -2385,28 +2817,16 @@
    "sourceId": "1252"
   },
   {
-   "id": "anilist:125886",
-   "name": "Miko Iino",
-   "nameNative": "伊井野ミコ",
-   "nameOriginal": "Miko Iino",
+   "id": "anilist:89197",
+   "name": "Atsushi Nakajima",
+   "nameNative": "中島敦",
+   "nameOriginal": "Atsushi Nakajima",
    "aliases": [],
    "month": 5,
    "day": 5,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b125886-TQbmqAaSgBLS.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89197-vB5kP72ruckV.png",
    "source": "anilist",
-   "sourceId": "125886"
-  },
-  {
-   "id": "anilist:1902",
-   "name": "Deidara",
-   "nameNative": "デイダラ",
-   "nameOriginal": "Deidara",
-   "aliases": [],
-   "month": 5,
-   "day": 5,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1902-JsEFRFwjmtZJ.png",
-   "source": "anilist",
-   "sourceId": "1902"
+   "sourceId": "89197"
   },
   {
    "id": "anilist:40",
@@ -2421,16 +2841,64 @@
    "sourceId": "40"
   },
   {
-   "id": "anilist:88799",
-   "name": "Kirara Hazama",
-   "nameNative": "狭間綺羅々",
-   "nameOriginal": "Kirara Hazama",
+   "id": "anilist:1902",
+   "name": "Deidara",
+   "nameNative": "デイダラ",
+   "nameOriginal": "Deidara",
+   "aliases": [],
+   "month": 5,
+   "day": 5,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1902-JsEFRFwjmtZJ.png",
+   "source": "anilist",
+   "sourceId": "1902"
+  },
+  {
+   "id": "anilist:125886",
+   "name": "Miko Iino",
+   "nameNative": "伊井野ミコ",
+   "nameOriginal": "Miko Iino",
+   "aliases": [],
+   "month": 5,
+   "day": 5,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b125886-TQbmqAaSgBLS.png",
+   "source": "anilist",
+   "sourceId": "125886"
+  },
+  {
+   "id": "anilist:30",
+   "name": "Gon Freecss",
+   "nameNative": "ゴン＝フリークス",
+   "nameOriginal": "Gon Freecss",
+   "aliases": [],
+   "month": 5,
+   "day": 5,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b30-lyFExKyDhefc.jpg",
+   "source": "anilist",
+   "sourceId": "30"
+  },
+  {
+   "id": "anilist:1541",
+   "name": "Enel",
+   "nameNative": "エネル",
+   "nameOriginal": "Enel",
    "aliases": [],
    "month": 5,
    "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/88799-zJ9vEFLTpmnp.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1541-6c8RouunoL88.jpg",
    "source": "anilist",
-   "sourceId": "88799"
+   "sourceId": "1541"
+  },
+  {
+   "id": "anilist:191504",
+   "name": "Akane Tachibana",
+   "nameNative": "橘茜",
+   "nameOriginal": "Akane Tachibana",
+   "aliases": [],
+   "month": 5,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b191504-gMTtAwzDo8Sp.png",
+   "source": "anilist",
+   "sourceId": "191504"
   },
   {
    "id": "anilist:130852",
@@ -2445,16 +2913,16 @@
    "sourceId": "130852"
   },
   {
-   "id": "anilist:1541",
-   "name": "Enel",
-   "nameNative": "エネル",
-   "nameOriginal": "Enel",
+   "id": "anilist:88799",
+   "name": "Kirara Hazama",
+   "nameNative": "狭間綺羅々",
+   "nameOriginal": "Kirara Hazama",
    "aliases": [],
    "month": 5,
    "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1541-6c8RouunoL88.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/88799-zJ9vEFLTpmnp.png",
    "source": "anilist",
-   "sourceId": "1541"
+   "sourceId": "88799"
   },
   {
    "id": "anilist:90179",
@@ -2481,6 +2949,18 @@
    "sourceId": "88796"
   },
   {
+   "id": "anilist:88951",
+   "name": "Nao Tomori",
+   "nameNative": "友利奈緒",
+   "nameOriginal": "Nao Tomori",
+   "aliases": [],
+   "month": 5,
+   "day": 8,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/88951-bRm610RrrXp9.jpg",
+   "source": "anilist",
+   "sourceId": "88951"
+  },
+  {
    "id": "anilist:72447",
    "name": "Kakeru Sengoku",
    "nameNative": "仙石翔",
@@ -2493,16 +2973,16 @@
    "sourceId": "72447"
   },
   {
-   "id": "anilist:86017",
-   "name": "Hitch Dreyse",
-   "nameNative": "ヒッチ・ドリス",
-   "nameOriginal": "Hitch Dreyse",
+   "id": "anilist:30431",
+   "name": "Shirou Fujimoto",
+   "nameNative": "藤本獅郎",
+   "nameOriginal": "Shirou Fujimoto",
    "aliases": [],
    "month": 5,
    "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b86017-m6vXFRKWMwUo.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b30431-l5NMqfM82w4q.png",
    "source": "anilist",
-   "sourceId": "86017"
+   "sourceId": "30431"
   },
   {
    "id": "anilist:1084",
@@ -2517,6 +2997,18 @@
    "sourceId": "1084"
   },
   {
+   "id": "anilist:86017",
+   "name": "Hitch Dreyse",
+   "nameNative": "ヒッチ・ドリス",
+   "nameOriginal": "Hitch Dreyse",
+   "aliases": [],
+   "month": 5,
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b86017-m6vXFRKWMwUo.jpg",
+   "source": "anilist",
+   "sourceId": "86017"
+  },
+  {
    "id": "anilist:129133",
    "name": "Kyoujurou Rengoku",
    "nameNative": "煉獄杏寿郎",
@@ -2527,6 +3019,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b129133-VlTPowwt68rJ.png",
    "source": "anilist",
    "sourceId": "129133"
+  },
+  {
+   "id": "anilist:145345",
+   "name": "Ken Ryuuguji",
+   "nameNative": "龍宮寺 堅",
+   "nameOriginal": "Ken Ryuuguji",
+   "aliases": [],
+   "month": 5,
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b145345-zyirrSsKIDCb.png",
+   "source": "anilist",
+   "sourceId": "145345"
   },
   {
    "id": "anilist:89589",
@@ -2563,6 +3067,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89616-dXmdOc7L6SDi.png",
    "source": "anilist",
    "sourceId": "89616"
+  },
+  {
+   "id": "anilist:125450",
+   "name": "Neito Monoma",
+   "nameNative": "物間寧人",
+   "nameOriginal": "Neito Monoma",
+   "aliases": [],
+   "month": 5,
+   "day": 13,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b125450-3zpOZwFtlYPp.png",
+   "source": "anilist",
+   "sourceId": "125450"
   },
   {
    "id": "anilist:21959",
@@ -2613,6 +3129,18 @@
    "sourceId": "124436"
   },
   {
+   "id": "anilist:157369",
+   "name": "Rei Onodera",
+   "nameNative": "小野寺麗",
+   "nameOriginal": "Rei Onodera",
+   "aliases": [],
+   "month": 5,
+   "day": 17,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b157369-9o1jZCEZMyYb.png",
+   "source": "anilist",
+   "sourceId": "157369"
+  },
+  {
    "id": "anilist:43906",
    "name": "Rika Shinozaki",
    "nameNative": "篠崎里香",
@@ -2637,18 +3165,6 @@
    "sourceId": "69409"
   },
   {
-   "id": "anilist:139038",
-   "name": "Kanao Tsuyuri",
-   "nameNative": "栗花落カナヲ",
-   "nameOriginal": "Kanao Tsuyuri",
-   "aliases": [],
-   "month": 5,
-   "day": 19,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b139038-OcOoDUyLEsRn.png",
-   "source": "anilist",
-   "sourceId": "139038"
-  },
-  {
    "id": "anilist:35258",
    "name": "Itaru Hashida",
    "nameNative": "橋田至",
@@ -2661,6 +3177,42 @@
    "sourceId": "35258"
   },
   {
+   "id": "anilist:139038",
+   "name": "Kanao Tsuyuri",
+   "nameNative": "栗花落カナヲ",
+   "nameOriginal": "Kanao Tsuyuri",
+   "aliases": [],
+   "month": 5,
+   "day": 19,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b139038-OcOoDUyLEsRn.png",
+   "source": "anilist",
+   "sourceId": "139038"
+  },
+  {
+   "id": "anilist:123217",
+   "name": "Sae Chabashira",
+   "nameNative": "茶柱佐枝",
+   "nameOriginal": "Sae Chabashira",
+   "aliases": [],
+   "month": 5,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123217-sZaSZQGBYTcu.png",
+   "source": "anilist",
+   "sourceId": "123217"
+  },
+  {
+   "id": "anilist:138453",
+   "name": "Hinata Tachibana",
+   "nameNative": "橘日向",
+   "nameOriginal": "Hinata Tachibana",
+   "aliases": [],
+   "month": 5,
+   "day": 21,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b138453-MFISjDiAEfiM.png",
+   "source": "anilist",
+   "sourceId": "138453"
+  },
+  {
    "id": "anilist:88293",
    "name": "Hinami Fueguchi",
    "nameNative": "笛口雛実",
@@ -2671,6 +3223,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88293-4J36uyflNWvb.png",
    "source": "anilist",
    "sourceId": "88293"
+  },
+  {
+   "id": "anilist:43239",
+   "name": "Noriko Paku",
+   "nameNative": "朴朔子",
+   "nameOriginal": "Noriko Paku",
+   "aliases": [],
+   "month": 5,
+   "day": 21,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b43239-jnFBSkQSQ2FE.png",
+   "source": "anilist",
+   "sourceId": "43239"
   },
   {
    "id": "anilist:86691",
@@ -2695,6 +3259,42 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b127840-z2LUox2R2Ivg.jpg",
    "source": "anilist",
    "sourceId": "127840"
+  },
+  {
+   "id": "anilist:64523",
+   "name": "Yuuki Konno",
+   "nameNative": "紺野木綿季",
+   "nameOriginal": "Yuuki Konno",
+   "aliases": [],
+   "month": 5,
+   "day": 23,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b64523-LPeAiw8Yx517.jpg",
+   "source": "anilist",
+   "sourceId": "64523"
+  },
+  {
+   "id": "anilist:168679",
+   "name": "Nahoya Kawata",
+   "nameNative": "河田ナホヤ",
+   "nameOriginal": "Nahoya Kawata",
+   "aliases": [],
+   "month": 5,
+   "day": 25,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b168679-CRZktzv0DvBl.jpg",
+   "source": "anilist",
+   "sourceId": "168679"
+  },
+  {
+   "id": "anilist:168678",
+   "name": "Souya Kawata",
+   "nameNative": "河田ソウヤ",
+   "nameOriginal": "Souya Kawata",
+   "aliases": [],
+   "month": 5,
+   "day": 25,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b168678-gf2ljBfKDnmC.png",
+   "source": "anilist",
+   "sourceId": "168678"
   },
   {
    "id": "anilist:2011",
@@ -2733,6 +3333,18 @@
    "sourceId": "1086"
   },
   {
+   "id": "anilist:207023",
+   "name": "Haruki Yamauchi",
+   "nameNative": "山内春樹",
+   "nameOriginal": "Haruki Yamauchi",
+   "aliases": [],
+   "month": 5,
+   "day": 30,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b207023-dyxChkVbd5qZ.jpg",
+   "source": "anilist",
+   "sourceId": "207023"
+  },
+  {
    "id": "anilist:138308",
    "name": "Takeru Noto",
    "nameNative": "武能登",
@@ -2745,16 +3357,28 @@
    "sourceId": "138308"
   },
   {
-   "id": "anilist:136072",
-   "name": "Mitsuri Kanroji",
-   "nameNative": "甘露寺蜜璃",
-   "nameOriginal": "Mitsuri Kanroji",
+   "id": "anilist:133677",
+   "name": "Sajuna Inui",
+   "nameNative": "乾紗寿叶",
+   "nameOriginal": "Sajuna Inui",
    "aliases": [],
    "month": 6,
    "day": 1,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136072-xVwyRUKdpybi.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b133677-PqshvUeVFB7u.jpg",
    "source": "anilist",
-   "sourceId": "136072"
+   "sourceId": "133677"
+  },
+  {
+   "id": "anilist:1117",
+   "name": "Villetta Nu",
+   "nameNative": "ヴィレッタ・ヌゥ",
+   "nameOriginal": "Villetta Nu",
+   "aliases": [],
+   "month": 6,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1117-Zc6IwzGMj4Qy.png",
+   "source": "anilist",
+   "sourceId": "1117"
   },
   {
    "id": "anilist:124456",
@@ -2769,16 +3393,16 @@
    "sourceId": "124456"
   },
   {
-   "id": "anilist:1117",
-   "name": "Villetta Nu",
-   "nameNative": "ヴィレッタ・ヌゥ",
-   "nameOriginal": "Villetta Nu",
+   "id": "anilist:136072",
+   "name": "Mitsuri Kanroji",
+   "nameNative": "甘露寺蜜璃",
+   "nameOriginal": "Mitsuri Kanroji",
    "aliases": [],
    "month": 6,
    "day": 1,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1117-Zc6IwzGMj4Qy.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136072-xVwyRUKdpybi.png",
    "source": "anilist",
-   "sourceId": "1117"
+   "sourceId": "136072"
   },
   {
    "id": "anilist:88823",
@@ -2805,18 +3429,6 @@
    "sourceId": "124447"
   },
   {
-   "id": "anilist:66645",
-   "name": "Tomo Hosaka",
-   "nameNative": "帆坂カリーナ朋",
-   "nameOriginal": "Tomo Hosaka",
-   "aliases": [],
-   "month": 6,
-   "day": 5,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b66645-Np9FjjBajBkd.jpg",
-   "source": "anilist",
-   "sourceId": "66645"
-  },
-  {
    "id": "anilist:157866",
    "name": "Noritoshi  Kamo",
    "nameNative": "加茂憲紀",
@@ -2829,124 +3441,28 @@
    "sourceId": "157866"
   },
   {
-   "id": "anilist:134331",
-   "name": "Kobachi Osaragi",
-   "nameNative": "大仏こばち",
-   "nameOriginal": "Kobachi Osaragi",
+   "id": "anilist:66645",
+   "name": "Tomo Hosaka",
+   "nameNative": "帆坂カリーナ朋",
+   "nameOriginal": "Tomo Hosaka",
    "aliases": [],
    "month": 6,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b134331-pGWnRI42SZAl.png",
+   "day": 5,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b66645-Np9FjjBajBkd.jpg",
    "source": "anilist",
-   "sourceId": "134331"
+   "sourceId": "66645"
   },
   {
-   "id": "anilist:136044",
-   "name": "Kyouya Mitsurugi",
-   "nameNative": "御剣響夜",
-   "nameOriginal": "Kyouya Mitsurugi",
+   "id": "anilist:73681",
+   "name": "Yuutarou Kindaichi",
+   "nameNative": "金田一勇太郎",
+   "nameOriginal": "Yuutarou Kindaichi",
    "aliases": [],
    "month": 6,
    "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136044-VxljJJ3MAor8.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b73681-DBHzToOoEFVb.jpg",
    "source": "anilist",
-   "sourceId": "136044"
-  },
-  {
-   "id": "anilist:35257",
-   "name": "Moeka Kiryuu",
-   "nameNative": "桐生萌郁",
-   "nameOriginal": "Moeka Kiryuu",
-   "aliases": [],
-   "month": 6,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b35257-uepVZyOvuqhi.png",
-   "source": "anilist",
-   "sourceId": "35257"
-  },
-  {
-   "id": "anilist:31",
-   "name": "Hisoka Morow",
-   "nameNative": "ヒソカ・モロウ",
-   "nameOriginal": "Hisoka Morow",
-   "aliases": [],
-   "month": 6,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b31-FZckOuu7L1un.png",
-   "source": "anilist",
-   "sourceId": "31"
-  },
-  {
-   "id": "anilist:88838",
-   "name": "Akira Mado",
-   "nameNative": "真戸暁",
-   "nameOriginal": "Akira Mado",
-   "aliases": [],
-   "month": 6,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88838-LWDgYMTqb1pd.png",
-   "source": "anilist",
-   "sourceId": "88838"
-  },
-  {
-   "id": "anilist:124386",
-   "name": "Kokoro",
-   "nameNative": "ココロ",
-   "nameOriginal": "Kokoro",
-   "aliases": [],
-   "month": 6,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124386-vc248g43ap3m.jpg",
-   "source": "anilist",
-   "sourceId": "124386"
-  },
-  {
-   "id": "anilist:1928",
-   "name": "Kyosuke Higuchi",
-   "nameNative": "火口卿介",
-   "nameOriginal": "Kyosuke Higuchi",
-   "aliases": [],
-   "month": 6,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n1928-u4ybFpwCKqg2.png",
-   "source": "anilist",
-   "sourceId": "1928"
-  },
-  {
-   "id": "anilist:80491",
-   "name": "Shouya Ishida",
-   "nameNative": "石田将也",
-   "nameOriginal": "Shouya Ishida",
-   "aliases": [],
-   "month": 6,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b80491-NK6pxb6oH61P.png",
-   "source": "anilist",
-   "sourceId": "80491"
-  },
-  {
-   "id": "anilist:89",
-   "name": "Shinji Ikari",
-   "nameNative": "碇シンジ",
-   "nameOriginal": "Shinji Ikari",
-   "aliases": [],
-   "month": 6,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89-ZtZhXkh1rITn.png",
-   "source": "anilist",
-   "sourceId": "89"
-  },
-  {
-   "id": "anilist:66965",
-   "name": "Remi Ayasaki",
-   "nameNative": "綾崎レミ",
-   "nameOriginal": "Remi Ayasaki",
-   "aliases": [],
-   "month": 6,
-   "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b66965-Kfqui6IitXaL.png",
-   "source": "anilist",
-   "sourceId": "66965"
+   "sourceId": "73681"
   },
   {
    "id": "anilist:131567",
@@ -2961,16 +3477,124 @@
    "sourceId": "131567"
   },
   {
-   "id": "anilist:73681",
-   "name": "Yuutarou Kindaichi",
-   "nameNative": "金田一勇太郎",
-   "nameOriginal": "Yuutarou Kindaichi",
+   "id": "anilist:66965",
+   "name": "Remi Ayasaki",
+   "nameNative": "綾崎レミ",
+   "nameOriginal": "Remi Ayasaki",
    "aliases": [],
    "month": 6,
    "day": 6,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b73681-DBHzToOoEFVb.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b66965-Kfqui6IitXaL.png",
    "source": "anilist",
-   "sourceId": "73681"
+   "sourceId": "66965"
+  },
+  {
+   "id": "anilist:89",
+   "name": "Shinji Ikari",
+   "nameNative": "碇シンジ",
+   "nameOriginal": "Shinji Ikari",
+   "aliases": [],
+   "month": 6,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89-ZtZhXkh1rITn.png",
+   "source": "anilist",
+   "sourceId": "89"
+  },
+  {
+   "id": "anilist:80491",
+   "name": "Shouya Ishida",
+   "nameNative": "石田将也",
+   "nameOriginal": "Shouya Ishida",
+   "aliases": [],
+   "month": 6,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b80491-NK6pxb6oH61P.png",
+   "source": "anilist",
+   "sourceId": "80491"
+  },
+  {
+   "id": "anilist:1928",
+   "name": "Kyosuke Higuchi",
+   "nameNative": "火口卿介",
+   "nameOriginal": "Kyosuke Higuchi",
+   "aliases": [],
+   "month": 6,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n1928-u4ybFpwCKqg2.png",
+   "source": "anilist",
+   "sourceId": "1928"
+  },
+  {
+   "id": "anilist:124386",
+   "name": "Kokoro",
+   "nameNative": "ココロ",
+   "nameOriginal": "Kokoro",
+   "aliases": [],
+   "month": 6,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124386-vc248g43ap3m.jpg",
+   "source": "anilist",
+   "sourceId": "124386"
+  },
+  {
+   "id": "anilist:88838",
+   "name": "Akira Mado",
+   "nameNative": "真戸暁",
+   "nameOriginal": "Akira Mado",
+   "aliases": [],
+   "month": 6,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88838-LWDgYMTqb1pd.png",
+   "source": "anilist",
+   "sourceId": "88838"
+  },
+  {
+   "id": "anilist:31",
+   "name": "Hisoka Morow",
+   "nameNative": "ヒソカ・モロウ",
+   "nameOriginal": "Hisoka Morow",
+   "aliases": [],
+   "month": 6,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b31-FZckOuu7L1un.png",
+   "source": "anilist",
+   "sourceId": "31"
+  },
+  {
+   "id": "anilist:35257",
+   "name": "Moeka Kiryuu",
+   "nameNative": "桐生萌郁",
+   "nameOriginal": "Moeka Kiryuu",
+   "aliases": [],
+   "month": 6,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b35257-uepVZyOvuqhi.png",
+   "source": "anilist",
+   "sourceId": "35257"
+  },
+  {
+   "id": "anilist:136044",
+   "name": "Kyouya Mitsurugi",
+   "nameNative": "御剣響夜",
+   "nameOriginal": "Kyouya Mitsurugi",
+   "aliases": [],
+   "month": 6,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136044-VxljJJ3MAor8.png",
+   "source": "anilist",
+   "sourceId": "136044"
+  },
+  {
+   "id": "anilist:134331",
+   "name": "Kobachi Osaragi",
+   "nameNative": "大仏こばち",
+   "nameOriginal": "Kobachi Osaragi",
+   "aliases": [],
+   "month": 6,
+   "day": 6,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b134331-pGWnRI42SZAl.png",
+   "source": "anilist",
+   "sourceId": "134331"
   },
   {
    "id": "anilist:89364",
@@ -3021,16 +3645,16 @@
    "sourceId": "88412"
   },
   {
-   "id": "anilist:63",
-   "name": "Winry Rockbell",
-   "nameNative": "ウィンリィ・ロックベル",
-   "nameOriginal": "Winry Rockbell",
+   "id": "anilist:14",
+   "name": "Itachi Uchiha",
+   "nameNative": "うちはイタチ",
+   "nameOriginal": "Itachi Uchiha",
    "aliases": [],
    "month": 6,
    "day": 9,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/63-xloedtYxiJ2E.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b14-9Kb1E5oel1ke.png",
    "source": "anilist",
-   "sourceId": "63"
+   "sourceId": "14"
   },
   {
    "id": "anilist:85813",
@@ -3045,28 +3669,16 @@
    "sourceId": "85813"
   },
   {
-   "id": "anilist:14",
-   "name": "Itachi Uchiha",
-   "nameNative": "うちはイタチ",
-   "nameOriginal": "Itachi Uchiha",
+   "id": "anilist:63",
+   "name": "Winry Rockbell",
+   "nameNative": "ウィンリィ・ロックベル",
+   "nameOriginal": "Winry Rockbell",
    "aliases": [],
    "month": 6,
    "day": 9,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b14-9Kb1E5oel1ke.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/63-xloedtYxiJ2E.jpg",
    "source": "anilist",
-   "sourceId": "14"
-  },
-  {
-   "id": "anilist:88421",
-   "name": "Hideyoshi Nagachika",
-   "nameNative": "永近英良",
-   "nameOriginal": "Hideyoshi Nagachika",
-   "aliases": [],
-   "month": 6,
-   "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88421-F8yaeVfHjwYn.png",
-   "source": "anilist",
-   "sourceId": "88421"
+   "sourceId": "63"
   },
   {
    "id": "anilist:89224",
@@ -3093,16 +3705,16 @@
    "sourceId": "62483"
   },
   {
-   "id": "anilist:124116",
-   "name": "Theresia van Astrea",
-   "nameNative": "テレシア・ヴァン・アストレア",
-   "nameOriginal": "Theresia van Astrea",
+   "id": "anilist:88421",
+   "name": "Hideyoshi Nagachika",
+   "nameNative": "永近英良",
+   "nameOriginal": "Hideyoshi Nagachika",
    "aliases": [],
    "month": 6,
-   "day": 12,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124116-n6qYjDhHcBHS.png",
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88421-F8yaeVfHjwYn.png",
    "source": "anilist",
-   "sourceId": "124116"
+   "sourceId": "88421"
   },
   {
    "id": "anilist:72923",
@@ -3115,6 +3727,30 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b72923-Hidpb955mwMW.png",
    "source": "anilist",
    "sourceId": "72923"
+  },
+  {
+   "id": "anilist:124116",
+   "name": "Theresia van Astrea",
+   "nameNative": "テレシア・ヴァン・アストレア",
+   "nameOriginal": "Theresia van Astrea",
+   "aliases": [],
+   "month": 6,
+   "day": 12,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124116-n6qYjDhHcBHS.png",
+   "source": "anilist",
+   "sourceId": "124116"
+  },
+  {
+   "id": "anilist:167841",
+   "name": "Takashi Mitsuya",
+   "nameNative": "三ツ谷隆",
+   "nameOriginal": "Takashi Mitsuya",
+   "aliases": [],
+   "month": 6,
+   "day": 12,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b167841-Pp08TBnzGhK4.jpg",
+   "source": "anilist",
+   "sourceId": "167841"
   },
   {
    "id": "anilist:67321",
@@ -3153,18 +3789,6 @@
    "sourceId": "85799"
   },
   {
-   "id": "anilist:89900",
-   "name": "Tooru Hagakure",
-   "nameNative": "葉隠透",
-   "nameOriginal": "Tooru Hagakure",
-   "aliases": [],
-   "month": 6,
-   "day": 16,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89900-QOH8tvJgtFVj.png",
-   "source": "anilist",
-   "sourceId": "89900"
-  },
-  {
    "id": "anilist:62479",
    "name": "Marco Bott",
    "nameNative": "マルコ・ボット",
@@ -3175,6 +3799,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b62479-mYcTkU1RXymL.jpg",
    "source": "anilist",
    "sourceId": "62479"
+  },
+  {
+   "id": "anilist:89900",
+   "name": "Tooru Hagakure",
+   "nameNative": "葉隠透",
+   "nameOriginal": "Tooru Hagakure",
+   "aliases": [],
+   "month": 6,
+   "day": 16,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89900-QOH8tvJgtFVj.png",
+   "source": "anilist",
+   "sourceId": "89900"
   },
   {
    "id": "anilist:1260",
@@ -3189,6 +3825,18 @@
    "sourceId": "1260"
   },
   {
+   "id": "anilist:89198",
+   "name": "Osamu Dazai",
+   "nameNative": "太宰治",
+   "nameOriginal": "Osamu Dazai",
+   "aliases": [],
+   "month": 6,
+   "day": 19,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89198-qKmRTw4Y3PRC.png",
+   "source": "anilist",
+   "sourceId": "89198"
+  },
+  {
    "id": "anilist:89902",
    "name": "Rikidou Satou",
    "nameNative": "砂藤力道",
@@ -3201,28 +3849,16 @@
    "sourceId": "89902"
   },
   {
-   "id": "anilist:64769",
-   "name": "Shouyou Hinata",
-   "nameNative": "日向翔陽",
-   "nameOriginal": "Shouyou Hinata",
+   "id": "anilist:191506",
+   "name": "Satsuki Shinohara",
+   "nameNative": "篠原さつき",
+   "nameOriginal": "Satsuki Shinohara",
    "aliases": [],
    "month": 6,
    "day": 21,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b64769-WoWlCMLLgJ14.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b191506-4eKgEo4z62Cz.png",
    "source": "anilist",
-   "sourceId": "64769"
-  },
-  {
-   "id": "anilist:145096",
-   "name": "Minami Hokutouzai",
-   "nameNative": "北東西南",
-   "nameOriginal": "Minami Hokutouzai",
-   "aliases": [],
-   "month": 6,
-   "day": 21,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b145096-Xk4D4sK7nZy9.png",
-   "source": "anilist",
-   "sourceId": "145096"
+   "sourceId": "191506"
   },
   {
    "id": "anilist:130789",
@@ -3237,16 +3873,28 @@
    "sourceId": "130789"
   },
   {
-   "id": "anilist:12305",
-   "name": "Minori Kushieda",
-   "nameNative": "櫛枝実乃梨",
-   "nameOriginal": "Minori Kushieda",
+   "id": "anilist:145096",
+   "name": "Minami Hokutouzai",
+   "nameNative": "北東西南",
+   "nameOriginal": "Minami Hokutouzai",
    "aliases": [],
    "month": 6,
-   "day": 23,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b12305-AdKOcp0az9mq.jpg",
+   "day": 21,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b145096-Xk4D4sK7nZy9.png",
    "source": "anilist",
-   "sourceId": "12305"
+   "sourceId": "145096"
+  },
+  {
+   "id": "anilist:64769",
+   "name": "Shouyou Hinata",
+   "nameNative": "日向翔陽",
+   "nameOriginal": "Shouyou Hinata",
+   "aliases": [],
+   "month": 6,
+   "day": 21,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b64769-WoWlCMLLgJ14.png",
+   "source": "anilist",
+   "sourceId": "64769"
   },
   {
    "id": "anilist:294249",
@@ -3261,6 +3909,18 @@
    "sourceId": "294249"
   },
   {
+   "id": "anilist:12305",
+   "name": "Minori Kushieda",
+   "nameNative": "櫛枝実乃梨",
+   "nameOriginal": "Minori Kushieda",
+   "aliases": [],
+   "month": 6,
+   "day": 23,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b12305-AdKOcp0az9mq.jpg",
+   "source": "anilist",
+   "sourceId": "12305"
+  },
+  {
    "id": "anilist:131564",
    "name": "Vivian",
    "nameNative": "ビビアン",
@@ -3271,6 +3931,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n131564-ZXykjCxYfwgL.jpg",
    "source": "anilist",
    "sourceId": "131564"
+  },
+  {
+   "id": "anilist:145342",
+   "name": "Takemichi Hanagaki",
+   "nameNative": "花垣武道",
+   "nameOriginal": "Takemichi Hanagaki",
+   "aliases": [],
+   "month": 6,
+   "day": 25,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b145342-GSUutL83jGgI.png",
+   "source": "anilist",
+   "sourceId": "145342"
   },
   {
    "id": "anilist:134330",
@@ -3285,18 +3957,6 @@
    "sourceId": "134330"
   },
   {
-   "id": "anilist:134329",
-   "name": "Moeha Fujiwara",
-   "nameNative": "藤原萌葉",
-   "nameOriginal": "Moeha Fujiwara",
-   "aliases": [],
-   "month": 6,
-   "day": 26,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b134329-cRdrf5BqmIVk.png",
-   "source": "anilist",
-   "sourceId": "134329"
-  },
-  {
    "id": "anilist:1",
    "name": "Spike Spiegel",
    "nameNative": "スパイク・スピーゲル",
@@ -3307,6 +3967,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1-ChxaldmieFlQ.png",
    "source": "anilist",
    "sourceId": "1"
+  },
+  {
+   "id": "anilist:134329",
+   "name": "Moeha Fujiwara",
+   "nameNative": "藤原萌葉",
+   "nameOriginal": "Moeha Fujiwara",
+   "aliases": [],
+   "month": 6,
+   "day": 26,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b134329-cRdrf5BqmIVk.png",
+   "source": "anilist",
+   "sourceId": "134329"
   },
   {
    "id": "anilist:124446",
@@ -3393,6 +4065,18 @@
    "sourceId": "89242"
   },
   {
+   "id": "anilist:121518",
+   "name": "Yotsuha Miyamizu",
+   "nameNative": "宮水四葉",
+   "nameOriginal": "Yotsuha Miyamizu",
+   "aliases": [],
+   "month": 7,
+   "day": 2,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/121518-wB61TbuDbqOc.jpg",
+   "source": "anilist",
+   "sourceId": "121518"
+  },
+  {
    "id": "anilist:89618",
    "name": "Ritsu Kageyama",
    "nameNative": "影山律",
@@ -3417,18 +4101,6 @@
    "sourceId": "124443"
   },
   {
-   "id": "anilist:121518",
-   "name": "Yotsuha Miyamizu",
-   "nameNative": "宮水四葉",
-   "nameOriginal": "Yotsuha Miyamizu",
-   "aliases": [],
-   "month": 7,
-   "day": 2,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/121518-wB61TbuDbqOc.jpg",
-   "source": "anilist",
-   "sourceId": "121518"
-  },
-  {
    "id": "anilist:133704",
    "name": "Kento Nanami",
    "nameNative": "七海建人",
@@ -3439,18 +4111,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b133704-8wLTGjc234q2.png",
    "source": "anilist",
    "sourceId": "133704"
-  },
-  {
-   "id": "anilist:723",
-   "name": "Nami",
-   "nameNative": "ナミ",
-   "nameOriginal": "Nami",
-   "aliases": [],
-   "month": 7,
-   "day": 3,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b723-vp5hPptgnNEC.png",
-   "source": "anilist",
-   "sourceId": "723"
   },
   {
    "id": "anilist:1694",
@@ -3465,6 +4125,18 @@
    "sourceId": "1694"
   },
   {
+   "id": "anilist:723",
+   "name": "Nami",
+   "nameNative": "ナミ",
+   "nameOriginal": "Nami",
+   "aliases": [],
+   "month": 7,
+   "day": 3,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b723-vp5hPptgnNEC.png",
+   "source": "anilist",
+   "sourceId": "723"
+  },
+  {
    "id": "anilist:130788",
    "name": "Huo Yan Li",
    "nameNative": "フォイエン・リィ",
@@ -3477,28 +4149,16 @@
    "sourceId": "130788"
   },
   {
-   "id": "anilist:126454",
-   "name": "Don",
-   "nameNative": "ドン",
-   "nameOriginal": "Don",
+   "id": "anilist:38983",
+   "name": "Renzou Shima",
+   "nameNative": "志摩廉造",
+   "nameOriginal": "Renzou Shima",
    "aliases": [],
    "month": 7,
    "day": 4,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b126454-TI3LXk2oN7WV.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b38983-NrEXYWsAzm68.jpg",
    "source": "anilist",
-   "sourceId": "126454"
-  },
-  {
-   "id": "anilist:88411",
-   "name": "Ayato Kirishima",
-   "nameNative": "霧嶋絢都",
-   "nameOriginal": "Ayato Kirishima",
-   "aliases": [],
-   "month": 7,
-   "day": 4,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88411-dI6vqLy4pvHK.png",
-   "source": "anilist",
-   "sourceId": "88411"
+   "sourceId": "38983"
   },
   {
    "id": "anilist:69411",
@@ -3513,6 +4173,30 @@
    "sourceId": "69411"
   },
   {
+   "id": "anilist:88411",
+   "name": "Ayato Kirishima",
+   "nameNative": "霧嶋絢都",
+   "nameOriginal": "Ayato Kirishima",
+   "aliases": [],
+   "month": 7,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88411-dI6vqLy4pvHK.png",
+   "source": "anilist",
+   "sourceId": "88411"
+  },
+  {
+   "id": "anilist:126454",
+   "name": "Don",
+   "nameNative": "ドン",
+   "nameOriginal": "Don",
+   "aliases": [],
+   "month": 7,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b126454-TI3LXk2oN7WV.jpg",
+   "source": "anilist",
+   "sourceId": "126454"
+  },
+  {
    "id": "anilist:1082",
    "name": "Wonderweiss Margela",
    "nameNative": "ワンダーワイス・マルジェラ",
@@ -3525,28 +4209,16 @@
    "sourceId": "1082"
   },
   {
-   "id": "anilist:157868",
-   "name": "Momo Nishimiya",
-   "nameNative": "西宮桃",
-   "nameOriginal": "Momo Nishimiya",
+   "id": "anilist:126382",
+   "name": "Margaret Liones",
+   "nameNative": "マーガレット・リオネス",
+   "nameOriginal": "Margaret Liones",
    "aliases": [],
    "month": 7,
    "day": 7,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b157868-Ui2Wht3M6tlM.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b126382-dunkPEEp4rG3.png",
    "source": "anilist",
-   "sourceId": "157868"
-  },
-  {
-   "id": "anilist:90183",
-   "name": "Julius Euclius",
-   "nameNative": "ユリウス・ユークリウス",
-   "nameOriginal": "Julius Euclius",
-   "aliases": [],
-   "month": 7,
-   "day": 7,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b90183-LWx59kSa5Vjl.png",
-   "source": "anilist",
-   "sourceId": "90183"
+   "sourceId": "126382"
   },
   {
    "id": "anilist:27",
@@ -3561,6 +4233,30 @@
    "sourceId": "27"
   },
   {
+   "id": "anilist:90183",
+   "name": "Julius Euclius",
+   "nameNative": "ユリウス・ユークリウス",
+   "nameOriginal": "Julius Euclius",
+   "aliases": [],
+   "month": 7,
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b90183-LWx59kSa5Vjl.png",
+   "source": "anilist",
+   "sourceId": "90183"
+  },
+  {
+   "id": "anilist:157868",
+   "name": "Momo Nishimiya",
+   "nameNative": "西宮桃",
+   "nameOriginal": "Momo Nishimiya",
+   "aliases": [],
+   "month": 7,
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b157868-Ui2Wht3M6tlM.png",
+   "source": "anilist",
+   "sourceId": "157868"
+  },
+  {
    "id": "anilist:82523",
    "name": "Sora",
    "nameNative": "空",
@@ -3571,18 +4267,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b82523-JB9oevKyXWfc.png",
    "source": "anilist",
    "sourceId": "82523"
-  },
-  {
-   "id": "anilist:126382",
-   "name": "Margaret Liones",
-   "nameNative": "マーガレット・リオネス",
-   "nameOriginal": "Margaret Liones",
-   "aliases": [],
-   "month": 7,
-   "day": 7,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b126382-dunkPEEp4rG3.png",
-   "source": "anilist",
-   "sourceId": "126382"
   },
   {
    "id": "anilist:1120",
@@ -3633,18 +4317,6 @@
    "sourceId": "559"
   },
   {
-   "id": "anilist:1256",
-   "name": "Maya Ibuki",
-   "nameNative": "伊吹マヤ",
-   "nameOriginal": "Maya Ibuki",
-   "aliases": [],
-   "month": 7,
-   "day": 11,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/1256-7NjpwB5vSlPZ.png",
-   "source": "anilist",
-   "sourceId": "1256"
-  },
-  {
    "id": "anilist:1088",
    "name": "Jirou Sakuranosuke Shunsui Kyouraku",
    "nameNative": "京楽次郎総蔵佐春水",
@@ -3655,6 +4327,30 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1088-6oO10CmxZ1lP.jpg",
    "source": "anilist",
    "sourceId": "1088"
+  },
+  {
+   "id": "anilist:173450",
+   "name": "Teruhiko Yukimura",
+   "nameNative": "幸村輝彦",
+   "nameOriginal": "Teruhiko Yukimura",
+   "aliases": [],
+   "month": 7,
+   "day": 11,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b173450-3W4X5drCuO21.png",
+   "source": "anilist",
+   "sourceId": "173450"
+  },
+  {
+   "id": "anilist:1256",
+   "name": "Maya Ibuki",
+   "nameNative": "伊吹マヤ",
+   "nameOriginal": "Maya Ibuki",
+   "aliases": [],
+   "month": 7,
+   "day": 11,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/1256-7NjpwB5vSlPZ.png",
+   "source": "anilist",
+   "sourceId": "1256"
   },
   {
    "id": "anilist:3766",
@@ -3705,6 +4401,18 @@
    "sourceId": "17438"
   },
   {
+   "id": "anilist:126071",
+   "name": "Tanjirou Kamado",
+   "nameNative": "竈門炭治郎",
+   "nameOriginal": "Tanjirou Kamado",
+   "aliases": [],
+   "month": 7,
+   "day": 14,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b126071-BTNEc1nRIv68.png",
+   "source": "anilist",
+   "sourceId": "126071"
+  },
+  {
    "id": "anilist:131560",
    "name": "Zaratras",
    "nameNative": "ザラトラス",
@@ -3717,16 +4425,28 @@
    "sourceId": "131560"
   },
   {
-   "id": "anilist:126071",
-   "name": "Tanjirou Kamado",
-   "nameNative": "竈門炭治郎",
-   "nameOriginal": "Tanjirou Kamado",
+   "id": "anilist:138066",
+   "name": "Ryuurou Hirotsu",
+   "nameNative": "広津柳浪",
+   "nameOriginal": "Ryuurou Hirotsu",
    "aliases": [],
    "month": 7,
-   "day": 14,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b126071-BTNEc1nRIv68.png",
+   "day": 15,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b138066-0cF5m4qGEOpY.jpg",
    "source": "anilist",
-   "sourceId": "126071"
+   "sourceId": "138066"
+  },
+  {
+   "id": "anilist:171922",
+   "name": "Takuya Yamamoto",
+   "nameNative": "山本タクヤ",
+   "nameOriginal": "Takuya Yamamoto",
+   "aliases": [],
+   "month": 7,
+   "day": 15,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b171922-GROQGd6RnCUv.png",
+   "source": "anilist",
+   "sourceId": "171922"
   },
   {
    "id": "anilist:121702",
@@ -3753,18 +4473,6 @@
    "sourceId": "89028"
   },
   {
-   "id": "anilist:123527",
-   "name": "Mirio Togata",
-   "nameNative": "通形ミリオ",
-   "nameOriginal": "Mirio Togata",
-   "aliases": [],
-   "month": 7,
-   "day": 15,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123527-rz0OotcLY0E4.png",
-   "source": "anilist",
-   "sourceId": "123527"
-  },
-  {
    "id": "anilist:5",
    "name": "Ichigo Kurosaki",
    "nameNative": "黒崎一護",
@@ -3777,16 +4485,40 @@
    "sourceId": "5"
   },
   {
-   "id": "anilist:71611",
-   "name": "Tooru Oikawa",
-   "nameNative": "及川徹",
-   "nameOriginal": "Tooru Oikawa",
+   "id": "anilist:123527",
+   "name": "Mirio Togata",
+   "nameNative": "通形ミリオ",
+   "nameOriginal": "Mirio Togata",
+   "aliases": [],
+   "month": 7,
+   "day": 15,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123527-rz0OotcLY0E4.png",
+   "source": "anilist",
+   "sourceId": "123527"
+  },
+  {
+   "id": "anilist:1122",
+   "name": "Rivalz Cardemonde",
+   "nameNative": "リヴァル・カルデモンド",
+   "nameOriginal": "Rivalz Cardemonde",
    "aliases": [],
    "month": 7,
    "day": 20,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b71611-cUZwVfzeNXD9.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1122-tzCSm261b2RP.png",
    "source": "anilist",
-   "sourceId": "71611"
+   "sourceId": "1122"
+  },
+  {
+   "id": "anilist:123216",
+   "name": "Honami Ichinose",
+   "nameNative": "一之瀬帆波",
+   "nameOriginal": "Honami Ichinose",
+   "aliases": [],
+   "month": 7,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123216-N9tQZf2XIKu6.png",
+   "source": "anilist",
+   "sourceId": "123216"
   },
   {
    "id": "anilist:65645",
@@ -3801,16 +4533,16 @@
    "sourceId": "65645"
   },
   {
-   "id": "anilist:1122",
-   "name": "Rivalz Cardemonde",
-   "nameNative": "リヴァル・カルデモンド",
-   "nameOriginal": "Rivalz Cardemonde",
+   "id": "anilist:71611",
+   "name": "Tooru Oikawa",
+   "nameNative": "及川徹",
+   "nameOriginal": "Tooru Oikawa",
    "aliases": [],
    "month": 7,
    "day": 20,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1122-tzCSm261b2RP.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b71611-cUZwVfzeNXD9.png",
    "source": "anilist",
-   "sourceId": "1122"
+   "sourceId": "71611"
   },
   {
    "id": "anilist:199114",
@@ -3861,16 +4593,16 @@
    "sourceId": "1121"
   },
   {
-   "id": "anilist:34470",
-   "name": "Kurisu Makise",
-   "nameNative": "牧瀬紅莉栖",
-   "nameOriginal": "Kurisu Makise",
+   "id": "anilist:89205",
+   "name": "Junichirou Tanizaki",
+   "nameNative": "谷崎潤一郎",
+   "nameOriginal": "Junichirou Tanizaki",
    "aliases": [],
    "month": 7,
-   "day": 25,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b34470-Jw2LXZBL5R8i.png",
+   "day": 24,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89205-69AfPXd4QmX3.png",
    "source": "anilist",
-   "sourceId": "34470"
+   "sourceId": "89205"
   },
   {
    "id": "anilist:72921",
@@ -3883,6 +4615,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b72921-XDHNd1wflN6P.png",
    "source": "anilist",
    "sourceId": "72921"
+  },
+  {
+   "id": "anilist:34470",
+   "name": "Kurisu Makise",
+   "nameNative": "牧瀬紅莉栖",
+   "nameOriginal": "Kurisu Makise",
+   "aliases": [],
+   "month": 7,
+   "day": 25,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b34470-Jw2LXZBL5R8i.png",
+   "source": "anilist",
+   "sourceId": "34470"
   },
   {
    "id": "anilist:45887",
@@ -3909,6 +4653,18 @@
    "sourceId": "12064"
   },
   {
+   "id": "anilist:174781",
+   "name": "Mio Ibuki",
+   "nameNative": "伊吹澪",
+   "nameOriginal": "Mio Ibuki",
+   "aliases": [],
+   "month": 7,
+   "day": 27,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b174781-jzyPHUz3JBwi.png",
+   "source": "anilist",
+   "sourceId": "174781"
+  },
+  {
    "id": "anilist:89895",
    "name": "Hanta Sero",
    "nameNative": "瀬呂範太",
@@ -3933,16 +4689,16 @@
    "sourceId": "89247"
   },
   {
-   "id": "anilist:1080",
-   "name": "Grimmjow Jaegerjaquez",
-   "nameNative": "グリムジョー・ジャガージャック",
-   "nameOriginal": "Grimmjow Jaegerjaquez",
+   "id": "anilist:136705",
+   "name": "Michizou Tachihara",
+   "nameNative": "立原道造",
+   "nameOriginal": "Michizou Tachihara",
    "aliases": [],
    "month": 7,
-   "day": 31,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1080-JUNo2Or0UGZg.jpg",
+   "day": 30,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136705-qd9sowaD7SKW.png",
    "source": "anilist",
-   "sourceId": "1080"
+   "sourceId": "136705"
   },
   {
    "id": "anilist:126475",
@@ -3957,16 +4713,16 @@
    "sourceId": "126475"
   },
   {
-   "id": "anilist:126144",
-   "name": "Kei Shirogane",
-   "nameNative": "白銀圭",
-   "nameOriginal": "Kei Shirogane",
+   "id": "anilist:1080",
+   "name": "Grimmjow Jaegerjaquez",
+   "nameNative": "グリムジョー・ジャガージャック",
+   "nameOriginal": "Grimmjow Jaegerjaquez",
    "aliases": [],
-   "month": 8,
-   "day": 1,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b126144-4fc2sYUVFKOJ.png",
+   "month": 7,
+   "day": 31,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1080-JUNo2Or0UGZg.jpg",
    "source": "anilist",
-   "sourceId": "126144"
+   "sourceId": "1080"
   },
   {
    "id": "anilist:89897",
@@ -4027,6 +4783,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b46484-P6A2GjNQn49F.png",
    "source": "anilist",
    "sourceId": "46484"
+  },
+  {
+   "id": "anilist:126144",
+   "name": "Kei Shirogane",
+   "nameNative": "白銀圭",
+   "nameOriginal": "Kei Shirogane",
+   "aliases": [],
+   "month": 8,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b126144-4fc2sYUVFKOJ.png",
+   "source": "anilist",
+   "sourceId": "126144"
   },
   {
    "id": "anilist:2767",
@@ -4113,18 +4881,6 @@
    "sourceId": "86683"
   },
   {
-   "id": "anilist:2748",
-   "name": "Bellamy",
-   "nameNative": "ベラミー",
-   "nameOriginal": "Bellamy",
-   "aliases": [],
-   "month": 8,
-   "day": 7,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2748-vnCKira7yjrp.jpg",
-   "source": "anilist",
-   "sourceId": "2748"
-  },
-  {
    "id": "anilist:133700",
    "name": "Nobara Kugisaki",
    "nameNative": "釘崎野薔薇",
@@ -4137,52 +4893,28 @@
    "sourceId": "133700"
   },
   {
-   "id": "anilist:725",
-   "name": "Buggy",
-   "nameNative": "バギー",
-   "nameOriginal": "Buggy",
+   "id": "anilist:2748",
+   "name": "Bellamy",
+   "nameNative": "ベラミー",
+   "nameOriginal": "Bellamy",
    "aliases": [],
    "month": 8,
-   "day": 8,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n725-g04AaiaK5f9B.png",
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2748-vnCKira7yjrp.jpg",
    "source": "anilist",
-   "sourceId": "725"
+   "sourceId": "2748"
   },
   {
-   "id": "anilist:136069",
-   "name": "Muichirou Tokitou",
-   "nameNative": "時透無一郎",
-   "nameOriginal": "Muichirou Tokitou",
+   "id": "anilist:32110",
+   "name": "Shura Kirigakure",
+   "nameNative": "霧隠・シュラ",
+   "nameOriginal": "Shura Kirigakure",
    "aliases": [],
    "month": 8,
    "day": 8,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136069-6PLglx4tETUX.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b32110-Ats6VvSZy300.png",
    "source": "anilist",
-   "sourceId": "136069"
-  },
-  {
-   "id": "anilist:124143",
-   "name": "Kohaku",
-   "nameNative": "コハク",
-   "nameOriginal": "Kohaku",
-   "aliases": [],
-   "month": 8,
-   "day": 8,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124143-DABUFs3cPNrP.png",
-   "source": "anilist",
-   "sourceId": "124143"
-  },
-  {
-   "id": "anilist:74033",
-   "name": "Morisuke Yaku",
-   "nameNative": "夜久衛輔",
-   "nameOriginal": "Morisuke Yaku",
-   "aliases": [],
-   "month": 8,
-   "day": 8,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b74033-pevzERaxK8hB.png",
-   "source": "anilist",
-   "sourceId": "74033"
+   "sourceId": "32110"
   },
   {
    "id": "anilist:88574",
@@ -4197,28 +4929,52 @@
    "sourceId": "88574"
   },
   {
-   "id": "anilist:2006",
-   "name": "Yamato",
-   "nameNative": "ヤマト",
-   "nameOriginal": "Yamato",
+   "id": "anilist:74033",
+   "name": "Morisuke Yaku",
+   "nameNative": "夜久衛輔",
+   "nameOriginal": "Morisuke Yaku",
    "aliases": [],
    "month": 8,
-   "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2006-FTCz2Eu3cXsI.png",
+   "day": 8,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b74033-pevzERaxK8hB.png",
    "source": "anilist",
-   "sourceId": "2006"
+   "sourceId": "74033"
   },
   {
-   "id": "anilist:130785",
-   "name": "Leonard Burns",
-   "nameNative": "レオナルド・バーンズ",
-   "nameOriginal": "Leonard Burns",
+   "id": "anilist:124143",
+   "name": "Kohaku",
+   "nameNative": "コハク",
+   "nameOriginal": "Kohaku",
    "aliases": [],
    "month": 8,
-   "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b130785-zvGvLqecFUYX.png",
+   "day": 8,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124143-DABUFs3cPNrP.png",
    "source": "anilist",
-   "sourceId": "130785"
+   "sourceId": "124143"
+  },
+  {
+   "id": "anilist:136069",
+   "name": "Muichirou Tokitou",
+   "nameNative": "時透無一郎",
+   "nameOriginal": "Muichirou Tokitou",
+   "aliases": [],
+   "month": 8,
+   "day": 8,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136069-6PLglx4tETUX.png",
+   "source": "anilist",
+   "sourceId": "136069"
+  },
+  {
+   "id": "anilist:725",
+   "name": "Buggy",
+   "nameNative": "バギー",
+   "nameOriginal": "Buggy",
+   "aliases": [],
+   "month": 8,
+   "day": 8,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n725-g04AaiaK5f9B.png",
+   "source": "anilist",
+   "sourceId": "725"
   },
   {
    "id": "anilist:84677",
@@ -4233,6 +4989,30 @@
    "sourceId": "84677"
   },
   {
+   "id": "anilist:130785",
+   "name": "Leonard Burns",
+   "nameNative": "レオナルド・バーンズ",
+   "nameOriginal": "Leonard Burns",
+   "aliases": [],
+   "month": 8,
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b130785-zvGvLqecFUYX.png",
+   "source": "anilist",
+   "sourceId": "130785"
+  },
+  {
+   "id": "anilist:2006",
+   "name": "Yamato",
+   "nameNative": "ヤマト",
+   "nameOriginal": "Yamato",
+   "aliases": [],
+   "month": 8,
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2006-FTCz2Eu3cXsI.png",
+   "source": "anilist",
+   "sourceId": "2006"
+  },
+  {
    "id": "anilist:121529",
    "name": "Yuu Takeyama",
    "nameNative": "岳山優",
@@ -4243,6 +5023,42 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b121529-Uu4aQdOP4G98.png",
    "source": "anilist",
    "sourceId": "121529"
+  },
+  {
+   "id": "anilist:125665",
+   "name": "Colt Grice",
+   "nameNative": "コルト・グライス",
+   "nameOriginal": "Colt Grice",
+   "aliases": [],
+   "month": 8,
+   "day": 12,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b125665-TicVG3OEhTqc.jpg",
+   "source": "anilist",
+   "sourceId": "125665"
+  },
+  {
+   "id": "anilist:244256",
+   "name": "Yoshiyuki Oomura",
+   "nameNative": "大村佳之",
+   "nameOriginal": "Yoshiyuki Oomura",
+   "aliases": [],
+   "month": 8,
+   "day": 12,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b244256-ZxpAXW6zDkvC.png",
+   "source": "anilist",
+   "sourceId": "244256"
+  },
+  {
+   "id": "anilist:42208",
+   "name": "Reiji Shiratori",
+   "nameNative": "白鳥零二",
+   "nameOriginal": "Reiji Shiratori",
+   "aliases": [],
+   "month": 8,
+   "day": 14,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b42208-m2qTsuHUCnpi.png",
+   "source": "anilist",
+   "sourceId": "42208"
   },
   {
    "id": "anilist:2",
@@ -4257,6 +5073,18 @@
    "sourceId": "2"
   },
   {
+   "id": "anilist:73881",
+   "name": "Tadaomi Karasuma",
+   "nameNative": "烏間惟臣",
+   "nameOriginal": "Tadaomi Karasuma",
+   "aliases": [],
+   "month": 8,
+   "day": 15,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/73881-Ukr6cBzK8dsi.png",
+   "source": "anilist",
+   "sourceId": "73881"
+  },
+  {
    "id": "anilist:728",
    "name": "Zabuza Momochi",
    "nameNative": "桃地再不斬",
@@ -4269,16 +5097,16 @@
    "sourceId": "728"
   },
   {
-   "id": "anilist:73881",
-   "name": "Tadaomi Karasuma",
-   "nameNative": "烏間惟臣",
-   "nameOriginal": "Tadaomi Karasuma",
+   "id": "anilist:8306",
+   "name": "Aru Akise",
+   "nameNative": "秋瀬或",
+   "nameOriginal": "Aru Akise",
    "aliases": [],
    "month": 8,
-   "day": 15,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/73881-Ukr6cBzK8dsi.png",
+   "day": 17,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b8306-1plj927kFBCf.jpg",
    "source": "anilist",
-   "sourceId": "73881"
+   "sourceId": "8306"
   },
   {
    "id": "anilist:122210",
@@ -4327,6 +5155,54 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b130307-QbUIGjAiQbP9.png",
    "source": "anilist",
    "sourceId": "130307"
+  },
+  {
+   "id": "anilist:30429",
+   "name": "Ryuuji Suguro",
+   "nameNative": "勝呂竜士",
+   "nameOriginal": "Ryuuji Suguro",
+   "aliases": [],
+   "month": 8,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b30429-NmVCBSzm3GNY.png",
+   "source": "anilist",
+   "sourceId": "30429"
+  },
+  {
+   "id": "anilist:145341",
+   "name": "Manjirou Sano",
+   "nameNative": "佐野万次郎",
+   "nameOriginal": "Manjirou Sano",
+   "aliases": [],
+   "month": 8,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b145341-CuPldCLZMvvf.png",
+   "source": "anilist",
+   "sourceId": "145341"
+  },
+  {
+   "id": "anilist:136233",
+   "name": "Mei-Yu Wang",
+   "nameNative": "王美雨",
+   "nameOriginal": "Mei-Yu Wang",
+   "aliases": [],
+   "month": 8,
+   "day": 21,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b136233-wmiulsKzTMND.png",
+   "source": "anilist",
+   "sourceId": "136233"
+  },
+  {
+   "id": "anilist:55147",
+   "name": "Shino Asada",
+   "nameNative": "朝田詩乃",
+   "nameOriginal": "Shino Asada",
+   "aliases": [],
+   "month": 8,
+   "day": 21,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b55147-1fCU8lONEuZQ.png",
+   "source": "anilist",
+   "sourceId": "55147"
   },
   {
    "id": "anilist:121725",
@@ -4401,18 +5277,6 @@
    "sourceId": "85299"
   },
   {
-   "id": "anilist:72457",
-   "name": "Daiki Mizouchi",
-   "nameNative": "溝内大樹",
-   "nameOriginal": "Daiki Mizouchi",
-   "aliases": [],
-   "month": 8,
-   "day": 24,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b72457-urLH3qxflfRj.png",
-   "source": "anilist",
-   "sourceId": "72457"
-  },
-  {
    "id": "anilist:5103",
    "name": "King Bradley",
    "nameNative": "キング・ブラッドレイ",
@@ -4425,16 +5289,16 @@
    "sourceId": "5103"
   },
   {
-   "id": "anilist:464",
-   "name": "Nate River",
-   "nameNative": "ネイト・リバー",
-   "nameOriginal": "Nate River",
+   "id": "anilist:72457",
+   "name": "Daiki Mizouchi",
+   "nameNative": "溝内大樹",
+   "nameOriginal": "Daiki Mizouchi",
    "aliases": [],
    "month": 8,
    "day": 24,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n464-6KeJpU6g7Hwj.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b72457-urLH3qxflfRj.png",
    "source": "anilist",
-   "sourceId": "464"
+   "sourceId": "72457"
   },
   {
    "id": "anilist:88798",
@@ -4447,6 +5311,30 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88798-Ku8MvtmkRWiL.png",
    "source": "anilist",
    "sourceId": "88798"
+  },
+  {
+   "id": "anilist:122693",
+   "name": "Kirari Momobami",
+   "nameNative": "桃喰綺羅莉",
+   "nameOriginal": "Kirari Momobami",
+   "aliases": [],
+   "month": 8,
+   "day": 24,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b122693-qg2NIaq5h1VD.png",
+   "source": "anilist",
+   "sourceId": "122693"
+  },
+  {
+   "id": "anilist:464",
+   "name": "Nate River",
+   "nameNative": "ネイト・リバー",
+   "nameOriginal": "Nate River",
+   "aliases": [],
+   "month": 8,
+   "day": 24,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n464-6KeJpU6g7Hwj.jpg",
+   "source": "anilist",
+   "sourceId": "464"
   },
   {
    "id": "anilist:85805",
@@ -4509,6 +5397,30 @@
    "sourceId": "1124"
   },
   {
+   "id": "anilist:89207",
+   "name": "Kenji Miyazawa",
+   "nameNative": "宮沢賢治",
+   "nameOriginal": "Kenji Miyazawa",
+   "aliases": [],
+   "month": 8,
+   "day": 27,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89207-i7pw9zNQqXpZ.png",
+   "source": "anilist",
+   "sourceId": "89207"
+  },
+  {
+   "id": "anilist:30432",
+   "name": "Mephisto Pheles",
+   "nameNative": "メフィスト・フェレス",
+   "nameOriginal": "Mephisto Pheles",
+   "aliases": [],
+   "month": 8,
+   "day": 28,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b30432-I4KwsegOrzfq.png",
+   "source": "anilist",
+   "sourceId": "30432"
+  },
+  {
    "id": "anilist:30919",
    "name": "Luka Urushibara",
    "nameNative": "漆原るか",
@@ -4533,6 +5445,18 @@
    "sourceId": "129784"
   },
   {
+   "id": "anilist:89200",
+   "name": "Doppo Kunikida",
+   "nameNative": "国木田独歩",
+   "nameOriginal": "Doppo Kunikida",
+   "aliases": [],
+   "month": 8,
+   "day": 30,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89200-mZJo7iEwJGzg.png",
+   "source": "anilist",
+   "sourceId": "89200"
+  },
+  {
    "id": "anilist:906",
    "name": "Renji Abarai",
    "nameNative": "阿散井恋次",
@@ -4543,6 +5467,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b906-ImRjx5HFM8X6.png",
    "source": "anilist",
    "sourceId": "906"
+  },
+  {
+   "id": "anilist:123218",
+   "name": "Yousuke Hirata",
+   "nameNative": "平田洋介",
+   "nameOriginal": "Yousuke Hirata",
+   "aliases": [],
+   "month": 9,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123218-HLOaxZINQojE.png",
+   "source": "anilist",
+   "sourceId": "123218"
   },
   {
    "id": "anilist:129785",
@@ -4579,6 +5515,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b7-JdR4betokDjR.jpg",
    "source": "anilist",
    "sourceId": "7"
+  },
+  {
+   "id": "anilist:167842",
+   "name": "Hakkai Shiba",
+   "nameNative": "柴八戒",
+   "nameOriginal": "Hakkai Shiba",
+   "aliases": [],
+   "month": 9,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b167842-AGGO6WuQOJmd.png",
+   "source": "anilist",
+   "sourceId": "167842"
   },
   {
    "id": "anilist:1253",
@@ -4665,16 +5613,16 @@
    "sourceId": "5831"
   },
   {
-   "id": "anilist:124162",
-   "name": "Suika",
-   "nameNative": "スイカ",
-   "nameOriginal": "Suika",
+   "id": "anilist:121701",
+   "name": "Isabella",
+   "nameNative": "イザベラ",
+   "nameOriginal": "Isabella",
    "aliases": [],
    "month": 9,
    "day": 9,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/124162-htFFNeC04bzw.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b121701-hP5hanKRUH9u.png",
    "source": "anilist",
-   "sourceId": "124162"
+   "sourceId": "121701"
   },
   {
    "id": "anilist:121101",
@@ -4689,28 +5637,16 @@
    "sourceId": "121101"
   },
   {
-   "id": "anilist:121701",
-   "name": "Isabella",
-   "nameNative": "イザベラ",
-   "nameOriginal": "Isabella",
+   "id": "anilist:124162",
+   "name": "Suika",
+   "nameNative": "スイカ",
+   "nameOriginal": "Suika",
    "aliases": [],
    "month": 9,
    "day": 9,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b121701-hP5hanKRUH9u.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/124162-htFFNeC04bzw.jpg",
    "source": "anilist",
-   "sourceId": "121701"
-  },
-  {
-   "id": "anilist:1087",
-   "name": "Gin Ichimaru",
-   "nameNative": "市丸ギン",
-   "nameOriginal": "Gin Ichimaru",
-   "aliases": [],
-   "month": 9,
-   "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1087-wMTny26FezYB.png",
-   "source": "anilist",
-   "sourceId": "1087"
+   "sourceId": "124162"
   },
   {
    "id": "anilist:125884",
@@ -4725,6 +5661,18 @@
    "sourceId": "125884"
   },
   {
+   "id": "anilist:1087",
+   "name": "Gin Ichimaru",
+   "nameNative": "市丸ギン",
+   "nameOriginal": "Gin Ichimaru",
+   "aliases": [],
+   "month": 9,
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1087-wMTny26FezYB.png",
+   "source": "anilist",
+   "sourceId": "1087"
+  },
+  {
    "id": "anilist:1250",
    "name": "Kensuke Aida",
    "nameNative": "相田ケンスケ",
@@ -4735,18 +5683,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1250-GU74dqhQEaUN.png",
    "source": "anilist",
    "sourceId": "1250"
-  },
-  {
-   "id": "anilist:1261",
-   "name": "Kaworu Nagisa",
-   "nameNative": "渚カヲル",
-   "nameOriginal": "Kaworu Nagisa",
-   "aliases": [],
-   "month": 9,
-   "day": 13,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1261-HYRv3HpsSL92.jpg",
-   "source": "anilist",
-   "sourceId": "1261"
   },
   {
    "id": "anilist:82527",
@@ -4761,16 +5697,16 @@
    "sourceId": "82527"
   },
   {
-   "id": "anilist:137777",
-   "name": "Obanai Iguro",
-   "nameNative": "伊黒小芭内",
-   "nameOriginal": "Obanai Iguro",
+   "id": "anilist:1261",
+   "name": "Kaworu Nagisa",
+   "nameNative": "渚カヲル",
+   "nameOriginal": "Kaworu Nagisa",
    "aliases": [],
    "month": 9,
-   "day": 15,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b137777-kGViiNyx0wa7.jpg",
+   "day": 13,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1261-HYRv3HpsSL92.jpg",
    "source": "anilist",
-   "sourceId": "137777"
+   "sourceId": "1261"
   },
   {
    "id": "anilist:85",
@@ -4785,6 +5721,18 @@
    "sourceId": "85"
   },
   {
+   "id": "anilist:137777",
+   "name": "Obanai Iguro",
+   "nameNative": "伊黒小芭内",
+   "nameOriginal": "Obanai Iguro",
+   "aliases": [],
+   "month": 9,
+   "day": 15,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b137777-kGViiNyx0wa7.jpg",
+   "source": "anilist",
+   "sourceId": "137777"
+  },
+  {
    "id": "anilist:130713",
    "name": "Maki Oze",
    "nameNative": "茉希尾瀬",
@@ -4795,6 +5743,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b130713-TgLx8rgtGpXV.png",
    "source": "anilist",
    "sourceId": "130713"
+  },
+  {
+   "id": "anilist:167846",
+   "name": "Kazutora Hanemiya",
+   "nameNative": "羽宮一虎",
+   "nameOriginal": "Kazutora Hanemiya",
+   "aliases": [],
+   "month": 9,
+   "day": 16,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b167846-k6G44c97MOug.jpg",
+   "source": "anilist",
+   "sourceId": "167846"
   },
   {
    "id": "anilist:90182",
@@ -4869,28 +5829,16 @@
    "sourceId": "2007"
   },
   {
-   "id": "anilist:89241",
-   "name": "Momo Yaoyorozu",
-   "nameNative": "八百万百",
-   "nameOriginal": "Momo Yaoyorozu",
+   "id": "anilist:130714",
+   "name": "Takehisa Hinawa",
+   "nameNative": "武久火縄",
+   "nameOriginal": "Takehisa Hinawa",
    "aliases": [],
    "month": 9,
    "day": 23,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89241-Q8KzAfX4Qe2y.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n130714-pLzE3rXtP1C4.png",
    "source": "anilist",
-   "sourceId": "89241"
-  },
-  {
-   "id": "anilist:2009",
-   "name": "Ino Yamanaka",
-   "nameNative": "山中いの",
-   "nameOriginal": "Ino Yamanaka",
-   "aliases": [],
-   "month": 9,
-   "day": 23,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2009-H7n38Ns1fr0Y.jpg",
-   "source": "anilist",
-   "sourceId": "2009"
+   "sourceId": "130714"
   },
   {
    "id": "anilist:137975",
@@ -4905,16 +5853,28 @@
    "sourceId": "137975"
   },
   {
-   "id": "anilist:130714",
-   "name": "Takehisa Hinawa",
-   "nameNative": "武久火縄",
-   "nameOriginal": "Takehisa Hinawa",
+   "id": "anilist:2009",
+   "name": "Ino Yamanaka",
+   "nameNative": "山中いの",
+   "nameOriginal": "Ino Yamanaka",
    "aliases": [],
    "month": 9,
    "day": 23,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n130714-pLzE3rXtP1C4.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2009-H7n38Ns1fr0Y.jpg",
    "source": "anilist",
-   "sourceId": "130714"
+   "sourceId": "2009"
+  },
+  {
+   "id": "anilist:89241",
+   "name": "Momo Yaoyorozu",
+   "nameNative": "八百万百",
+   "nameOriginal": "Momo Yaoyorozu",
+   "aliases": [],
+   "month": 9,
+   "day": 23,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89241-Q8KzAfX4Qe2y.png",
+   "source": "anilist",
+   "sourceId": "89241"
   },
   {
    "id": "anilist:88572",
@@ -4927,6 +5887,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88572-IzTwXEHSobRs.jpg",
    "source": "anilist",
    "sourceId": "88572"
+  },
+  {
+   "id": "anilist:121164",
+   "name": "Francis Fitzgerald",
+   "nameNative": "フランシス・スコット・キー・フィッツジェラルド",
+   "nameOriginal": "Francis Fitzgerald",
+   "aliases": [],
+   "month": 9,
+   "day": 24,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b121164-JI5C2eMIQrSG.png",
+   "source": "anilist",
+   "sourceId": "121164"
   },
   {
    "id": "anilist:72463",
@@ -4989,6 +5961,18 @@
    "sourceId": "136046"
   },
   {
+   "id": "anilist:207937",
+   "name": "Shinju Inui",
+   "nameNative": "乾心寿",
+   "nameOriginal": "Shinju Inui",
+   "aliases": [],
+   "month": 9,
+   "day": 29,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b207937-ytYjcNtNX77K.png",
+   "source": "anilist",
+   "sourceId": "207937"
+  },
+  {
    "id": "anilist:904",
    "name": "Rangiku Matsumoto",
    "nameNative": "松本乱菊",
@@ -5025,6 +6009,18 @@
    "sourceId": "36828"
   },
   {
+   "id": "anilist:66961",
+   "name": "Tooru Ishikawa",
+   "nameNative": "石川透",
+   "nameOriginal": "Tooru Ishikawa",
+   "aliases": [],
+   "month": 10,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b66961-VZV5IwKUwYfp.png",
+   "source": "anilist",
+   "sourceId": "66961"
+  },
+  {
    "id": "anilist:149274",
    "name": "Lillian Weinberg",
    "nameNative": "リリアン ・ ワインバーグ",
@@ -5037,16 +6033,28 @@
    "sourceId": "149274"
   },
   {
-   "id": "anilist:66961",
-   "name": "Tooru Ishikawa",
-   "nameNative": "石川透",
-   "nameOriginal": "Tooru Ishikawa",
+   "id": "anilist:49369",
+   "name": "Kaoru Tsubaki",
+   "nameNative": "椿薫",
+   "nameOriginal": "Kaoru Tsubaki",
    "aliases": [],
    "month": 10,
    "day": 1,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b66961-VZV5IwKUwYfp.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b49369-ZIHUMtyF9SiK.png",
    "source": "anilist",
-   "sourceId": "66961"
+   "sourceId": "49369"
+  },
+  {
+   "id": "anilist:210154",
+   "name": "Koukichi Muta",
+   "nameNative": "与幸吉",
+   "nameOriginal": "Koukichi Muta",
+   "aliases": [],
+   "month": 10,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b210154-nIn9DX39GFKP.jpg",
+   "source": "anilist",
+   "sourceId": "210154"
   },
   {
    "id": "anilist:123285",
@@ -5109,18 +6117,6 @@
    "sourceId": "240105"
   },
   {
-   "id": "anilist:125663",
-   "name": "Udo",
-   "nameNative": "ウド",
-   "nameOriginal": "Udo",
-   "aliases": [],
-   "month": 10,
-   "day": 7,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b125663-GBJ8dfETGk6q.png",
-   "source": "anilist",
-   "sourceId": "125663"
-  },
-  {
    "id": "anilist:36765",
    "name": "Kazuto Kirigaya",
    "nameNative": "桐ヶ谷和人",
@@ -5131,6 +6127,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b36765-BnLbXg0Tzzh9.png",
    "source": "anilist",
    "sourceId": "36765"
+  },
+  {
+   "id": "anilist:125663",
+   "name": "Udo",
+   "nameNative": "ウド",
+   "nameOriginal": "Udo",
+   "aliases": [],
+   "month": 10,
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b125663-GBJ8dfETGk6q.png",
+   "source": "anilist",
+   "sourceId": "125663"
   },
   {
    "id": "anilist:88413",
@@ -5181,18 +6189,6 @@
    "sourceId": "251"
   },
   {
-   "id": "anilist:17",
-   "name": "Naruto Uzumaki",
-   "nameNative": "うずまきナルト",
-   "nameOriginal": "Naruto Uzumaki",
-   "aliases": [],
-   "month": 10,
-   "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b17-phjcWCkRuIhu.png",
-   "source": "anilist",
-   "sourceId": "17"
-  },
-  {
    "id": "anilist:67327",
    "name": "Yuu Nishinoya",
    "nameNative": "西谷夕",
@@ -5217,16 +6213,16 @@
    "sourceId": "73883"
   },
   {
-   "id": "anilist:124144",
-   "name": "Tsukasa Shishiou",
-   "nameNative": "獅子王司",
-   "nameOriginal": "Tsukasa Shishiou",
+   "id": "anilist:672",
+   "name": "Gintoki Sakata",
+   "nameNative": "坂田銀時",
+   "nameOriginal": "Gintoki Sakata",
    "aliases": [],
    "month": 10,
    "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124144-KOjcmhunbvYn.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b672-cP5VPriN67xJ.png",
    "source": "anilist",
-   "sourceId": "124144"
+   "sourceId": "672"
   },
   {
    "id": "anilist:89334",
@@ -5241,16 +6237,28 @@
    "sourceId": "89334"
   },
   {
-   "id": "anilist:672",
-   "name": "Gintoki Sakata",
-   "nameNative": "坂田銀時",
-   "nameOriginal": "Gintoki Sakata",
+   "id": "anilist:124144",
+   "name": "Tsukasa Shishiou",
+   "nameNative": "獅子王司",
+   "nameOriginal": "Tsukasa Shishiou",
    "aliases": [],
    "month": 10,
    "day": 10,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b672-cP5VPriN67xJ.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124144-KOjcmhunbvYn.png",
    "source": "anilist",
-   "sourceId": "672"
+   "sourceId": "124144"
+  },
+  {
+   "id": "anilist:17",
+   "name": "Naruto Uzumaki",
+   "nameNative": "うずまきナルト",
+   "nameOriginal": "Naruto Uzumaki",
+   "aliases": [],
+   "month": 10,
+   "day": 10,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b17-phjcWCkRuIhu.png",
+   "source": "anilist",
+   "sourceId": "17"
   },
   {
    "id": "anilist:124449",
@@ -5263,6 +6271,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/124449-M67Ex2GcxmYM.jpg",
    "source": "anilist",
    "sourceId": "124449"
+  },
+  {
+   "id": "anilist:32162",
+   "name": "Izumo Kamiki",
+   "nameNative": "神木出雲",
+   "nameOriginal": "Izumo Kamiki",
+   "aliases": [],
+   "month": 10,
+   "day": 11,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b32162-VQiwb6CHEv8K.png",
+   "source": "anilist",
+   "sourceId": "32162"
   },
   {
    "id": "anilist:1114",
@@ -5313,6 +6333,30 @@
    "sourceId": "124435"
   },
   {
+   "id": "anilist:123215",
+   "name": "Airi Sakura",
+   "nameNative": "佐倉愛里",
+   "nameOriginal": "Airi Sakura",
+   "aliases": [],
+   "month": 10,
+   "day": 15,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123215-sMQJk35TqQv4.jpg",
+   "source": "anilist",
+   "sourceId": "123215"
+  },
+  {
+   "id": "anilist:212447",
+   "name": "Ryouhei Hayashi",
+   "nameNative": "林良平",
+   "nameOriginal": "Ryouhei Hayashi",
+   "aliases": [],
+   "month": 10,
+   "day": 15,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b212447-gvuSp2nTJodB.png",
+   "source": "anilist",
+   "sourceId": "212447"
+  },
+  {
    "id": "anilist:124380",
    "name": "Hiro",
    "nameNative": "ヒロ",
@@ -5361,6 +6405,18 @@
    "sourceId": "89243"
   },
   {
+   "id": "anilist:133675",
+   "name": "Kaoru Gojou",
+   "nameNative": "五条薫",
+   "nameOriginal": "Kaoru Gojou",
+   "aliases": [],
+   "month": 10,
+   "day": 17,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b133675-q9w1dFZvtHmd.png",
+   "source": "anilist",
+   "sourceId": "133675"
+  },
+  {
    "id": "anilist:13020",
    "name": "Askeladd",
    "nameNative": "アシェラッド",
@@ -5371,6 +6427,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b13020-ZdiYlNmpRUNS.png",
    "source": "anilist",
    "sourceId": "13020"
+  },
+  {
+   "id": "anilist:170479",
+   "name": "Seishuu Inui",
+   "nameNative": "乾青宗",
+   "nameOriginal": "Seishuu Inui",
+   "aliases": [],
+   "month": 10,
+   "day": 18,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b170479-hJ67oKpIBdqJ.png",
+   "source": "anilist",
+   "sourceId": "170479"
   },
   {
    "id": "anilist:66969",
@@ -5409,6 +6477,30 @@
    "sourceId": "1931"
   },
   {
+   "id": "anilist:159627",
+   "name": "Kakeru Ryuuen",
+   "nameNative": "龍園翔",
+   "nameOriginal": "Kakeru Ryuuen",
+   "aliases": [],
+   "month": 10,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b159627-kWwSUA1XR1Kx.png",
+   "source": "anilist",
+   "sourceId": "159627"
+  },
+  {
+   "id": "anilist:123212",
+   "name": "Kiyotaka Ayanokouji",
+   "nameNative": "綾小路清隆",
+   "nameOriginal": "Kiyotaka Ayanokouji",
+   "aliases": [],
+   "month": 10,
+   "day": 20,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123212-ewZgUQr9vvEM.png",
+   "source": "anilist",
+   "sourceId": "123212"
+  },
+  {
    "id": "anilist:253",
    "name": "Mikuru Asahina",
    "nameNative": "朝比奈みくる",
@@ -5431,6 +6523,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124454-6iHuVDLPEfrj.png",
    "source": "anilist",
    "sourceId": "124454"
+  },
+  {
+   "id": "anilist:89201",
+   "name": "Ranpo Edogawa",
+   "nameNative": "江戸川乱歩",
+   "nameOriginal": "Ranpo Edogawa",
+   "aliases": [],
+   "month": 10,
+   "day": 21,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89201-K0X5HNq88Oub.png",
+   "source": "anilist",
+   "sourceId": "89201"
   },
   {
    "id": "anilist:157115",
@@ -5517,6 +6621,18 @@
    "sourceId": "2455"
   },
   {
+   "id": "anilist:215868",
+   "name": "Shuuji Hanma",
+   "nameNative": "半間修二",
+   "nameOriginal": "Shuuji Hanma",
+   "aliases": [],
+   "month": 10,
+   "day": 27,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b215868-NwLXplJ79C62.png",
+   "source": "anilist",
+   "sourceId": "215868"
+  },
+  {
    "id": "anilist:120462",
    "name": "Shinra Kusakabe",
    "nameNative": "森羅日下部",
@@ -5539,18 +6655,6 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89898-yAYDmPQPSOTV.png",
    "source": "anilist",
    "sourceId": "89898"
-  },
-  {
-   "id": "anilist:71",
-   "name": "L Lawliet",
-   "nameNative": "エル・ローライト",
-   "nameOriginal": "L Lawliet",
-   "aliases": [],
-   "month": 10,
-   "day": 31,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png",
-   "source": "anilist",
-   "sourceId": "71"
   },
   {
    "id": "anilist:136071",
@@ -5577,16 +6681,16 @@
    "sourceId": "86679"
   },
   {
-   "id": "anilist:73675",
-   "name": "Sou Inuoka",
-   "nameNative": "犬岡走",
-   "nameOriginal": "Sou Inuoka",
+   "id": "anilist:71",
+   "name": "L Lawliet",
+   "nameNative": "エル・ローライト",
+   "nameOriginal": "L Lawliet",
    "aliases": [],
-   "month": 11,
-   "day": 1,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n73675-23YnN9WbIVIc.jpg",
+   "month": 10,
+   "day": 31,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png",
    "source": "anilist",
-   "sourceId": "73675"
+   "sourceId": "71"
   },
   {
    "id": "anilist:71119",
@@ -5599,6 +6703,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/71119.jpg",
    "source": "anilist",
    "sourceId": "71119"
+  },
+  {
+   "id": "anilist:73675",
+   "name": "Sou Inuoka",
+   "nameNative": "犬岡走",
+   "nameOriginal": "Sou Inuoka",
+   "aliases": [],
+   "month": 11,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n73675-23YnN9WbIVIc.jpg",
+   "source": "anilist",
+   "sourceId": "73675"
   },
   {
    "id": "anilist:71123",
@@ -5673,6 +6789,42 @@
    "sourceId": "674"
   },
   {
+   "id": "anilist:145343",
+   "name": "Keisuke Baji",
+   "nameNative": "場地圭介",
+   "nameOriginal": "Keisuke Baji",
+   "aliases": [],
+   "month": 11,
+   "day": 3,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b145343-vRrkdWEUXwYM.jpg",
+   "source": "anilist",
+   "sourceId": "145343"
+  },
+  {
+   "id": "anilist:89856",
+   "name": "Kyouka Izumi",
+   "nameNative": "泉鏡花",
+   "nameOriginal": "Kyouka Izumi",
+   "aliases": [],
+   "month": 11,
+   "day": 4,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89856-GB3SOKXTBnrX.jpg",
+   "source": "anilist",
+   "sourceId": "89856"
+  },
+  {
+   "id": "anilist:163517",
+   "name": "Haruka Hasebe",
+   "nameNative": "長谷部波瑠加",
+   "nameOriginal": "Haruka Hasebe",
+   "aliases": [],
+   "month": 11,
+   "day": 5,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b163517-pBRJeR0pkw0Z.png",
+   "source": "anilist",
+   "sourceId": "163517"
+  },
+  {
    "id": "anilist:127613",
    "name": "Kaede Azusagawa",
    "nameNative": "梓川かえで",
@@ -5733,18 +6885,6 @@
    "sourceId": "85297"
   },
   {
-   "id": "anilist:1900",
-   "name": "Sasori",
-   "nameNative": "サソリ",
-   "nameOriginal": "Sasori",
-   "aliases": [],
-   "month": 11,
-   "day": 8,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1900-Dpd9wVWtlvIx.png",
-   "source": "anilist",
-   "sourceId": "1900"
-  },
-  {
    "id": "anilist:89225",
    "name": "Shouta Aizawa",
    "nameNative": "相澤消太",
@@ -5755,6 +6895,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89225-XBgvUhI9naVI.png",
    "source": "anilist",
    "sourceId": "89225"
+  },
+  {
+   "id": "anilist:1900",
+   "name": "Sasori",
+   "nameNative": "サソリ",
+   "nameOriginal": "Sasori",
+   "aliases": [],
+   "month": 11,
+   "day": 8,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1900-Dpd9wVWtlvIx.png",
+   "source": "anilist",
+   "sourceId": "1900"
   },
   {
    "id": "anilist:13725",
@@ -5877,6 +7029,18 @@
    "sourceId": "85801"
   },
   {
+   "id": "anilist:38985",
+   "name": "Igor Neuhaus",
+   "nameNative": "イゴール・ネイガウス",
+   "nameOriginal": "Igor Neuhaus",
+   "aliases": [],
+   "month": 11,
+   "day": 13,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b38985-pW70uJHQONhK.png",
+   "source": "anilist",
+   "sourceId": "38985"
+  },
+  {
    "id": "anilist:123283",
    "name": "Noelle Silva",
    "nameNative": "ノエル・シルヴァ",
@@ -5887,6 +7051,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b123283-7nJHtKha0LSm.png",
    "source": "anilist",
    "sourceId": "123283"
+  },
+  {
+   "id": "anilist:4963",
+   "name": "Yuno Gasai",
+   "nameNative": "我妻由乃",
+   "nameOriginal": "Yuno Gasai",
+   "aliases": [],
+   "month": 11,
+   "day": 16,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b4963-7ZMcCtXW5hkY.png",
+   "source": "anilist",
+   "sourceId": "4963"
   },
   {
    "id": "anilist:71269",
@@ -5937,6 +7113,18 @@
    "sourceId": "1251"
   },
   {
+   "id": "anilist:88348",
+   "name": "Rudeus Greyrat",
+   "nameNative": "ルーデウス・グレイラット",
+   "nameOriginal": "Rudeus Greyrat",
+   "aliases": [],
+   "month": 11,
+   "day": 22,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88348-bIe5XnXdRpmX.png",
+   "source": "anilist",
+   "sourceId": "88348"
+  },
+  {
    "id": "anilist:1129",
    "name": "Marianne vi Britannia",
    "nameNative": "マリアンヌ・ヴィ・ブリタニア",
@@ -5947,6 +7135,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/1129.jpg",
    "source": "anilist",
    "sourceId": "1129"
+  },
+  {
+   "id": "anilist:171924",
+   "name": "Emma Sano",
+   "nameNative": "佐野エマ",
+   "nameOriginal": "Emma Sano",
+   "aliases": [],
+   "month": 11,
+   "day": 25,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b171924-fouXHPz9y5of.png",
+   "source": "anilist",
+   "sourceId": "171924"
   },
   {
    "id": "anilist:1901",
@@ -5985,16 +7185,16 @@
    "sourceId": "36830"
   },
   {
-   "id": "anilist:84681",
-   "name": "Yukine",
-   "nameNative": "雪音",
-   "nameOriginal": "Yukine",
+   "id": "anilist:86677",
+   "name": "Dreyfus",
+   "nameNative": "ドレファス",
+   "nameOriginal": "Dreyfus",
    "aliases": [],
    "month": 11,
    "day": 29,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b84681-vFMPNxeDkoqt.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/86677-TVr1h1HFTZ43.png",
    "source": "anilist",
-   "sourceId": "84681"
+   "sourceId": "86677"
   },
   {
    "id": "anilist:137774",
@@ -6009,16 +7209,28 @@
    "sourceId": "137774"
   },
   {
-   "id": "anilist:86677",
-   "name": "Dreyfus",
-   "nameNative": "ドレファス",
-   "nameOriginal": "Dreyfus",
+   "id": "anilist:84681",
+   "name": "Yukine",
+   "nameNative": "雪音",
+   "nameOriginal": "Yukine",
    "aliases": [],
    "month": 11,
    "day": 29,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/86677-TVr1h1HFTZ43.png",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b84681-vFMPNxeDkoqt.png",
    "source": "anilist",
-   "sourceId": "86677"
+   "sourceId": "84681"
+  },
+  {
+   "id": "anilist:132222",
+   "name": "Lucy Montgomery",
+   "nameNative": "ルーシー・モード・モンゴメリ",
+   "nameOriginal": "Lucy Montgomery",
+   "aliases": [],
+   "month": 11,
+   "day": 30,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n132222-Ue3zZMq9aqMg.jpg",
+   "source": "anilist",
+   "sourceId": "132222"
   },
   {
    "id": "anilist:145062",
@@ -6081,6 +7293,18 @@
    "sourceId": "1081"
   },
   {
+   "id": "anilist:34758",
+   "name": "Arthur Auguste Angel",
+   "nameNative": "アーサー・オーギュスト・エンジェル",
+   "nameOriginal": "Arthur Auguste Angel",
+   "aliases": [],
+   "month": 12,
+   "day": 1,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b34758-XzvetamkXXVQ.png",
+   "source": "anilist",
+   "sourceId": "34758"
+  },
+  {
    "id": "anilist:127222",
    "name": "Mai Sakurajima",
    "nameNative": "桜島麻衣",
@@ -6103,6 +7327,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88414-r2Xd7jJeMrvR.jpg",
    "source": "anilist",
    "sourceId": "88414"
+  },
+  {
+   "id": "anilist:171920",
+   "name": "Atsushi Sendou",
+   "nameNative": "千堂敦",
+   "nameOriginal": "Atsushi Sendou",
+   "aliases": [],
+   "month": 12,
+   "day": 2,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b171920-wHxBvF8giJC4.png",
+   "source": "anilist",
+   "sourceId": "171920"
   },
   {
    "id": "anilist:124385",
@@ -6165,18 +7401,6 @@
    "sourceId": "94"
   },
   {
-   "id": "anilist:124455",
-   "name": "Gueldre Poizot",
-   "nameNative": "ゲルドル・ポイゾット",
-   "nameOriginal": "Gueldre Poizot",
-   "aliases": [],
-   "month": 12,
-   "day": 5,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124455-cRPjIIy7C6b7.png",
-   "source": "anilist",
-   "sourceId": "124455"
-  },
-  {
    "id": "anilist:417",
    "name": "Lelouch Lamperouge",
    "nameNative": "ルルーシュ・ランペルージ",
@@ -6187,6 +7411,30 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b417-gVLmIJu9phcK.png",
    "source": "anilist",
    "sourceId": "417"
+  },
+  {
+   "id": "anilist:207022",
+   "name": "Ryuuji Kanzaki",
+   "nameNative": "神崎隆二",
+   "nameOriginal": "Ryuuji Kanzaki",
+   "aliases": [],
+   "month": 12,
+   "day": 5,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b207022-dfXyWDXyBVKC.png",
+   "source": "anilist",
+   "sourceId": "207022"
+  },
+  {
+   "id": "anilist:124455",
+   "name": "Gueldre Poizot",
+   "nameNative": "ゲルドル・ポイゾット",
+   "nameOriginal": "Gueldre Poizot",
+   "aliases": [],
+   "month": 12,
+   "day": 5,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b124455-cRPjIIy7C6b7.png",
+   "source": "anilist",
+   "sourceId": "124455"
   },
   {
    "id": "anilist:62501",
@@ -6223,6 +7471,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/n86665-ZbYVIjmbyfl9.jpg",
    "source": "anilist",
    "sourceId": "86665"
+  },
+  {
+   "id": "anilist:89208",
+   "name": "Akiko Yosano",
+   "nameNative": "与謝野晶子",
+   "nameOriginal": "Akiko Yosano",
+   "aliases": [],
+   "month": 12,
+   "day": 7,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b89208-Zjsz22lCmrIE.png",
+   "source": "anilist",
+   "sourceId": "89208"
   },
   {
    "id": "anilist:127691",
@@ -6345,16 +7605,28 @@
    "sourceId": "124459"
   },
   {
-   "id": "anilist:88946",
-   "name": "Kishou Arima",
-   "nameNative": "有馬貴将",
-   "nameOriginal": "Kishou Arima",
+   "id": "anilist:145344",
+   "name": "Chifuyu Matsuno",
+   "nameNative": "松野千冬",
+   "nameOriginal": "Chifuyu Matsuno",
+   "aliases": [],
+   "month": 12,
+   "day": 19,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b145344-q4BqRljEBYNc.png",
+   "source": "anilist",
+   "sourceId": "145344"
+  },
+  {
+   "id": "anilist:245",
+   "name": "Toushirou Hitsugaya",
+   "nameNative": "日番谷冬獅郎",
+   "nameOriginal": "Toushirou Hitsugaya",
    "aliases": [],
    "month": 12,
    "day": 20,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88946-YbTQAGJAdpoH.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b245-buy3Cfn6IFSB.jpg",
    "source": "anilist",
-   "sourceId": "88946"
+   "sourceId": "245"
   },
   {
    "id": "anilist:87275",
@@ -6369,16 +7641,16 @@
    "sourceId": "87275"
   },
   {
-   "id": "anilist:245",
-   "name": "Toushirou Hitsugaya",
-   "nameNative": "日番谷冬獅郎",
-   "nameOriginal": "Toushirou Hitsugaya",
+   "id": "anilist:88946",
+   "name": "Kishou Arima",
+   "nameNative": "有馬貴将",
+   "nameOriginal": "Kishou Arima",
    "aliases": [],
    "month": 12,
    "day": 20,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b245-buy3Cfn6IFSB.jpg",
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88946-YbTQAGJAdpoH.jpg",
    "source": "anilist",
-   "sourceId": "245"
+   "sourceId": "88946"
   },
   {
    "id": "anilist:126093",
@@ -6513,6 +7785,18 @@
    "sourceId": "150194"
   },
   {
+   "id": "anilist:1262",
+   "name": "Touji Suzuhara",
+   "nameNative": "鈴原トウジ",
+   "nameOriginal": "Touji Suzuhara",
+   "aliases": [],
+   "month": 12,
+   "day": 26,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1262-srj1373Rz8dI.png",
+   "source": "anilist",
+   "sourceId": "1262"
+  },
+  {
    "id": "anilist:67331",
    "name": "Chikara Ennoshita",
    "nameNative": "縁下力",
@@ -6525,16 +7809,40 @@
    "sourceId": "67331"
   },
   {
-   "id": "anilist:1262",
-   "name": "Touji Suzuhara",
-   "nameNative": "鈴原トウジ",
-   "nameOriginal": "Touji Suzuhara",
+   "id": "anilist:24734",
+   "name": "Yukio Okumura",
+   "nameNative": "奥村雪男",
+   "nameOriginal": "Yukio Okumura",
    "aliases": [],
    "month": 12,
-   "day": 26,
-   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1262-srj1373Rz8dI.png",
+   "day": 27,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b24734-GgVZoNAPnxoc.png",
    "source": "anilist",
-   "sourceId": "1262"
+   "sourceId": "24734"
+  },
+  {
+   "id": "anilist:88953",
+   "name": "Yusa Kurobane",
+   "nameNative": "西森柚咲",
+   "nameOriginal": "Yusa Kurobane",
+   "aliases": [],
+   "month": 12,
+   "day": 27,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88953-wAWVk2jOGZqf.png",
+   "source": "anilist",
+   "sourceId": "88953"
+  },
+  {
+   "id": "anilist:24482",
+   "name": "Rin Okumura",
+   "nameNative": "奥村燐",
+   "nameOriginal": "Rin Okumura",
+   "aliases": [],
+   "month": 12,
+   "day": 27,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b24482-E6087V4uAVqL.jpg",
+   "source": "anilist",
+   "sourceId": "24482"
   },
   {
    "id": "anilist:89221",
@@ -6583,6 +7891,18 @@
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b127518-NRlq1CQ1v1ro.png",
    "source": "anilist",
    "sourceId": "127518"
+  },
+  {
+   "id": "anilist:171926",
+   "name": "Makoto Suzuki",
+   "nameNative": "鈴木マコト",
+   "nameOriginal": "Makoto Suzuki",
+   "aliases": [],
+   "month": 12,
+   "day": 28,
+   "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b171926-i6THiD0O8B2W.jpg",
+   "source": "anilist",
+   "sourceId": "171926"
   },
   {
    "id": "anilist:46488",

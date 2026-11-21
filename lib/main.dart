@@ -9,11 +9,14 @@
 /// **不在此处做业务逻辑**，保持冷启动路径尽量短。
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
@@ -25,6 +28,8 @@ import 'data/repositories/diary_unlock_service.dart';
 import 'data/repositories/drift_diary_repository.dart';
 import 'data/repositories/drift_person_repository.dart';
 import 'data/services/character_dataset.dart';
+import 'data/services/notification_service.dart';
+import 'data/services/reminder_planner.dart';
 import 'data/services/secure_storage_service.dart';
 import 'features/diary/diary_providers.dart';
 
@@ -97,6 +102,57 @@ Future<void> main() async {
       child: const BirthdayBookApp(),
     ),
   );
+
+  // ═══════════════════════════════════════════════════════════
+  //  首帧之后再初始化提醒
+  //
+  //  通知插件初始化要走平台通道（创建通知渠道、注册回调），
+  //  若放在 runApp 之前会直接拖慢启动。
+  //
+  //  但它又必须完成，否则提醒永远不响——
+  //  这正是上一版的问题：main() 里根本没有初始化通知。
+  //
+  //  折中方案：runApp 之后异步执行，不阻塞首帧。
+  //  代价是用户若在初始化完成前立刻杀掉应用，
+  //  本次不会排程——但下次启动会补上。
+  // ═══════════════════════════════════════════════════════════
+  unawaited(_initReminders(database, personRepository));
+}
+
+/// 初始化提醒系统并重建排程。
+///
+/// 失败不抛异常——提醒不可用不应导致应用无法使用。
+Future<void> _initReminders(
+  AppDatabase database,
+  DriftPersonRepository repository,
+) async {
+  try {
+    final notifications = LocalNotificationService();
+    await notifications.initialize();
+
+    final planner = DefaultReminderPlanner(
+      repository: repository,
+      notificationService: notifications,
+    );
+
+    // 判断是否已授予精确闹钟权限，决定排程模式。
+    // 未授权时降级为非精确，仍会提醒，只是时间可能有 ±15 分钟偏差。
+    var exact = false;
+    try {
+      exact = await Permission.scheduleExactAlarm.isGranted;
+    } catch (_) {
+      // 权限查询失败时按非精确处理
+    }
+
+    final result = await planner.rebuild(exact: exact);
+
+    debugPrint(
+      '提醒初始化完成：排程 ${result.reminders.length} 条'
+      '（${exact ? '精确' : '非精确'}模式）',
+    );
+  } catch (e, st) {
+    debugPrint('提醒初始化失败（不影响其他功能）: $e\n$st');
+  }
 }
 
 /// 加载内置角色数据集。
