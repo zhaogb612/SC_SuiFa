@@ -11,12 +11,89 @@
 
 ### 计划中
 
-- P0：Bangumi / AniList / Jikan 三源真实 API 验证与样本归档
-- P2：角色数据抓取脚本与 `characters.json` 数据集生成
-- P3：生日簿核心 UI 与 SVG 图标组件库
+- P0：三源真实 API 验证与样本归档（脚本已就绪）
+- P1：加密方案真机验证（脚本已就绪）
+- P3 剩余：人物详情页、搜索页、新增/编辑页、24 个 SVG 图标
 - P4：提醒排程引擎与权限中心
 - P5：普通日记与加密日记
 - P6：动效、空态与数据备份导出
+
+---
+
+## [0.4.0] — 2026-11-21
+
+**主题：首个可渲染界面**
+
+### 新增
+
+- **`lib/features/home/home_page.dart`** — 生日簿首页
+  - 今日寿星卡片 + 即将到来列表 + 空态
+  - 加载态、错误态（含重试）
+  - FAB 添加入口
+
+- **`lib/features/home/widgets/today_star_card.dart`** — 今日寿星渐变卡片
+- **`lib/features/home/widgets/birthday_tile.dart`** — 生日列表项
+- **`lib/shared/widgets/app_widgets.dart`** — 通用组件
+  - `AppAvatar`：本地文件 > 远程 URL > 首字母占位
+  - `EmptyState`：四要素齐全
+  - `LoadingState` / `ErrorState` / `SectionHeader`
+
+- **`lib/core/providers.dart`** — 依赖注入入口
+- **`lib/features/home/home_providers.dart`** — 首页 Provider
+
+- **`assets/data/characters.json`** — 3 条占位数据，确保应用可启动
+
+### 变更
+
+- `main.dart` 加载内置数据集并注入依赖；加载失败降级为空数据集
+- `app_router.dart` 的 router 由静态单例改为 `create()`
+- `app_colors.dart` 新增 `transparent` / `onPrimary` / `onPrimarySecondary`
+  / `onPrimaryMuted` / `onPrimaryFill` 令牌
+
+### 修复
+
+- 消除 8 处 `Colors.white` 硬编码（由 design-guard 捕获）
+- `birthday_tile` 引用不存在的文件，改为引用 `app_widgets.dart`
+- `birthday_tile` 使用 `Icon(Icons.favorite)`，改用 `AppIcon(AppIcons.heart)`
+- `app_widgets.dart` 初版把 import 写在文件中部（语法错误）
+  且使用了未导入的 `String.characters` 扩展，均已修正
+
+---
+
+## [0.3.0] — 2026-11-21
+
+**主题：P2 数据层**
+
+### 新增
+
+- **`lib/domain/models/birthday_countdown.dart`** — 倒计时语义化描述
+  - 四种临近程度、三套文案（headline / headlineFor / body）
+  - UI 与通知共用一套规则，避免不一致
+
+- **`lib/data/services/character_dataset.dart`** — 数据集解析与搜索
+  - 脏数据单条跳过；日期合法性校验（13 月、4/31、2/30 剔除，2/29 保留）
+  - 名称规范化：去空白、转小写、去括号补充
+  - 三级匹配：精确 > 前缀 > 子串，结果去重
+
+- **`lib/data/database/mappers.dart`** — 模型 ↔ 数据库格式转换
+  - `DateCodec`：`YYYY-MM-DD` 使字典序等于时间序
+  - `AliasCodec`：手写 JSON 数组编解码，含转义
+  - `EnumCodec`：枚举与存储字符串互转，未知值安全回退
+
+- **`lib/data/repositories/in_memory_person_repository.dart`**
+  - `PersonRepository` 的内存实现，让 UI 在 drift 就绪前可跑通
+  - 同时作为接口的契约测试基准
+
+- **测试**
+  - `test/data/character_dataset_test.dart`
+  - `test/domain/birthday_countdown_test.dart`
+  - `test/data/in_memory_person_repository_test.dart`（契约测试）
+
+### 已知限制
+
+- 全部测试尚未实际运行（无 Flutter/Dart 环境）
+- `DriftPersonRepository` 未实现
+- `characters.json` 仍为占位数据
 
 ---
 
