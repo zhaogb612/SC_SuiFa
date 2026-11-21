@@ -1,0 +1,52 @@
+# ─────────────────────────────────────────────────────────────
+#  analysis_options.yaml — 静态分析规则
+#  基线：flutter_lints，另加若干更严格的项目级规则。
+# ─────────────────────────────────────────────────────────────
+
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "build/**"
+  errors:
+    # 生成的代码里常出现的告警降级为提示
+    invalid_annotation_target: ignore
+
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    # ── 代码风格 ──────────────────────────────────────────
+    - always_declare_return_types
+    - prefer_single_quotes
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_locals
+    - require_trailing_commas
+
+    # ── 正确性 ────────────────────────────────────────────
+    - avoid_empty_else
+    - avoid_relative_lib_imports
+    - avoid_types_as_parameter_names
+    - no_duplicate_case_values
+    - unrelated_type_equality_checks
+    - use_build_context_synchronously
+
+    # ── 异步 ──────────────────────────────────────────────
+    - unawaited_futures
+    - avoid_slow_async_io
+
+    # ── 文档 ──────────────────────────────────────────────
+    # 公共 API 必须写文档注释；本项目对领域层与数据层要求较严。
+    - package_api_docs
+
+    # ── 本项目特有约定 ────────────────────────────────────
+    # 禁止使用 Material 字体图标（项目要求「全 SVG 图标」）。
+    # 该规则由 CI 中的 scripts/check-no-material-icons.ps1 强制执行，
+    # analyzer 本身无法表达此约束。
+    - avoid_print

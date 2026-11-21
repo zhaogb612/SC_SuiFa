@@ -1,0 +1,70 @@
+# ─────────────────────────────────────────────────────────────
+#  .gitignore — Flutter / Dart 标准忽略规则
+#  本项目为 Android 单平台，但仍保留 Flutter 通用规则以便日后扩展。
+# ─────────────────────────────────────────────────────────────
+
+# ── Dart / Flutter 构建产物 ──────────────────────────────────
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+dist/
+*.lock.bak
+
+# pubspec.lock 对应用项目应提交（锁定可复现构建）
+# 若改为 library 项目请取消下面的注释：
+# pubspec.lock
+
+# ── 生成代码 ─────────────────────────────────────────────────
+# drift / build_runner 生成的 .g.dart 属于源码的一部分，需要提交。
+# 但增量构建缓存不提交。
+*.g.dart.tmp
+**/generated_plugin_registrant.dart
+
+# ── Android ─────────────────────────────────────────────────
+android/.gradle/
+android/captures/
+android/local.properties
+android/key.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/**/gradle-wrapper.jar.bak
+*.jks
+*.keystore
+!android/app/debug.keystore
+
+# ── IDE ─────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.editorconfig.bak
+.DS_Store
+Thumbs.db
+
+# ── 日志 / 临时文件 ──────────────────────────────────────────
+*.log
+*.tmp
+*.swp
+*~
+.crashlytics/
+
+# ── 密钥与本地配置（严禁提交）───────────────────────────────
+*.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.p12
+
+# ── 数据抓取脚本的中间产物 ──────────────────────────────────
+# 生成的 characters.json 需要提交到 assets/data/，
+# 但抓取过程中的原始缓存不提交。
+scripts/.cache/
+scripts/_raw/
+scripts/_out/

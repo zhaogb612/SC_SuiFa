@@ -1,0 +1,15 @@
+# 配置
+blank_issues_enabled: false
+
+contact_links:
+  - name: 使用问题与讨论
+    url: https://github.com/<your-name>/birthday-book/discussions
+    about: 不确定是不是 Bug？想聊聊想法？请到 Discussions
+
+  - name: 安全问题
+    url: https://github.com/<your-name>/birthday-book/security/policy
+    about: 请勿通过公开 Issue 报告安全漏洞，详见 SECURITY.md
+
+  - name: 设计文档
+    url: https://github.com/<your-name>/birthday-book/tree/main/docs
+    about: 提交 Issue 前建议先看看设计文档，很多问题已有说明

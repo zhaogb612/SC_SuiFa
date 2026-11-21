@@ -1,0 +1,79 @@
+name: birthday_book
+description: >-
+  角色生日簿 — 记录动漫角色与身边人的生日，提供倒计时提醒与可加密的日记。
+  一个纯本地、离线优先、蓝白极简风格的 Android 应用。
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ── 状态管理 ──────────────────────────────────────────────
+  flutter_riverpod: ^3.0.0
+
+  # ── 路由 ──────────────────────────────────────────────────
+  go_router: ^16.0.0
+
+  # ── 本地数据库 ────────────────────────────────────────────
+  # drift 提供类型安全的 SQL 与响应式查询；sqlite3 3.x 通过
+  # Dart Native Hooks 编入 SQLite3MultipleCiphers 以支持整库加密。
+  # 参见: docs/06-加密日记设计.md
+  drift: ^2.35.4
+  sqlite3: ^3.9.1
+  sqlite3_flutter_libs: ^0.6.0
+  path_provider: ^2.1.0
+  path: ^1.9.0
+
+  # ── 密钥 / 生物识别 ───────────────────────────────────────
+  flutter_secure_storage: ^11.2.0
+  local_auth: ^2.3.0
+
+  # ── 通知 / 调度 ───────────────────────────────────────────
+  flutter_local_notifications: ^23.0.3
+  timezone: ^0.11.0
+  flutter_timezone: ^4.0.0
+  workmanager: ^0.10.10
+  permission_handler: ^13.0.2
+
+  # ── 网络 ──────────────────────────────────────────────────
+  dio: ^5.7.0
+  connectivity_plus: ^6.1.0
+
+  # ── UI ────────────────────────────────────────────────────
+  flutter_svg: ^2.5.0
+  flutter_animate: ^4.5.0
+  intl: ^0.20.0
+  shared_preferences: ^2.3.0
+
+  # ── 工具 ──────────────────────────────────────────────────
+  crypto: ^3.0.6
+  cryptography: ^2.7.0
+  uuid: ^4.5.0
+  logger: ^2.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.13
+  drift_dev: ^2.35.4
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/data/
+    - assets/icons/
+
+  # 字体在 P3 阶段补充；当前沿用系统字体。
+  # fonts:
+  #   - family: AppSans
+  #     fonts:
+  #       - asset: assets/fonts/AppSans-Regular.ttf

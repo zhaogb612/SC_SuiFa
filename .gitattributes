@@ -1,0 +1,31 @@
+# 统一换行符，避免 Windows/Linux 协作者之间产生无意义的 diff
+* text=auto eol=lf
+
+# Windows 脚本需保留 CRLF（部分 PowerShell 环境对 LF 兼容性差）
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制文件不参与换行符转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.apk binary
+*.jks binary
+*.keystore binary
+*.db binary
+*.wasm binary
+
+# SVG 是文本，但应避免被 diff 工具格式化
+*.svg text eol=lf
+
+# 生成代码在 GitHub 上折叠显示，减少 review 噪音
+*.g.dart linguist-generated=true
+*.freezed.dart linguist-generated=true

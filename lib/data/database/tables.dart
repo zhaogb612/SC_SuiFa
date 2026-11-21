@@ -1,0 +1,198 @@
+/// drift 表定义。
+///
+/// 这里是数据库结构的**唯一权威定义**。
+/// 表结构的设计说明见 `docs/09-数据模型.md`。
+///
+/// 注意：本文件引入 drift 注解，需运行 `dart run build_runner build`
+/// 生成 `app_database.g.dart`。当前仓库未包含生成产物（见 README 的
+/// 「项目状态」说明）。
+library;
+
+import 'package:drift/drift.dart';
+
+/// 人物表。
+///
+/// 动漫角色与现实联系人共用此表，通过 [PersonKind] 区分。
+@DataClassName('PersonRow')
+class Persons extends Table {
+  /// 主键。
+  IntColumn get id => integer().autoIncrement()();
+
+  /// 类型：`'anime'` 或 `'real'`。
+  TextColumn get kind => text()();
+
+  /// 显示名（中文优先）。
+  TextColumn get displayName => text()();
+
+  /// 原名（日文/罗马音）。
+  TextColumn get originalName => text().nullable()();
+
+  /// 别名列表，JSON 数组字符串。
+  TextColumn get aliases => text().nullable()();
+
+  /// 本地头像路径。
+  TextColumn get avatarPath => text().nullable()();
+
+  /// 远程头像地址。
+  TextColumn get avatarUrl => text().nullable()();
+
+  /// 数据来源：`'bgm'` / `'anilist'` / `'jikan'` / `'manual'`。
+  TextColumn get source => text().nullable()();
+
+  /// 上游 ID。
+  TextColumn get sourceId => text().nullable()();
+
+  /// 出生月份 1–12。
+  IntColumn get birthMonth => integer()();
+
+  /// 出生日 1–31。
+  IntColumn get birthDay => integer()();
+
+  /// 出生年份（可空）。
+  IntColumn get birthYear => integer().nullable()();
+
+  /// 是否收藏。
+  BoolColumn get isFavorite =>
+      boolean().withDefault(const Constant(false))();
+
+  /// 备注。
+  TextColumn get note => text().nullable()();
+
+  /// 创建时间（epoch ms）。
+  IntColumn get createdAt => integer()();
+
+  /// 最后修改时间（epoch ms）。
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// 提醒规则表。
+@DataClassName('ReminderRuleRow')
+class ReminderRules extends Table {
+  /// 主键。
+  IntColumn get id => integer().autoIncrement()();
+
+  /// 关联人物。级联删除。
+  IntColumn get personId =>
+      integer().references(Persons, #id, onDelete: KeyAction.cascade)();
+
+  /// 提前天数，0 = 当天。
+  IntColumn get offsetDays => integer()();
+
+  /// 当天第几分钟（0–1439）。
+  IntColumn get minuteOfDay => integer()();
+
+  /// 是否启用。
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+
+  /// 创建时间（epoch ms）。
+  IntColumn get createdAt => integer()();
+}
+
+/// 普通日记表。
+///
+/// 加密日记存于独立的 `encrypted_diary.db`，不在此表。
+@DataClassName('DiaryEntryRow')
+class DiaryEntries extends Table {
+  /// 主键。
+  IntColumn get id => integer().autoIncrement()();
+
+  /// 日期，`YYYY-MM-DD` 文本。字典序即时间序。
+  TextColumn get entryDate => text()();
+
+  /// 标题。
+  TextColumn get title => text().nullable()();
+
+  /// 正文。
+  TextColumn get content => text()();
+
+  /// 心情标签。
+  TextColumn get mood => text().nullable()();
+
+  /// 创建时间（epoch ms）。
+  IntColumn get createdAt => integer()();
+
+  /// 最后修改时间（epoch ms）。
+  IntColumn get updatedAt => integer()();
+}
+
+/// 已排程通知映射表。
+///
+/// 用于精确取消通知。这是派生数据，可随时重建。
+@DataClassName('ScheduledNotificationRow')
+class ScheduledNotifications extends Table {
+  /// 平台通知 ID。
+  IntColumn get notifId => integer()();
+
+  /// 关联人物。
+  IntColumn get personId => integer()();
+
+  /// 关联规则。
+  IntColumn get ruleId => integer().nullable()();
+
+  /// 触发时刻（epoch ms）。
+  IntColumn get fireAt => integer()();
+
+  /// 用途：`'advance'` / `'today'` / `'summary'`。
+  TextColumn get purpose => text()();
+
+  /// 创建时间（epoch ms）。
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {notifId};
+}
+
+/// 角色缓存表。
+///
+/// 缓存远程 API 的查询结果，避免重复请求。
+@DataClassName('CharacterCacheRow')
+class CharacterCaches extends Table {
+  /// 复合 ID，如 `'bgm:12345'`。
+  TextColumn get id => text()();
+
+  /// 名称。
+  TextColumn get name => text()();
+
+  /// 原名。
+  TextColumn get nameOriginal => text().nullable()();
+
+  /// 别名，JSON 数组。
+  TextColumn get aliases => text().nullable()();
+
+  /// 月份。
+  IntColumn get month => integer().nullable()();
+
+  /// 日。
+  IntColumn get day => integer().nullable()();
+
+  /// 头像 URL。
+  TextColumn get avatarUrl => text().nullable()();
+
+  /// 来源。
+  TextColumn get source => text()();
+
+  /// 上游 ID。
+  TextColumn get sourceId => text()();
+
+  /// 抓取时间（epoch ms）。
+  IntColumn get fetchedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// 应用设置表（KV）。
+@DataClassName('AppSettingRow')
+class AppSettings extends Table {
+  /// 键。
+  TextColumn get key => text()();
+
+  /// 值（统一存字符串，读取时按类型解析）。
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
