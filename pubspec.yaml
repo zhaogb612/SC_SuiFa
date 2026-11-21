@@ -3,7 +3,7 @@ description: >-
   角色生日簿 — 记录动漫角色与身边人的生日，提供倒计时提醒与可加密的日记。
   一个纯本地、离线优先、蓝白极简风格的 Android 应用。
 publish_to: "none"
-version: 0.4.0+4
+version: 0.5.0+5
 
 environment:
   sdk: ^3.12.0
@@ -14,10 +14,10 @@ dependencies:
     sdk: flutter
 
   # ── 状态管理 ──────────────────────────────────────────────
-  flutter_riverpod: ^3.0.0
+  flutter_riverpod: ^3.5.0
 
   # ── 路由 ──────────────────────────────────────────────────
-  go_router: ^16.0.0
+  go_router: ^18.1.4
 
   # ── 本地数据库 ────────────────────────────────────────────
   # drift 提供类型安全的 SQL 与响应式查询。
@@ -33,39 +33,39 @@ dependencies:
 
   # ── 密钥 / 生物识别 ───────────────────────────────────────
   flutter_secure_storage: ^11.2.0
-  local_auth: ^2.3.0
+  local_auth: ^3.0.2
 
   # ── 通知 / 调度 ───────────────────────────────────────────
   flutter_local_notifications: ^23.0.3
-  timezone: ^0.11.0
-  flutter_timezone: ^4.0.0
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
   workmanager: ^0.10.10
   permission_handler: ^13.0.2
 
   # ── 网络 ──────────────────────────────────────────────────
-  dio: ^5.7.0
-  connectivity_plus: ^6.1.0
+  dio: ^5.11.1
+  connectivity_plus: ^7.3.2
 
   # ── UI ────────────────────────────────────────────────────
   flutter_svg: ^2.5.0
-  flutter_animate: ^4.5.0
-  intl: ^0.20.0
-  shared_preferences: ^2.3.0
+  flutter_animate: ^4.5.2
+  intl: ^0.20.3
+  shared_preferences: ^2.5.6
 
   # ── 工具 ──────────────────────────────────────────────────
   crypto: ^3.0.6
-  cryptography: ^2.7.0
-  uuid: ^4.5.0
-  logger: ^2.5.0
+  cryptography: ^2.9.0
+  uuid: ^4.6.0
+  logger: ^2.8.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0
-  build_runner: ^2.4.13
-  drift_dev: ^2.35.4
-  mocktail: ^1.0.4
+  build_runner: ^2.17.1
+  drift_dev: ^2.35.3
+  mocktail: ^1.0.5
 
 # ─────────────────────────────────────────────────────────────
 #  Native Hooks 配置
@@ -96,6 +96,14 @@ hooks:
   user_defines:
     sqlite3:
       source: sqlite3mc
+      # 国内网络直连 GitHub Releases 常常超时（实测 github.com:443 连接失败）。
+      # 通过镜像代理下载预编译二进制。
+      # 官方支持 $RELEASE_TAG（如 sqlite3-3.9.1）与 $FILENAME 两个占位符。
+      #
+      # 若在某网络环境下 gh-proxy.com 也不可用，可改为：
+      #   · 直连：删除本行（默认走 GitHub Releases）
+      #   · 其他镜像：换成 ghproxy.net / 自建制品库
+      url_pattern: "https://gh-proxy.com/https://github.com/simolus3/sqlite3.dart/releases/download/$RELEASE_TAG/$FILENAME"
 
 flutter:
   uses-material-design: true

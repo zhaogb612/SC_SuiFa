@@ -105,36 +105,69 @@ Future<void> main() async {
 
 /// 检查当前 sqlite3 构建是否支持加密。
 ///
-/// SQLite3MultipleCiphers 编译时会定义 `SQLITE_HAS_CODEC`，
-/// 且可通过 `PRAGMA cipher_version` 查询。
+/// **检测方式说明（实测修正）**：
+/// SQLite3MultipleCiphers 并**不**提供 `PRAGMA cipher_version`
+/// （那是 SQLCipher 的接口）。实测 `PRAGMA cipher_version` 返回空，
+/// 但 `PRAGMA cipher` 会返回当前 cipher 名称（如 `chacha20`）。
+///
+/// 因此正确的检测顺序是：
+///   1. 先尝试 `PRAGMA cipher`（sqlite3mc）
+///   2. 回退到 `PRAGMA cipher_version`（SQLCipher）
+///
+/// 若两者都为空，说明使用的是未加密的上游 SQLite。
 _Check _checkCipherAvailable() {
   try {
     final db = sqlite3.openInMemory();
     try {
-      // sqlite3mc 支持 PRAGMA cipher_version
-      final rows = db.select('PRAGMA cipher_version;');
-      if (rows.isEmpty) {
-        return _Check(
-          '加密能力可用',
-          false,
-          'PRAGMA cipher_version 无返回，'
-              '可能仍在使用未加密的上游 SQLite。'
-              '请确认 pubspec.yaml 中 hooks.user_defines.sqlite3.source '
-              '= sqlite3mc，并重新执行 flutter pub get 与构建。',
-        );
+      // 1) SQLite3MultipleCiphers：PRAGMA cipher 返回当前 cipher 名
+      try {
+        final rows = db.select('PRAGMA cipher;');
+        if (rows.isNotEmpty && rows.first.values.isNotEmpty) {
+          final v = rows.first.values.first?.toString() ?? '';
+          if (v.isNotEmpty) {
+            return _Check(
+              '加密能力可用',
+              true,
+              '检测到 SQLite3MultipleCiphers，当前 cipher = $v'
+                  '（SQLite ${sqlite3.version.libVersion}）',
+            );
+          }
+        }
+      } catch (_) {
+        // 忽略，继续尝试下一种检测方式
       }
-      final version = rows.first.values.first?.toString() ?? 'unknown';
-      return _Check('加密能力可用', true, 'cipher_version = $version');
+
+      // 2) SQLCipher：PRAGMA cipher_version 返回版本串
+      try {
+        final rows = db.select('PRAGMA cipher_version;');
+        if (rows.isNotEmpty && rows.first.values.isNotEmpty) {
+          final v = rows.first.values.first?.toString() ?? '';
+          if (v.isNotEmpty) {
+            return _Check(
+              '加密能力可用',
+              true,
+              '检测到 SQLCipher，cipher_version = $v',
+            );
+          }
+        }
+      } catch (_) {
+        // 忽略
+      }
+
+      return _Check(
+        '加密能力可用',
+        false,
+        'PRAGMA cipher 与 cipher_version 均无返回，'
+            '说明使用的是未加密的上游 SQLite。\n'
+            '       请确认 pubspec.yaml 中 '
+            'hooks.user_defines.sqlite3.source = sqlite3mc，'
+            '并重新执行 flutter pub get 与构建。',
+      );
     } finally {
-      db.dispose();
+      db.close();
     }
   } catch (e) {
-    return _Check(
-      '加密能力可用',
-      false,
-      '查询失败: $e\n'
-          '       说明当前使用的是未加密的 SQLite 构建。',
-    );
+    return _Check('加密能力可用', false, '查询失败: $e');
   }
 }
 
@@ -162,7 +195,7 @@ _Check _writeEncrypted(String path) {
 
       return _Check('写入加密库', true, path);
     } finally {
-      db.dispose();
+      db.close();
     }
   } catch (e) {
     return _Check('写入加密库', false, '$e');
@@ -217,7 +250,7 @@ _Check _checkWrongKeyRejected(String path) {
         '⚠️ 使用错误密钥竟然读到了数据！加密未真正生效。',
       );
     } finally {
-      db.dispose();
+      db.close();
     }
   } on SqliteException catch (e) {
     return _Check(
@@ -253,7 +286,7 @@ _Check _checkCorrectKeyReads(String path) {
         ok ? '内容完整还原' : '内容不匹配: $content',
       );
     } finally {
-      db.dispose();
+      db.close();
     }
   } catch (e) {
     return _Check('正确密钥可读回数据', false, '$e');
@@ -295,7 +328,7 @@ _Check _checkPlainForComparison(String path) {
       db.execute('CREATE TABLE t (x TEXT);');
       db.execute("INSERT INTO t VALUES ('plain marker');");
     } finally {
-      db.dispose();
+      db.close();
     }
 
     final bytes = File(path).readAsBytesSync();

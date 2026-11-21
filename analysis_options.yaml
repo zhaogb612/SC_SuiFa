@@ -10,6 +10,7 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "build/**"
+    - android/**
   errors:
     # 生成的代码里常出现的告警降级为提示
     invalid_annotation_target: ignore

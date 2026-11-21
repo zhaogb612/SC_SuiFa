@@ -30,16 +30,31 @@
 
 ## 项目状态
 
-> **⚠️ 当前处于设计阶段（v0.1.0），尚未产生可运行的应用。**
+> **✅ 已通过编译与测试验证（2026-11-22）**
 
-本仓库目前包含**完整的工程骨架、架构文档与设计规范**，代码模块以骨架 + TODO 形式占位。核心的 API 验证与加密库验证（P0/P1 阶段）尚未执行，原因如下：
+本仓库已在本机完成端到端验证：
 
-| 阻塞项 | 说明 |
+| 验证项 | 结果 |
 |---|---|
-| Flutter SDK 未安装 | 搭建环境下无 Flutter/Dart，无法运行 `flutter create` 与编译验证 |
-| 出站网络受限 | 无法直连 Bangumi / AniList / Jikan 三个 API，未能完成真实调用验证 |
+| 依赖解析（`flutter pub get`） | ✅ 161 个包 |
+| 代码生成（`build_runner`） | ✅ 63 个产物 |
+| 静态分析（`flutter analyze`） | ✅ error/warning 清零 |
+| 单元测试（`flutter test`） | ✅ **103 个全部通过** |
+| 加密方案（`verify_encryption.dart`） | ✅ **7/7 通过** |
+| APK 构建（`flutter build apk --debug`） | ✅ 产出可用 APK |
 
-因此，`pubspec.yaml` 中的依赖版本**取自 pub.dev 官方最新元数据**，但**尚未经过实际 `flutter pub get` 解析**。首次在具备 Flutter 环境的机器上构建时，可能需要微调版本约束。
+**已验证的关键事实**：
+
+- 加密日记的**整库加密方案（方案 A）可行** —— SQLite3MultipleCiphers
+  已成功编入 APK，`libsqlite3mc.so` 覆盖 arm64-v8a / armeabi-v7a / x86_64
+- 生日计算、数据集解析、仓储排序等核心逻辑经 103 个测试验证无误
+- 期间修复了 6 个真实缺陷（见 [CHANGELOG](CHANGELOG.md) 的 0.5.0 条目）
+
+**尚未验证的**：
+
+- 真机运行（当前仅有模拟器架构支持，未在实体设备上安装）
+- P0 的 API 实测（`verify_apis.dart` 尚未运行，Jikan 字段格式仍未知）
+- 提醒系统（P4）与日记 UI（P5）尚未实现
 
 进度追踪见 [开发路线](#开发路线) 与 [docs/08-开发路线与风险.md](docs/08-开发路线与风险.md)。
 
@@ -100,7 +115,17 @@ flutter doctor -v
 
 > 若尚未安装 Flutter，请参考 [官方安装指引](https://flutter.dev/docs/get-started/install)。
 
-### 克隆与构建
+### 一键搭建环境（推荐，尤其在中国大陆网络环境）
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\scripts\setup-env.ps1 -SourceRoot "$PWD"
+```
+
+脚本会自动处理：国内镜像、中文路径、SDK 版本、sdkmanager 缺陷等
+10 类环境问题。详见 [scripts/README.环境.md](scripts/README.环境.md)。
+
+### 手动搭建
 
 ```bash
 git clone <your-repo-url> birthday-book
@@ -110,7 +135,13 @@ cd birthday-book
 flutter pub get
 
 # 生成 drift 数据库代码
-dart run build_runner build --delete-conflicting-outputs
+# 注意：用 --force-jit，AOT 编译在部分环境会失败
+dart run build_runner build --force-jit
+
+# 运行测试
+# 注意：用 --no-test-assets，跳过着色器打包（Flutter 3.50 的 material_ui
+# 着色器在部分环境编译失败，与本项目代码无关）
+flutter test --no-test-assets
 
 # 运行（连接 Android 设备或启动模拟器）
 flutter run
@@ -122,10 +153,10 @@ flutter build apk --release --split-per-abi
 ### 开发期常用命令
 
 ```bash
-flutter analyze                 # 静态分析
-flutter test                    # 单元测试
-dart format --set-exit-if-changed .   # 格式检查
-flutter build apk --debug       # 快速验证打包
+flutter analyze                          # 静态分析
+flutter test --no-test-assets            # 单元测试
+dart format --set-exit-if-changed .      # 格式检查
+flutter build apk --debug                # 快速验证打包
 ```
 
 ---

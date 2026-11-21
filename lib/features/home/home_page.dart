@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../domain/models/person.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'home_providers.dart';
@@ -51,7 +52,7 @@ class HomePage extends ConsumerWidget {
               data: (items) => _buildContent(
                 context,
                 items,
-                todayAsync.valueOrNull ?? const [],
+                todayAsync.asData?.value ?? const [],
               ),
               loading: () => const [
                 SliverFillRemaining(
@@ -112,7 +113,7 @@ class HomePage extends ConsumerWidget {
   List<Widget> _buildContent(
     BuildContext context,
     List<PersonWithCountdown> items,
-    List<dynamic> today,
+    List<Person> today,
   ) {
     if (items.isEmpty) {
       return [
@@ -133,7 +134,7 @@ class HomePage extends ConsumerWidget {
       if (today.isNotEmpty)
         SliverToBoxAdapter(
           child: TodayStarCard(
-            persons: today.cast(),
+            persons: today,
             onTap: onOpenToday,
           ),
         ),

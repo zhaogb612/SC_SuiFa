@@ -11,12 +11,101 @@
 
 ### 计划中
 
-- P0：三源真实 API 验证与样本归档（脚本已就绪）
-- P1：加密方案真机验证（脚本已就绪）
+- P0：三源真实 API 验证与样本归档（脚本已就绪，尚未运行）
 - P3 剩余：人物详情页、搜索页、新增/编辑页、24 个 SVG 图标
 - P4：提醒排程引擎与权限中心
 - P5：普通日记与加密日记
 - P6：动效、空态与数据备份导出
+
+---
+
+## [0.5.0] — 2026-11-22
+
+**主题：完成首次端到端验证（编译 / 测试 / 加密 / 打包）**
+
+这是项目第一次真正跑通，此前所有代码均未经编译。
+
+### 新增
+
+- **`scripts/setup-env.ps1`** — 一键搭建 Flutter + Android 开发环境
+  - 自动检测并创建 ASCII 路径联接（规避中文路径缺陷）
+  - 国内镜像下载 Flutter SDK（实测 30 MB/s，官方源仅 0.2 MB/s）
+  - 固定使用含经典 sdkmanager 的 cmdline-tools 版本
+  - 幂等：已安装部分自动跳过
+
+- **`scripts/env.ps1`** — 每次开发前加载环境变量并自检
+  - 检查 Flutter / Android SDK / NDK / Java / 依赖 / 代码生成
+  - 报告问题并给出修复建议
+
+- **`scripts/templates/env.ps1.template`** — 环境文件模板
+- **`scripts/README.环境.md`** — 环境搭建完整说明（含 10 个已固化的问题）
+- **`android/`** — 完整的 Android 工程（由 `flutter create` 生成后定制）
+
+### 验证结果
+
+| 项目 | 结果 |
+|---|---|
+| `flutter pub get` | ✅ 161 个包 |
+| `build_runner` | ✅ 63 个产物 |
+| `flutter analyze` | ✅ error/warning 清零 |
+| `flutter test --no-test-assets` | ✅ **103 个测试全部通过** |
+| `verify_encryption.dart` | ✅ **7/7 通过** |
+| `flutter build apk --debug` | ✅ 173.5 MB APK，含三架构加密库 |
+
+### 修复的真实缺陷
+
+1. **`BirthdayCalculator.zodiacSign` 星座全部偏移一位**
+   - 原因：边界表语义理解错误，把「该月分界日之后开始的星座」
+     当成了「该月的星座」
+   - 影响：2 月 2 日被算成摩羯座（应为水瓶座），全部生日都错
+   - 修正：重写逻辑并补充说明注释
+
+2. **2 个测试的期望值是错的**（代码本身正确）
+   - `2026-03-25 → 2027-03-24` 应为 **364** 天，测试写的 365
+   - `2024-03-01 → 2025-02-28` 应为 **364** 天，测试写的 365
+   - 用 Python `date` 独立验算后修正测试断言
+
+3. **`verify_encryption.dart` 的加密检测方式错误**
+   - 原因：SQLite3MultipleCiphers **不提供** `PRAGMA cipher_version`
+     （那是 SQLCipher 的接口），导致「加密已生效」被误判为失败
+   - 修正：先查 `PRAGMA cipher`（返回 `chacha20`），回退到 `cipher_version`
+
+4. **`drift` 表定义冲突**：`Persons` 同时使用 `autoIncrement()`
+   与 `primaryKey` 覆写，导致 build_runner 警告
+
+5. **`sqlite3` 的 `dispose()` 已弃用**，改为 `close()`（3 处 + 脚本 5 处）
+
+6. **`env.ps1` 中文乱码撕裂引号配对**
+   - 原因：PowerShell 5.1 读取无 BOM 的 UTF-8 文件时按系统 ANSI(GBK) 解码
+   - 修正：所有 `.ps1` 以 **UTF-8 with BOM** 保存
+
+### 变更
+
+- **`pubspec.yaml`** 版本约束按实际可用版本修正：
+  `drift_dev` 2.35.4→2.35.3、`flutter_riverpod` 3.0.0→3.5.0、
+  `go_router` 16.0.0→18.1.4、`build_runner` 2.4.13→2.17.1 等 16 项
+- **`pubspec.yaml`** 新增 `hooks.user_defines.sqlite3.url_pattern`
+  指向 `gh-proxy.com` 镜像（GitHub Releases 直连超时）
+- **`android/app/build.gradle.kts`** 显式指定 `compileSdk = 37`、
+  `minSdk = 26`、`targetSdk = 37`，并启用 core library desugaring
+- **`android/settings.gradle.kts`** 移除 `gradlePluginPortal()`
+  （其 CDN 在国内会导致构建挂起），改用阿里云 Maven 镜像
+- **`android/build.gradle.kts`** 同样加入阿里云镜像
+- **`android/gradle/wrapper/gradle-wrapper.properties`** 指向腾讯云镜像
+- **`android/gradle.properties`** 注入 `FLUTTER_STORAGE_BASE_URL`
+  到 Gradle daemon（否则引擎制品从 storage.googleapis.com 下载会挂起）
+- **`android/.gitignore`** 取消忽略 `gradle-wrapper.jar` / `gradlew`
+  （Flutter 模板默认忽略，导致 clone 后无法构建）
+- `analysis_options.yaml` 排除 `android/**`
+- `test/widget_test.dart` 删除（`flutter create` 生成的模板测试，与本项目无关）
+
+### 已知限制
+
+- 未在**实体设备**上安装运行（仅验证了打包）
+- P0 的 `verify_apis.dart` 尚未运行，Jikan 的 `birthday` 字段格式仍未知
+- `KeyDerivation.derive` 仍为占位实现（故意抛异常）
+- `characters.json` 仍为 3 条占位数据
+- 内存仓储未替换为 `DriftPersonRepository`，重启后数据丢失
 
 ---
 

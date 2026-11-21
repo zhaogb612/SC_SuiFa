@@ -64,8 +64,6 @@ class Persons extends Table {
   /// 最后修改时间（epoch ms）。
   IntColumn get updatedAt => integer()();
 
-  @override
-  Set<Column<Object>> get primaryKey => {id};
 }
 
 /// 提醒规则表。

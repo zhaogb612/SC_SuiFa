@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../core/utils/birthday_calculator.dart';
+import '../../data/services/character_dataset.dart';
 import '../../domain/models/birthday_countdown.dart';
 import '../../domain/models/person.dart';
 import '../../domain/models/reminder_rule.dart';
@@ -84,9 +85,9 @@ final characterSearchProvider =
     Provider.family<List<CharacterRecordView>, String>((ref, keyword) {
   if (keyword.trim().isEmpty) return const [];
   final dataset = ref.watch(characterDatasetProvider);
-  return dataset
-      .search(keyword, limit: 30)
-      .map(CharacterRecordView.fromRecord)
+  final records = dataset.search(keyword, limit: 30);
+  return records
+      .map<CharacterRecordView>(CharacterRecordView.fromRecord)
       .toList();
 });
 

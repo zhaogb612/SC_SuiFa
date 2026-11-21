@@ -6,6 +6,7 @@
 library;
 
 import 'package:birthday_book/data/repositories/in_memory_person_repository.dart';
+import 'package:birthday_book/data/services/character_dataset.dart';
 import 'package:birthday_book/domain/models/person.dart';
 import 'package:birthday_book/domain/models/reminder_rule.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -307,19 +308,25 @@ void main() {
 
   group('响应式更新', () {
     test('创建后 watchAll 推送新值', () async {
-      final stream = repo.watchAll();
       final values = <List<Person>>[];
-      final sub = stream.listen(values.add);
+      final sub = repo.watchAll().listen(values.add);
+
+      // 等初始值送达
+      await pumpEventQueue();
 
       await repo.create(buildPerson(name: 'A'));
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
+
       await repo.create(buildPerson(name: 'B'));
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
 
       await sub.cancel();
 
+      // 用 pumpEventQueue 而非单次 Future.delayed，
+      // 让 Stream 的事件有机会被投递完毕，避免时序抖动。
       expect(values.length, greaterThanOrEqualTo(3), reason: '初始 + 2 次变更');
       expect(values.last.length, 2);
+      expect(values.last.map((p) => p.displayName), containsAll(['A', 'B']));
     });
   });
 }

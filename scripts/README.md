@@ -6,9 +6,39 @@
 
 | 文件 | 语言 | 用途 | 阶段 |
 |---|---|---|---|
+| `setup-env.ps1` | PowerShell | **一键搭建 Flutter + Android 开发环境** | 已验证 |
+| `env.ps1` | PowerShell | **每次开发前加载环境变量并自检** | 已验证 |
 | `verify_apis.dart` | Dart | 验证三个数据源 API 的真实返回结构 | P0 |
+| `verify_encryption.dart` | Dart | 验证整库加密方案是否可用 | P1 已验证 |
 | `fetch_characters.dart` | Dart | 抓取角色数据生成 `characters.json` | P2 |
 | `check-no-material-icons.ps1` | PowerShell | CI 检查：禁用 Material 图标、emoji、硬编码颜色 | 已可用 |
+
+> **环境搭建的完整说明见 [README.环境.md](README.环境.md)。**
+> 其中记录了本项目在中国大陆网络环境下踩过的 10 个坑及对策。
+
+---
+
+## setup-env.ps1 / env.ps1
+
+### 用途
+
+固化开发环境配置。详见 [README.环境.md](README.环境.md)。
+
+### 运行
+
+```powershell
+# 首次搭建
+.\scripts\setup-env.ps1 -SourceRoot "D:\你的项目路径\birthday-book"
+
+# 每次开发
+. .\scripts\env.ps1
+```
+
+### 为什么需要
+
+本项目在搭建过程中遇到了 10 个环境问题（中文路径、镜像源、
+sdkmanager 缺陷、编码等），逐一手动处理极易遗漏。
+脚本把这些对策固化，使环境可复现。
 
 ---
 

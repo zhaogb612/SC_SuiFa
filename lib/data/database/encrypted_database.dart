@@ -107,13 +107,13 @@ class EncryptedDatabaseManager {
       _db = db;
       return db;
     } on SqliteException catch (e) {
-      db.dispose();
+      db.close();
       throw EncryptedDatabaseException(
         '无法打开加密数据库。密钥错误或文件已损坏。',
         cause: e,
       );
     } catch (e) {
-      db.dispose();
+      db.close();
       rethrow;
     }
   }
@@ -126,7 +126,7 @@ class EncryptedDatabaseManager {
     if (db == null) throw StateError('数据库未打开');
 
     final rows = db.select(
-      "SELECT name FROM sqlite_master "
+      'SELECT name FROM sqlite_master '
       "WHERE type='table' AND name='encrypted_entries';",
     );
     return rows.isNotEmpty;
@@ -169,7 +169,7 @@ class EncryptedDatabaseManager {
   ///
   /// 关闭后如需再次访问，必须重新 [open]。
   void close() {
-    _db?.dispose();
+    _db?.close();
     _db = null;
   }
 

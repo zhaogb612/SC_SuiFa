@@ -95,7 +95,7 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
-          textStyle: AppTextStyles.bodyMedium,
+          textStyle: AppTextStyles.caption,
         ),
       ),
 

@@ -1,0 +1,20 @@
+# Gradle 构建缓存与产物
+/.gradle
+/captures/
+.cxx/
+
+# 本地配置（含本机 SDK 路径，不应共享）
+/local.properties
+
+# 自动生成的插件注册代码
+GeneratedPluginRegistrant.java
+
+# 签名文件（严禁提交）
+key.properties
+**/*.keystore
+**/*.jks
+
+# 注意：gradle-wrapper.jar 与 gradlew / gradlew.bat **必须提交**。
+# Flutter 模板默认忽略它们（认为会重新生成），但这会导致
+# 克隆仓库后无法直接构建——`flutter build` 会因缺少 wrapper 失败。
+# 因此这里显式取消忽略（配合下方 ! 规则）。
