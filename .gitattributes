@@ -1,10 +1,20 @@
 # 统一换行符，避免 Windows/Linux 协作者之间产生无意义的 diff
 * text=auto eol=lf
 
-# Windows 脚本需保留 CRLF（部分 PowerShell 环境对 LF 兼容性差）
-*.ps1 text eol=crlf
-*.bat text eol=crlf
-*.cmd text eol=crlf
+# ─────────────────────────────────────────────────────────────
+#  PowerShell 脚本：必须用二进制模式
+# ─────────────────────────────────────────────────────────────
+# 本项目的 .ps1 脚本以 **UTF-8 with BOM** 保存（PowerShell 5.1 读取
+# 无 BOM 的 UTF-8 时会按系统 ANSI 解码，中文会变乱码并撕裂引号配对）。
+#
+# 若这里写 `*.ps1 text eol=crlf`，Git 会对文件做换行符转换，
+# 可能在转换过程中破坏 BOM 或行尾，导致脚本无法执行。
+#
+# 因此标记为 binary：Git 原样存储字节，不做任何转换。
+*.ps1 binary
+*.psm1 binary
+*.bat binary
+*.cmd binary
 
 # 二进制文件不参与换行符转换
 *.png binary
@@ -17,11 +27,15 @@
 *.woff binary
 *.woff2 binary
 *.zip binary
+*.jar binary
 *.apk binary
+*.aab binary
 *.jks binary
 *.keystore binary
 *.db binary
 *.wasm binary
+*.so binary
+*.dll binary
 
 # SVG 是文本，但应避免被 diff 工具格式化
 *.svg text eol=lf
