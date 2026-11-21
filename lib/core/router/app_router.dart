@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/home/add_person_page.dart';
+import '../../features/diary/diary_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/home/person_detail_page.dart';
 import '../../features/home/person_edit_page.dart';
@@ -99,8 +100,7 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.diary,
-                  builder: (context, state) =>
-                      const _PlaceholderPage(title: '日记'),
+                  builder: (context, state) => const DiaryPage(),
                 ),
               ],
             ),

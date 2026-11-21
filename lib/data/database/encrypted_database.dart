@@ -10,9 +10,12 @@
 library;
 
 import 'dart:convert';
+import 'dart:math';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' as sha_lib;
+import 'package:cryptography/cryptography.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
@@ -235,26 +238,14 @@ abstract final class KeyDerivation {
 
   /// 派生密钥。
   ///
-  /// ⚠️ **当前为占位实现，尚未使用真实的 PBKDF2**。
+  /// 使用 PBKDF2-HMAC-SHA256 从用户密码派生 256 位主密钥。
   ///
-  /// TODO(P5): 改用 `package:cryptography` 的 Pbkdf2：
-  /// ```dart
-  /// final pbkdf2 = Pbkdf2(
-  ///   macAlgorithm: Hmac.sha256(),
-  ///   iterations: iterations,
-  ///   bits: keyLength * 8,
-  /// );
-  /// final key = await pbkdf2.deriveKey(
-  ///   secretKey: SecretKey(utf8.encode(password)),
-  ///   nonce: salt,
-  /// );
-  /// ```
-  ///
-  /// 在实现之前，本方法会抛出异常，避免误用不安全的占位逻辑。
-  static Uint8List derive({
+  /// 参数选择见 `docs/06-加密日记设计.md` §4.2：
+  /// 迭代 100,000 次，在主流机型上约 100–300ms。
+  static Future<Uint8List> derive({
     required String password,
     required Uint8List salt,
-  }) {
+  }) async {
     if (salt.length != saltLength) {
       throw ArgumentError.value(
         salt.length,
@@ -265,20 +256,50 @@ abstract final class KeyDerivation {
     if (password.isEmpty) {
       throw ArgumentError.value(password, 'password', '密码不能为空');
     }
-    throw UnimplementedError(
-      'KeyDerivation.derive 将在 P5 阶段基于 package:cryptography 实现。'
-      '当前故意抛出异常，以避免使用不安全的占位逻辑。',
+
+    final pbkdf2 = Pbkdf2(
+      macAlgorithm: Hmac.sha256(),
+      iterations: iterations,
+      bits: keyLength * 8,
     );
+
+    final derived = await pbkdf2.deriveKey(
+      secretKey: SecretKey(utf8.encode(password)),
+      nonce: salt,
+    );
+
+    return Uint8List.fromList(await derived.extractBytes());
   }
 
-  /// 生成随机盐。
+  /// 生成密码学强度的随机盐。
   ///
-  /// TODO(P5): 改用 `Random.secure()` 或 `package:cryptography` 的
-  /// SecureRandom，确保密码学强度。
+  /// 用 [Random.secure] 而非普通 `Random`——后者是伪随机，
+  /// 种子可被推测，不能用于密码学场景。
   static Uint8List generateSalt() {
-    throw UnimplementedError(
-      'KeyDerivation.generateSalt 将在 P5 阶段实现。',
-    );
+    final random = Random.secure();
+    final salt = Uint8List(saltLength);
+    for (var i = 0; i < saltLength; i++) {
+      salt[i] = random.nextInt(256);
+    }
+    return salt;
+  }
+
+  /// 计算密钥校验值，用于验证用户输入的密码是否正确。
+  ///
+  /// 为什么需要它：加密库在密钥错误时，只有真正读取数据才会失败，
+  /// 而且报的是「file is not a database」这种含糊的错误。
+  /// 存一份密钥的哈希，可以在解锁时立即给出「密码错误」的明确提示。
+  ///
+  /// 做法：对密钥再做一次 SHA-256。注意这不是为了保密（密钥本身
+  /// 就是高熵随机值），而是为了能在不存明文密钥的前提下做比对。
+  static String verifierOf(Uint8List key) {
+    final digest = sha_lib.sha256.convert(key);
+    return base64Encode(digest.bytes);
+  }
+
+  /// 校验密码是否与已存的校验值匹配。
+  static bool verify(Uint8List key, String storedVerifier) {
+    return verifierOf(key) == storedVerifier;
   }
 
   /// 把密钥编码为 Base64，便于存入 secure storage。

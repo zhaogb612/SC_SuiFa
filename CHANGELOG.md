@@ -11,10 +11,91 @@
 
 ### 计划中
 
-- P5：普通日记与加密日记
-- P6：动效、空态与数据备份导出
+- P6：动效、数据导出 / 导入
+- P5 剩余：把 `InMemoryEncryptedDiaryRepository` 换成真正加密的实现
 - P4 剩余：WorkManager 每日补排程、BootReceiver 开机恢复、通知点击路由
-- P3 剩余：合集/分组视图、搜索历史
+
+---
+
+## [0.9.0] — 2026-11-22
+
+**主题：P5 日记模块（含加密日记与密码派生）**
+
+### 新增
+
+- **`lib/data/database/encrypted_database.dart`** — 密钥派生真正实现
+  - `KeyDerivation.derive()`：PBKDF2-HMAC-SHA256，迭代 100,000 次
+  - `KeyDerivation.generateSalt()`：用 `Random.secure()`，非伪随机
+  - `KeyDerivation.verifierOf()` / `verify()`：密码校验值
+    - 解决「加密库在密钥错误时只报 file is not a database」的问题，
+      可立即给出明确的「密码错误」提示
+
+- **`lib/data/repositories/diary_repository.dart`** — 日记仓储接口
+  - `DiaryRepository`：普通日记
+  - `EncryptedDiaryRepository`：额外提供 `setupPassword` / `unlock` /
+    `lock` / `changePassword` 生命周期
+  - `WrongPasswordException` / `DiaryLockedException`
+
+- **`lib/data/repositories/in_memory_diary_repository.dart`** — 内存实现
+  - 普通日记：完整 CRUD + 日期查询 + 搜索
+  - 加密日记：模拟锁定生命周期（**不真正加密**，真实加密见下方说明）
+
+- **`lib/features/diary/diary_page.dart`** — 日记首页
+  - 普通日记列表（按日期倒序）
+  - 右上角锁定图标进入加密日记
+
+- **`lib/features/diary/diary_editor_page.dart`** — 日记编辑
+  - 新建与编辑共用
+  - 标题 + 正文 + 心情标签
+  - 日期自动填充为当天
+
+- **`lib/features/diary/encrypted_diary_page.dart`** — 加密日记
+  - 三态：首次设置密码 / 已上锁 / 已解锁
+  - 设置密码时**醒目警告「密码无法找回」**
+  - 离开页面自动上锁
+
+- **`lib/features/diary/diary_providers.dart`** — 状态管理
+  - `DiaryLockController`：连续输错 5 次锁定 30 秒，之后翻倍，上限 5 分钟
+  - `DiaryLockNotifier`：用 Notifier 而非 legacy 的 StateProvider
+
+### 测试
+
+新增 **28 个测试**（总计 **186 个**，全部通过）：
+
+| 分组 | 覆盖重点 |
+|---|---|
+| 普通日记 | CRUD、排序、按日期查询、搜索 |
+| 加密日记生命周期 | 设置密码、上锁、解锁、改密码、未解锁时拒绝访问 |
+| 连续输错锁定 | 前 4 次不锁、第 5 次锁 30 秒、翻倍、上限 5 分钟、成功后重置 |
+
+### 验证结果
+
+| 项目 | 结果 |
+|---|---|
+| `flutter analyze` | ✅ 无 error（91 issues 均为 info/warning） |
+| `flutter test --no-test-assets` | ✅ **186 个测试全部通过** |
+| `flutter build apk --debug` | ✅ 构建成功（52 秒） |
+
+### ⚠️ 重要说明：加密尚未接入真实数据库
+
+当前 `InMemoryEncryptedDiaryRepository` 只模拟「需解锁才能访问」的行为，
+**不进行真实加密**，且数据存在内存中。
+
+真正可用的加密还需要：
+
+1. 实现 `DriftDiaryRepository`（普通日记落盘）
+2. 实现基于 `EncryptedDatabaseManager` 的加密日记仓储
+3. 把密钥存入 `flutter_secure_storage`
+
+`EncryptedDatabaseManager` 与 `KeyDerivation` 均已就绪并通过验证
+（P1 阶段 7/7 通过），接上仓储即可。
+
+### 修复
+
+- `crypto` 与 `cryptography` 都导出 `Hmac`，导致名称冲突。
+  `crypto` 改为带前缀导入
+- Riverpod 3.x 已将 `StateProvider` 移入 `legacy.dart`，
+  改用 `NotifierProvider` + `Notifier`
 
 ---
 

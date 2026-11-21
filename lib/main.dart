@@ -12,12 +12,15 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import 'app.dart';
 import 'core/providers.dart';
+import 'data/repositories/in_memory_diary_repository.dart';
 import 'data/repositories/in_memory_person_repository.dart';
 import 'data/services/character_dataset.dart';
+import 'features/diary/diary_providers.dart';
 
 /// 内置数据集在 assets 中的路径。
 const String kDatasetAssetPath = 'assets/data/characters.json';
@@ -39,13 +42,23 @@ Future<void> main() async {
 
   // ── 装配依赖 ──────────────────────────────────────────────
   // 当前使用内存仓储，待 DriftPersonRepository 完成后替换。
-  final repository = InMemoryPersonRepository();
+  final personRepository = InMemoryPersonRepository();
+  final diaryRepository = InMemoryDiaryRepository();
+  final encryptedDiaryRepository = InMemoryEncryptedDiaryRepository();
+
+  // ── 中文日期格式 ──────────────────────────────────────────
+  // DiaryEntry 的日期显示用 DateFormat('...', 'zh_CN')，
+  // 必须先初始化对应的 locale 数据，否则会抛异常。
+  initializeDateFormatting('zh_CN');
 
   runApp(
     ProviderScope(
       overrides: [
-        personRepositoryProvider.overrideWithValue(repository),
+        personRepositoryProvider.overrideWithValue(personRepository),
         characterDatasetProvider.overrideWithValue(dataset),
+        diaryRepositoryProvider.overrideWithValue(diaryRepository),
+        encryptedDiaryRepositoryProvider
+            .overrideWithValue(encryptedDiaryRepository),
       ],
       child: const BirthdayBookApp(),
     ),
