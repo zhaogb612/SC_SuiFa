@@ -12,9 +12,84 @@
 ### 计划中
 
 - P3 剩余：人物详情页、搜索页、新增/编辑页、24 个 SVG 图标
-- P4：提醒排程引擎与权限中心
 - P5：普通日记与加密日记
 - P6：动效、空态与数据备份导出
+- P4 剩余：WorkManager 每日补排程、BootReceiver 开机恢复、通知点击路由
+
+---
+
+## [0.7.0] — 2026-11-22
+
+**主题：P4 提醒系统（排程算法 + 通知服务 + 权限中心）**
+
+### 新增
+
+- **`lib/data/services/reminder_scheduler.dart`** — 排程算法（纯 Dart，可完整测试）
+  - `ReminderScheduler.plan()`：把「人物 + 规则」翻译成「待排程提醒列表」
+  - 支持排程窗口（默认 60 天）与全局上限（默认 200 条）
+  - 跨年、闰年 2/29 回退、窗口边界全部处理
+  - `PlannedReminder` 自带通知标题/正文/payload，避免排程阶段再查库
+
+- **`lib/data/services/reminder_planner.dart`** — 排程引擎（重写）
+  - 把算法与通知服务串起来
+  - **整体重建**而非差量更新：改名/改生日/改时间都会影响已有排程，
+    差量比对易漏；200 条量级下整体重建开销可接受
+  - 异常不崩溃：排程失败时返回空结果并记录日志
+
+- **`lib/data/services/notification_service.dart`** — 通知服务（完整实现）
+  - 时区初始化（`flutter_timezone` + `timezone`）
+  - 通知渠道创建、权限申请、冷启动处理
+  - 精确/非精确模式切换
+  - ⚠️ **API 适配**：`flutter_local_notifications` 23.x 起全部改为
+    命名参数（`initialize({settings:})`、`zonedSchedule({id:})`、
+    `cancel({id:})`）。网上 17.x/18.x 的位置参数示例会编译失败
+
+- **`lib/features/settings/permission_providers.dart`** — 权限状态管理
+  - `AppPermission` 枚举：每项自带「用途说明」与「拒绝后的影响」
+  - `PermissionHandlerService`：封装 `permission_handler`
+  - 处理「永久拒绝」场景（`permanentlyDenied` → 引导去系统设置）
+
+- **`lib/features/settings/permissions_page.dart`** — 权限中心界面
+  - 每项独立开关 + 用途说明 + 降级提示
+  - 底部诚实说明国产 ROM 的后台限制
+
+- **`test/data/fake_notification_service.dart`** — 通知服务的测试替身
+
+### 测试
+
+新增 **46 个测试**（总计 **158 个**，全部通过）：
+
+| 文件 | 数量 | 覆盖重点 |
+|---|---|---|
+| `reminder_scheduler_test.dart` | 29 | 窗口边界、跨年、闰年、去重、截断 |
+| `reminder_planner_test.dart` | 17 | 与通知服务协作、重建清空、错误处理 |
+
+关键边界用例：
+- 今天已过提醒时刻 → 不排程
+- 今天未到提醒时刻 → 排程
+- 12/25 查 1/5 生日 → 排到次年 1/5
+- 1/2 生日提前 3 天 → 落在 12/30
+- 2027 平年 2/29 生日 → 回退到 2/28
+- 2028 闰年 2/29 → 正常 2/29
+- 超出 60 天窗口 → 不排程
+- 超出 200 条上限 → 截断且保留时间最近的
+
+### 验证结果
+
+| 项目 | 结果 |
+|---|---|
+| `flutter analyze` | ✅ 无 error（38 issues 均为 info/warning） |
+| `flutter test --no-test-assets` | ✅ **158 个测试全部通过** |
+| `flutter build apk --debug` | ✅ 构建成功（76 秒） |
+
+### 尚未完成（P4 剩余）
+
+- WorkManager 每日补排程
+- BootReceiver 开机恢复排程
+- 通知点击后的路由跳转（payload 已生成，路由未接）
+- 分机型后台保活引导页
+
+> 这几项都需要在真机上验证，建议与真机测试一并完成。
 
 ---
 

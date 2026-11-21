@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/home/home_page.dart';
+import '../../features/settings/permissions_page.dart';
 
 /// 路由路径常量。
 abstract final class AppRoutes {
@@ -124,8 +125,7 @@ abstract final class AppRouter {
             GoRoute(
               path: 'permissions',
               name: 'permissions',
-              builder: (context, state) =>
-                  const _PlaceholderPage(title: '权限与提醒'),
+              builder: (context, state) => const PermissionsPage(),
             ),
           ],
         ),
