@@ -1,43 +1,66 @@
 {
   "meta": {
     "version": "0.0.0-placeholder",
-    "generatedAt": "2026-11-21T00:00:00Z",
-    "count": 3,
+    "generatedAt": "2026-11-22T00:00:00Z",
+    "count": 4,
     "sources": ["placeholder"]
   },
   "characters": [
     {
-      "id": "placeholder:1",
+      "id": "anilist:1",
+      "name": "斯派克·斯皮格尔",
+      "nameNative": "スパイク・スピーゲル",
+      "nameOriginal": "Spike Spiegel",
+      "aliases": ["Spike", "スパイク"],
+      "pinyin": "sipaike",
+      "pinyinInitials": "spk",
+      "month": 6,
+      "day": 26,
+      "avatar": null,
+      "source": "anilist",
+      "sourceId": "1"
+    },
+    {
+      "id": "placeholder:rem",
       "name": "雷姆",
-      "nameOriginal": "レム",
-      "aliases": ["Rem", "蕾姆"],
+      "nameNative": "レム",
+      "nameOriginal": "Rem",
+      "aliases": ["蕾姆", "Rem"],
+      "pinyin": "leimu",
+      "pinyinInitials": "lm",
       "month": 2,
       "day": 2,
       "avatar": null,
       "source": "bgm",
-      "sourceId": "placeholder-1"
+      "sourceId": "placeholder-rem"
     },
     {
-      "id": "placeholder:2",
+      "id": "placeholder:miku",
       "name": "初音未来",
-      "nameOriginal": "初音ミク",
-      "aliases": ["Hatsune Miku", "Miku"],
+      "nameNative": "初音ミク",
+      "nameOriginal": "Hatsune Miku",
+      "aliases": ["Miku", "初音"],
+      "pinyin": "chuyinweilai",
+      "pinyinInitials": "cywl",
       "month": 8,
       "day": 31,
       "avatar": null,
       "source": "bgm",
-      "sourceId": "placeholder-2"
+      "sourceId": "placeholder-miku"
     },
     {
-      "id": "placeholder:3",
+      "id": "placeholder:ram",
       "name": "拉姆",
-      "nameOriginal": "ラム",
-      "aliases": ["Ram"],
+      "nameNative": "ラム",
+      "nameOriginal": "Ram",
+      "aliases": [],
+      "pinyin": "lamu",
+      "pinyinInitials": "lm",
       "month": 2,
       "day": 5,
       "avatar": null,
       "source": "bgm",
-      "sourceId": "placeholder-3"
+      "sourceId": "placeholder-ram"
     }
   ]
 }

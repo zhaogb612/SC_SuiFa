@@ -1,0 +1,64 @@
+﻿{
+    "data":  {
+                 "Page":  {
+                              "pageInfo":  {
+                                               "total":  5000,
+                                               "currentPage":  1,
+                                               "lastPage":  500,
+                                               "hasNextPage":  true
+                                           },
+                              "characters":  [
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Spike Spiegel"
+                                                              }
+                                                 },
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Faye Valentine"
+                                                              }
+                                                 },
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Jet Black"
+                                                              }
+                                                 },
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Ein"
+                                                              }
+                                                 },
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Ichigo Kurosaki"
+                                                              }
+                                                 },
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Rukia Kuchiki"
+                                                              }
+                                                 },
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Orihime Inoue"
+                                                              }
+                                                 },
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Edward Elric"
+                                                              }
+                                                 },
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Alphonse Elric"
+                                                              }
+                                                 },
+                                                 {
+                                                     "name":  {
+                                                                  "full":  "Sasuke Uchiha"
+                                                              }
+                                                 }
+                                             ]
+                          }
+             }
+}

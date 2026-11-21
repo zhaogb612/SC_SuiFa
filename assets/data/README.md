@@ -27,24 +27,31 @@
 
 ## 格式
 
+> **⚠️ 2026-11-22 修订**：P0 实测发现 AniList 不支持中文检索
+> （见 `scripts/api-samples/P0-验证报告.md`），因此数据集**必须自带拼音字段**。
+> 中文检索能力完全由数据集提供，不再依赖上游 API。
+
 ```json
 {
   "meta": {
     "version": "2026.11",
-    "generatedAt": "2026-11-21T00:00:00Z",
+    "generatedAt": "2026-11-22T00:00:00Z",
     "count": 32000,
-    "sources": ["bgm", "anilist"]
+    "sources": ["anilist", "bgm"]
   },
   "characters": [
     {
-      "id": "bgm:12345",
+      "id": "anilist:12345",
       "name": "雷姆",
-      "nameOriginal": "レム",
-      "aliases": ["Rem", "蕾姆"],
+      "nameNative": "レム",
+      "nameOriginal": "Rem",
+      "aliases": ["蕾姆", "Rem"],
+      "pinyin": "leimu",
+      "pinyinInitials": "lm",
       "month": 2,
       "day": 2,
-      "avatar": "https://lain.bgm.tv/pic/crt/l/....jpg",
-      "source": "bgm",
+      "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/....jpg",
+      "source": "anilist",
       "sourceId": "12345"
     }
   ]
@@ -61,8 +68,48 @@
 | `meta.sources` | string[] | ✅ | 数据来源 |
 | `characters[].id` | string | ✅ | 复合 ID，`<source>:<sourceId>` |
 | `characters[].name` | string | ✅ | 显示名，中文优先 |
-| `characters[].nameOriginal` | string | ❌ | 原名 |
-| `characters[].aliases` | string[] | ❌ | 别名，用于搜索 |
+| `characters[].nameNative` | string | ❌ | **日文原名**，如 `レム` |
+| `characters[].nameOriginal` | string | ❌ | **罗马音**，如 `Rem`。AniList 搜索唯一能命中的形式 |
+| `characters[].aliases` | string[] | ❌ | 别名 |
+| `characters[].pinyin` | string | ❌ | **拼音全拼**（小写无空格），如 `leimu` |
+| `characters[].pinyinInitials` | string | ❌ | **拼音首字母**（小写），如 `lm` |
+
+### 为什么需要三个名称字段
+
+P0 实测（`scripts/api-samples/P0-验证报告.md`）证明：
+
+| 输入 | AniList 搜索能否命中 |
+|---|---|
+| `Rem`（罗马音） | ✅ 命中 |
+| `レム`（日文） | ❌ 返回五条悟等无关角色 |
+| `雷姆`（中文） | ❌ 同上 |
+
+而 Bangumi 在网络受限时不可达。因此：
+
+- `name` 用于**界面显示**（中文用户优先）
+- `nameOriginal` 用于**与 AniList 对齐和搜索**
+- `nameNative` 用于**日文用户检索**
+- `pinyin` / `pinyinInitials` 用于**中文输入法检索**
+
+搜索时这五个字段全部参与匹配（见 `CharacterDataset.allNames`）。
+
+### 拼音的生成时机
+
+**在构建数据集时一次性生成**，不在 App 运行时计算：
+
+```dart
+// scripts/fetch_characters.dart 中
+import 'package:pinyin/pinyin.dart';
+final py = PinyinHelper.getPinyinE(name, separator: '');
+final initials = PinyinHelper.getShortPinyin(name);
+```
+
+这样做的好处：
+
+- 不增加 App 启动开销
+- 不引入运行时依赖（`pinyin` 包只在脚本中使用）
+- 拼音是静态的，无需重复计算
+，用于搜索 |
 | `characters[].month` | int | ✅ | 月份 1–12 |
 | `characters[].day` | int | ✅ | 日 1–31 |
 | `characters[].avatar` | string | ❌ | 头像 URL |

@@ -1,0 +1,73 @@
+﻿{
+    "data":  {
+                 "Page":  {
+                              "characters":  [
+                                                 {
+                                                     "id":  127691,
+                                                     "name":  {
+                                                                  "full":  "Satoru Gojou",
+                                                                  "native":  "五条悟"
+                                                              },
+                                                     "dateOfBirth":  {
+                                                                         "year":  1989,
+                                                                         "month":  12,
+                                                                         "day":  7
+                                                                     },
+                                                     "siteUrl":  "https://anilist.co/character/127691"
+                                                 },
+                                                 {
+                                                     "id":  45627,
+                                                     "name":  {
+                                                                  "full":  "Levi",
+                                                                  "native":  "リヴァイ"
+                                                              },
+                                                     "dateOfBirth":  {
+                                                                         "year":  null,
+                                                                         "month":  12,
+                                                                         "day":  25
+                                                                     },
+                                                     "siteUrl":  "https://anilist.co/character/45627"
+                                                 },
+                                                 {
+                                                     "id":  40,
+                                                     "name":  {
+                                                                  "full":  "Luffy Monkey",
+                                                                  "native":  "モンキー・D・ルフィ"
+                                                              },
+                                                     "dateOfBirth":  {
+                                                                         "year":  null,
+                                                                         "month":  5,
+                                                                         "day":  5
+                                                                     },
+                                                     "siteUrl":  "https://anilist.co/character/40"
+                                                 },
+                                                 {
+                                                     "id":  27,
+                                                     "name":  {
+                                                                  "full":  "Killua Zoldyck",
+                                                                  "native":  "キルア=ゾルディック"
+                                                              },
+                                                     "dateOfBirth":  {
+                                                                         "year":  null,
+                                                                         "month":  7,
+                                                                         "day":  7
+                                                                     },
+                                                     "siteUrl":  "https://anilist.co/character/27"
+                                                 },
+                                                 {
+                                                     "id":  40882,
+                                                     "name":  {
+                                                                  "full":  "Eren Yeager",
+                                                                  "native":  "エレン・イェーガー"
+                                                              },
+                                                     "dateOfBirth":  {
+                                                                         "year":  null,
+                                                                         "month":  3,
+                                                                         "day":  30
+                                                                     },
+                                                     "siteUrl":  "https://anilist.co/character/40882"
+                                                 }
+                                             ]
+                          }
+             }
+}

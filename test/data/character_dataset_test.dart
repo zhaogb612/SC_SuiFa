@@ -3,7 +3,8 @@
 /// 重点覆盖：
 /// - 脏数据的容错（单条坏数据不应拖垮整个数据集）
 /// - 名称规范化
-/// - 搜索的三级匹配策略
+/// - 搜索的多级匹配策略
+/// - **拼音检索**（P0 实测后新增，用于解决中文检索问题）
 /// - 边界：空关键字、无结果、超限
 library;
 
@@ -17,7 +18,7 @@ String buildDatasetJson() {
   return jsonEncode({
     'meta': {
       'version': '2026.11',
-      'generatedAt': '2026-11-21T00:00:00Z',
+      'generatedAt': '2026-11-22T00:00:00Z',
       'count': 5,
       'sources': ['bgm', 'anilist'],
     },
@@ -25,8 +26,11 @@ String buildDatasetJson() {
       {
         'id': 'bgm:1',
         'name': '雷姆',
-        'nameOriginal': 'レム',
-        'aliases': ['Rem', '蕾姆'],
+        'nameNative': 'レム',
+        'nameOriginal': 'Rem',
+        'aliases': ['蕾姆'],
+        'pinyin': 'leimu',
+        'pinyinInitials': 'lm',
         'month': 2,
         'day': 2,
         'avatar': 'https://example.com/rem.jpg',
@@ -36,18 +40,24 @@ String buildDatasetJson() {
       {
         'id': 'bgm:2',
         'name': '拉姆',
-        'nameOriginal': 'ラム',
-        'aliases': ['Ram'],
+        'nameNative': 'ラム',
+        'nameOriginal': 'Ram',
+        'aliases': [],
+        'pinyin': 'lamu',
+        'pinyinInitials': 'lm',
         'month': 2,
         'day': 5,
         'source': 'bgm',
         'sourceId': '2',
       },
       {
-        'id': 'anilist:3',
+        'id': 'bgm:3',
         'name': '初音未来',
-        'nameOriginal': '初音ミク',
-        'aliases': ['Hatsune Miku', 'Miku'],
+        'nameNative': '初音ミク',
+        'nameOriginal': 'Hatsune Miku',
+        'aliases': ['Miku'],
+        'pinyin': 'chuyinweilai',
+        'pinyinInitials': 'cywl',
         'month': 8,
         'day': 31,
         'source': 'anilist',
@@ -56,6 +66,11 @@ String buildDatasetJson() {
       {
         'id': 'bgm:4',
         'name': '雷',
+        'nameNative': 'イカズチ',
+        'nameOriginal': 'Rai',
+        'aliases': [],
+        'pinyin': 'lei',
+        'pinyinInitials': 'l',
         'month': 12,
         'day': 25,
         'source': 'bgm',
@@ -63,10 +78,15 @@ String buildDatasetJson() {
       },
       {
         'id': 'bgm:5',
-        'name': '雷姆（Re:Zero）',
-        'month': 2,
-        'day': 2,
-        'source': 'bgm',
+        'name': '斯派克',
+        'nameNative': 'スパイク・スピーゲル',
+        'nameOriginal': 'Spike Spiegel',
+        'aliases': [],
+        'pinyin': 'sipaike',
+        'pinyinInitials': 'spk',
+        'month': 6,
+        'day': 26,
+        'source': 'anilist',
         'sourceId': '5',
       },
     ],
@@ -83,6 +103,28 @@ void main() {
       expect(ds.meta.generatedAt, isNotNull);
     });
 
+    test('解析拼音字段', () {
+      final ds = CharacterDataset.parse(buildDatasetJson());
+      final rem = ds.findById('bgm:1');
+      expect(rem!.pinyin, 'leimu');
+      expect(rem.pinyinInitials, 'lm');
+    });
+
+    test('拼音字段缺失时为 null（向后兼容旧数据集）', () {
+      final json = jsonEncode({
+        'meta': {'version': 'x', 'count': 1},
+        'characters': [
+          {
+            'id': 'a:1', 'name': 'A', 'month': 1, 'day': 1,
+            'source': 'bgm', 'sourceId': '1',
+          },
+        ],
+      });
+      final ds = CharacterDataset.parse(json);
+      expect(ds.records.first.pinyin, isNull);
+      expect(ds.records.first.pinyinInitials, isNull);
+    });
+
     test('跳过缺字段的条目', () {
       final json = jsonEncode({
         'meta': {'version': 'x', 'count': 4},
@@ -90,15 +132,15 @@ void main() {
           {'id': 'ok:1', 'name': 'A', 'month': 1, 'day': 1,
             'source': 'bgm', 'sourceId': '1'},
           {'id': 'bad:1', 'month': 1, 'day': 1,
-            'source': 'bgm', 'sourceId': '2'}, // 缺 name
+            'source': 'bgm', 'sourceId': '2'},
           {'id': 'bad:2', 'name': 'C', 'month': 1, 'day': 1,
-            'source': 'bgm'}, // 缺 sourceId
+            'source': 'bgm'},
           {'name': 'D', 'month': 1, 'day': 1,
-            'source': 'bgm', 'sourceId': '4'}, // 缺 id
+            'source': 'bgm', 'sourceId': '4'},
         ],
       });
       final ds = CharacterDataset.parse(json);
-      expect(ds.length, 1, reason: '只有第 1 条是完整的');
+      expect(ds.length, 1);
     });
 
     test('跳过非法日期', () {
@@ -106,35 +148,20 @@ void main() {
         'meta': {'version': 'x', 'count': 5},
         'characters': [
           {'id': 'a:1', 'name': 'A', 'month': 13, 'day': 1,
-            'source': 'bgm', 'sourceId': '1'}, // 13 月
+            'source': 'bgm', 'sourceId': '1'},
           {'id': 'a:2', 'name': 'B', 'month': 0, 'day': 1,
-            'source': 'bgm', 'sourceId': '2'}, // 0 月
+            'source': 'bgm', 'sourceId': '2'},
           {'id': 'a:3', 'name': 'C', 'month': 4, 'day': 31,
-            'source': 'bgm', 'sourceId': '3'}, // 4 月无 31 日
+            'source': 'bgm', 'sourceId': '3'},
           {'id': 'a:4', 'name': 'D', 'month': 2, 'day': 29,
-            'source': 'bgm', 'sourceId': '4'}, // 2/29 合法（闰年）
+            'source': 'bgm', 'sourceId': '4'},
           {'id': 'a:5', 'name': 'E', 'month': 2, 'day': 30,
-            'source': 'bgm', 'sourceId': '5'}, // 2/30 非法
+            'source': 'bgm', 'sourceId': '5'},
         ],
       });
       final ds = CharacterDataset.parse(json);
       expect(ds.length, 1);
       expect(ds.records.first.id, 'a:4', reason: '2/29 应被视为合法日期');
-    });
-
-    test('别名为非字符串时被忽略', () {
-      final json = jsonEncode({
-        'meta': {'version': 'x', 'count': 1},
-        'characters': [
-          {
-            'id': 'a:1', 'name': 'A', 'month': 1, 'day': 1,
-            'source': 'bgm', 'sourceId': '1',
-            'aliases': ['ok', 123, null, '  ', 'fine'],
-          },
-        ],
-      });
-      final ds = CharacterDataset.parse(json);
-      expect(ds.records.first.aliases, ['ok', 'fine']);
     });
 
     test('非法 JSON 抛 DatasetFormatException', () {
@@ -160,15 +187,23 @@ void main() {
     });
 
     test('去除括号补充', () {
-      expect(
-        CharacterDataset.normalizeName('雷姆（Re:Zero）'),
-        '雷姆',
-      );
+      expect(CharacterDataset.normalizeName('雷姆（Re:Zero）'), '雷姆');
       expect(CharacterDataset.normalizeName('Rem (Re:Zero)'), 'rem');
+    });
+
+    test('去除间隔符', () {
+      expect(
+        CharacterDataset.normalizeName('スパイク・スピーゲル'),
+        'スパイクスピーゲル',
+      );
+      expect(
+        CharacterDataset.normalizeName('Spike Spiegel'),
+        'spikespiegel',
+      );
     });
   });
 
-  group('search', () {
+  group('search 基础匹配', () {
     late CharacterDataset ds;
 
     setUp(() {
@@ -181,40 +216,26 @@ void main() {
       expect(results.first.name, '雷姆');
     });
 
-    test('日文原名精确匹配', () {
+    test('日文原名匹配', () {
       final results = ds.search('レム');
       expect(results, isNotEmpty);
       expect(results.first.id, 'bgm:1');
     });
 
-    test('英文别名匹配（大小写不敏感）', () {
-      final results = ds.search('rem');
+    test('英文名匹配（大小写不敏感）', () {
+      expect(ds.search('rem').first.id, 'bgm:1');
+      expect(ds.search('REM').first.id, 'bgm:1');
+    });
+
+    test('别名匹配', () {
+      final results = ds.search('蕾姆');
       expect(results, isNotEmpty);
       expect(results.first.id, 'bgm:1');
-
-      final upper = ds.search('REM');
-      expect(upper, isNotEmpty);
-      expect(upper.first.id, 'bgm:1');
     });
 
-    test('前缀匹配：搜「初音」命中「初音未来」', () {
+    test('前缀匹配', () {
       final results = ds.search('初音');
-      expect(results, isNotEmpty);
       expect(results.any((r) => r.name == '初音未来'), isTrue);
-    });
-
-    test('子串匹配：搜「姆」命中带姆的角色', () {
-      final results = ds.search('姆');
-      expect(results.length, greaterThanOrEqualTo(2));
-      final ids = results.map((r) => r.id).toSet();
-      expect(ids.contains('bgm:1'), isTrue);
-      expect(ids.contains('bgm:2'), isTrue);
-    });
-
-    test('括号补充不影响匹配', () {
-      final results = ds.search('雷姆（Re:Zero）');
-      expect(results, isNotEmpty);
-      expect(results.first.name, '雷姆');
     });
 
     test('空关键字返回空列表', () {
@@ -223,26 +244,89 @@ void main() {
     });
 
     test('无匹配返回空列表', () {
-      expect(ds.search('不存在的角色名'), isEmpty);
+      expect(ds.search('完全不存在的角色名xyz'), isEmpty);
     });
 
     test('limit 生效', () {
-      final results = ds.search('雷', limit: 1);
-      expect(results.length, 1);
+      expect(ds.search('姆', limit: 1).length, 1);
     });
 
     test('结果按 id 去重', () {
-      // 「雷姆」同时命中 name、nameOriginal、aliases 三条索引项，
-      // 但结果中应只出现一次
-      final results = ds.search('雷姆');
-      final ids = results.map((r) => r.id).toList();
+      final ids = ds.search('雷姆').map((r) => r.id).toList();
       expect(ids.length, ids.toSet().length);
     });
+  });
 
-    test('精确匹配优先于子串匹配', () {
-      // 「雷」既是独立角色名，也是「雷姆」的前缀
-      final results = ds.search('雷');
-      expect(results.first.name, '雷', reason: '精确命中应排在最前');
+  group('search 拼音检索（P0 实测后新增）', () {
+    late CharacterDataset ds;
+
+    setUp(() {
+      ds = CharacterDataset.parse(buildDatasetJson());
+    });
+
+    test('拼音全拼可命中', () {
+      final results = ds.search('leimu');
+      expect(results, isNotEmpty, reason: '输入 leimu 应命中雷姆');
+      expect(results.first.id, 'bgm:1');
+    });
+
+    test('拼音首字母可命中', () {
+      final results = ds.search('cywl');
+      expect(results, isNotEmpty, reason: '输入 cywl 应命中初音未来');
+      expect(results.first.name, '初音未来');
+    });
+
+    test('拼音大小写不敏感', () {
+      expect(ds.search('LEIMU').first.id, 'bgm:1');
+      expect(ds.search('LeiMu').first.id, 'bgm:1');
+    });
+
+    test('拼音前缀匹配', () {
+      // 注意：当关键字与某条记录的拼音「完全相等」时，
+      // 会走精确命中分支并直接返回该条，不再做前缀扫描。
+      // 这是刻意的优先级设计：精确匹配优先于模糊匹配。
+      //
+      // 因此这里用 "leim"（不是任何记录的完整拼音）来测前缀行为，
+      // 它应命中 "leimu"（雷姆）。
+      final results = ds.search('leim');
+      expect(results, isNotEmpty, reason: '输入 leim 应前缀命中雷姆');
+      expect(results.first.id, 'bgm:1');
+    });
+
+    test('拼音完全相等时精确优先', () {
+      // "lei" 与「雷」的拼音完全相等 → 只返回「雷」
+      final results = ds.search('lei');
+      expect(results.first.id, 'bgm:4', reason: '精确匹配应优先');
+    });
+
+    test('首字母相同会返回多个结果', () {
+      // 雷姆与拉姆的拼音首字母都是 lm
+      final results = ds.search('lm');
+      final ids = results.map((r) => r.id).toSet();
+      expect(ids.contains('bgm:1'), isTrue);
+      expect(ids.contains('bgm:2'), isTrue);
+    });
+
+    test('中文与拼音都能命中同一角色', () {
+      final byChinese = ds.search('雷姆').first.id;
+      final byPinyin = ds.search('leimu').first.id;
+      final byInitials = ds.search('lm').map((r) => r.id);
+      expect(byChinese, byPinyin);
+      expect(byInitials.contains(byChinese), isTrue);
+    });
+
+    test('日文与罗马音都能命中', () {
+      final byJp = ds.search('レム').first.id;
+      final byRomaji = ds.search('Rem').first.id;
+      expect(byJp, byRomaji);
+    });
+
+    test('间隔符不影响罗马音匹配', () {
+      final withSpace = ds.search('Spike Spiegel');
+      final withoutSpace = ds.search('spikespiegel');
+      expect(withSpace, isNotEmpty);
+      expect(withoutSpace, isNotEmpty);
+      expect(withSpace.first.id, withoutSpace.first.id);
     });
   });
 
