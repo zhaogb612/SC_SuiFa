@@ -62,6 +62,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final asyncPersons = ref.watch(personListProvider);
 
     return Scaffold(
@@ -368,6 +370,8 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Material(
       color: AppColors.surfaceSunken,
       borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -404,6 +408,8 @@ class _DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     // 选中态：品牌色实心
     // 今天：品牌色描边
     // 有生日：下方小圆点

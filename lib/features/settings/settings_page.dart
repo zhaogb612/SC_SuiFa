@@ -31,6 +31,8 @@ class SettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final dataset = ref.watch(characterDatasetProvider);
     final datasetReady = ref.watch(datasetReadyProvider);
 
@@ -144,6 +146,8 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -178,6 +182,8 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Material(
       color: AppColors.transparent,
       child: InkWell(

@@ -36,6 +36,8 @@ class MemoPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final asyncMemos = ref.watch(filteredMemosProvider);
     final filter = ref.watch(memoFilterProvider);
     final total = ref.watch(memoListProvider).asData?.value.length ?? 0;
@@ -206,6 +208,8 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Material(
       color: selected ? AppColors.primarySoft : AppColors.surfaceSunken,
       borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -246,6 +250,8 @@ class _MemoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadius.md),

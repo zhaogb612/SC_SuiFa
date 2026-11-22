@@ -93,6 +93,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -380,6 +382,8 @@ class _PrivacySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       child: Column(
@@ -420,6 +424,8 @@ class _TourPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Column(

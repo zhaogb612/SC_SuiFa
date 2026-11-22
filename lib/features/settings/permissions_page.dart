@@ -26,6 +26,8 @@ class PermissionsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final asyncStates = ref.watch(permissionStatesProvider);
 
     return Scaffold(
@@ -190,6 +192,8 @@ class _PermissionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -271,6 +275,8 @@ class _ExplanationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: Container(

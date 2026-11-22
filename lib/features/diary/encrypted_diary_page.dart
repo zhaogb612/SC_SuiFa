@@ -184,6 +184,8 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage>
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Scaffold(
       appBar: AppBar(
         leading: AppIconButton(
@@ -830,6 +832,8 @@ class _EncryptedTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final isToday = _isToday(entry.entryDate);
 
     return Padding(

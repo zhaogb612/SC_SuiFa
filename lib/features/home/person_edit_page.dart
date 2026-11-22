@@ -123,6 +123,8 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     if (_loading) {
       return Scaffold(
         appBar: AppBar(),
@@ -637,6 +639,8 @@ class _TypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.md),

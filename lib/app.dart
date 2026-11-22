@@ -111,7 +111,27 @@ class _BirthdayBookAppState extends ConsumerState<BirthdayBookApp> {
 
         return MediaQuery(
           data: mediaQuery.copyWith(textScaler: scaler),
-          child: content,
+          // ═══════════════════════════════════════════════════
+          //  强制子树随主题重建 ⚠️ 关键修复
+          // ═══════════════════════════════════════════════════
+          //
+          // 大量旧页面用 `AppColors.xxx` 静态 getter，
+          // 它们**不参与 Flutter 的依赖追踪**。
+          //
+          // 所以切换主题时 AppColors 的值虽然变了，
+          // 已渲染的页面不知道要重建——界面仍是旧配色。
+          // 用户看到「切到白天模式后，首页/日记/日历还是黑的」。
+          //
+          // 用 KeyedSubtree 把主题状态编进 Key：
+          // 主题一变 Key 就变，Flutter 销毁并重建整棵子树，
+          // 所有页面重新读取 AppColors 的当前值。
+          //
+          // 代价：重建会丢失滚动位置等临时状态。
+          // 但主题切换是低频操作，可以接受。
+          child: KeyedSubtree(
+            key: ValueKey<String>('theme-${isDark ? 'dark' : 'light'}'),
+            child: content,
+          ),
         );
       },
     );

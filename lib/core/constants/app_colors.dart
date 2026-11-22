@@ -333,6 +333,35 @@ abstract final class AppColors {
 
   /// 取当前主题配色。
   static AppPalette of(BuildContext context) => AppPalette.of(context);
+
+  /// 在页面 build 开头调用，让本 Widget 订阅主题变化。
+  ///
+  /// ═══════════════════════════════════════════════════════
+  ///  为什么需要
+  /// ═══════════════════════════════════════════════════════
+  ///
+  /// AppColors.xxx 是静态 getter，Flutter 的依赖追踪
+  /// **看不到**它读了什么。所以主题变化时这些页面不会重建。
+  ///
+  /// 调用本方法后，本 Widget 会订阅 Theme.of(context)，
+  /// 主题一变就重建，颜色自然更新。
+  ///
+  /// 用法：
+  /// `dart
+  /// Widget build(BuildContext context) {
+  ///   AppColors.watch(context);   // ← 加这一行
+  ///   return Scaffold(...);
+  /// }
+  /// `
+  ///
+  /// 注意：这依赖 [AppPalette] 挂在 ThemeData.extensions 里
+  /// （已由 AppTheme._build 完成）。
+  static void watch(BuildContext context) {
+    // 读取 ThemeExtension —— 建立依赖
+    AppPalette.of(context);
+    // 同时订阅 ThemeData 本身，确保 themeMode 切换也能触发
+    Theme.of(context);
+  }
 }
 /// 品牌渐变（浅色）。
 const LinearGradient kBrandGradient = LinearGradient(

@@ -48,6 +48,8 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final asyncPersons = ref.watch(personListWithCountdownProvider);
     final todayAsync = ref.watch(todayPersonsProvider);
 

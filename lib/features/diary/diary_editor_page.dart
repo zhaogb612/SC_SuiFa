@@ -123,6 +123,8 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final date = widget.entry?.entryDate ?? DateTime.now();
 
     return Scaffold(
@@ -553,6 +555,8 @@ class _ToolButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final color = !enabled
         ? AppColors.textDisabled
         : (active ? AppColors.primary : AppColors.textSecondary);
@@ -602,6 +606,8 @@ class _MoodPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Material(
       color: selected ? AppColors.primarySoft : AppColors.surfaceSunken,
       borderRadius: BorderRadius.circular(AppRadius.sm),

@@ -66,6 +66,8 @@ class _MemoEditorPageState extends ConsumerState<MemoEditorPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -427,6 +429,8 @@ class _ToggleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Material(
       color: active ? AppColors.primarySoft : AppColors.surfaceSunken,
       borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -497,6 +501,8 @@ class _ReminderPickerSheetState extends State<_ReminderPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,

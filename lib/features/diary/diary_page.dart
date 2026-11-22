@@ -58,6 +58,8 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final asyncEntries = ref.watch(diaryListProvider);
 
     return Scaffold(
@@ -402,6 +404,8 @@ class _DiaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final isToday = _isToday(entry.entryDate);
 
     return Padding(

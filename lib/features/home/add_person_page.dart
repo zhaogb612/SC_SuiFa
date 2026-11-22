@@ -71,6 +71,8 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final asyncOutcome = ref.watch(characterSearchProvider(_keyword));
 
     return Scaffold(
@@ -463,6 +465,8 @@ class _SuggestChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.full),
@@ -506,6 +510,8 @@ class _ResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     return Material(
       color: AppColors.transparent,
       child: InkWell(

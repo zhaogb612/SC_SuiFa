@@ -45,6 +45,8 @@ class BirthdayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 订阅主题变化，避免切换后仍显示旧配色
+    AppColors.watch(context);
     final person = item.person;
     final countdown = item.countdown;
     final isToday = countdown.isToday;
