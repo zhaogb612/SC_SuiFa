@@ -194,7 +194,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Widget _buildPrivacyActions() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           top: BorderSide(color: AppColors.hairline),
         ),

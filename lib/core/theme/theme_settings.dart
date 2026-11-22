@@ -1,4 +1,4 @@
-/// 主题模式与动态取色。
+/// 主题模式与动态取色设置。
 ///
 /// 支持三种模式：跟随系统 / 浅色 / 深色，
 /// 以及 Android 12+ 的动态取色（Material You）。
@@ -33,6 +33,7 @@ enum AppThemeMode {
 }
 
 /// 主题设置。
+@immutable
 class AppThemeSettings {
   /// 创建设置。
   const AppThemeSettings({
@@ -70,41 +71,57 @@ abstract final class ThemePrefKeys {
   static const String useDynamicColor = 'use_dynamic_color';
 }
 
+/// SharedPreferences 实例 Provider。
+///
+/// 在 `main()` 中通过 override 注入真实实例。
+/// 若未注入（测试环境等），返回 null，
+/// 主题设置退化为默认值而**不会崩溃**。
+final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) => null);
+
 /// 主题设置的 Notifier。
+///
+/// ═══════════════════════════════════════════════════════════════
+///  ⚠️ 这个 build() 曾经 throw UnimplementedError
+/// ═══════════════════════════════════════════════════════════════
+///
+/// 早期版本在 [build] 里直接抛异常，强制要求调用方 override。
+/// 结果：某次忘了注入，`app.dart` 里 watch 这个 provider
+/// 立刻崩溃，**整个应用一打开就是红屏**。
+///
+/// 现在改为：拿不到 prefs 时返回默认值。
+/// 应用照常启动，只是用默认主题。
+/// 这是「宁可降级，不要崩溃」。
 class ThemeSettingsNotifier extends Notifier<AppThemeSettings> {
-  late final SharedPreferences _prefs;
+  SharedPreferences? get _prefs => ref.read(sharedPreferencesProvider);
 
   @override
   AppThemeSettings build() {
-    // 由 main() 注入实例
-    throw UnimplementedError('必须通过 override 注入 SharedPreferences');
-  }
+    // prefs 已在 main() 里 await 好，这里是纯内存读取。
+    final prefs = ref.watch(sharedPreferencesProvider);
+    if (prefs == null) return AppThemeSettings.defaults;
 
-  /// 初始化。
-  void init(SharedPreferences prefs) {
-    _prefs = prefs;
     final modeName = prefs.getString(ThemePrefKeys.themeMode);
     final mode = AppThemeMode.values.firstWhere(
       (m) => m.name == modeName,
       orElse: () => AppThemeMode.system,
     );
-    state = AppThemeSettings(
+
+    return AppThemeSettings(
       mode: mode,
-      useDynamicColor:
-          prefs.getBool(ThemePrefKeys.useDynamicColor) ?? false,
+      useDynamicColor: prefs.getBool(ThemePrefKeys.useDynamicColor) ?? false,
     );
   }
 
   /// 设置模式。
   Future<void> setMode(AppThemeMode mode) async {
     state = state.copyWith(mode: mode);
-    await _prefs.setString(ThemePrefKeys.themeMode, mode.name);
+    await _prefs?.setString(ThemePrefKeys.themeMode, mode.name);
   }
 
   /// 设置是否使用动态颜色。
   Future<void> setUseDynamicColor(bool value) async {
     state = state.copyWith(useDynamicColor: value);
-    await _prefs.setBool(ThemePrefKeys.useDynamicColor, value);
+    await _prefs?.setBool(ThemePrefKeys.useDynamicColor, value);
   }
 }
 

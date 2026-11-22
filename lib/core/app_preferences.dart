@@ -27,15 +27,16 @@ class AppPreferences {
   /// 创建服务。
   AppPreferences(this._prefs);
 
-  final SharedPreferences _prefs;
+  /// 可为 null——未注入时所有操作降级为空操作。
+  final SharedPreferences? _prefs;
 
   /// 是否已同意隐私协议。
   bool get privacyAccepted =>
-      _prefs.getBool(AppPrefKeys.privacyAccepted) ?? false;
+      _prefs?.getBool(AppPrefKeys.privacyAccepted) ?? false;
 
   /// 是否已完成导览。
   bool get onboardingDone =>
-      _prefs.getBool(AppPrefKeys.onboardingDone) ?? false;
+      _prefs?.getBool(AppPrefKeys.onboardingDone) ?? false;
 
   /// 是否需要展示引导。
   ///
@@ -44,40 +45,52 @@ class AppPreferences {
 
   /// 标记隐私协议已同意。
   Future<void> setPrivacyAccepted() async {
-    await _prefs.setBool(AppPrefKeys.privacyAccepted, true);
+    await _prefs?.setBool(AppPrefKeys.privacyAccepted, true);
   }
 
   /// 标记导览已完成。
   Future<void> setOnboardingDone() async {
-    await _prefs.setBool(AppPrefKeys.onboardingDone, true);
+    await _prefs?.setBool(AppPrefKeys.onboardingDone, true);
   }
 
   /// 是否启用精确提醒。
   bool get exactAlarmEnabled =>
-      _prefs.getBool(AppPrefKeys.exactAlarmEnabled) ?? false;
+      _prefs?.getBool(AppPrefKeys.exactAlarmEnabled) ?? false;
 
   /// 设置精确提醒开关。
   Future<void> setExactAlarmEnabled(bool value) async {
-    await _prefs.setBool(AppPrefKeys.exactAlarmEnabled, value);
+    await _prefs?.setBool(AppPrefKeys.exactAlarmEnabled, value);
   }
 
   /// 是否已提示过通知权限。
   bool get notificationAsked =>
-      _prefs.getBool(AppPrefKeys.notificationAsked) ?? false;
+      _prefs?.getBool(AppPrefKeys.notificationAsked) ?? false;
 
   /// 标记已提示过通知权限。
   Future<void> setNotificationAsked() async {
-    await _prefs.setBool(AppPrefKeys.notificationAsked, true);
+    await _prefs?.setBool(AppPrefKeys.notificationAsked, true);
   }
 }
 
 /// 应用设置 Provider。
 ///
-/// 必须在 `main()` 中通过 override 注入已初始化的实例。
+/// ═══════════════════════════════════════════════════════════════
+///  ⚠️ 这里曾经 throw UnimplementedError
+/// ═══════════════════════════════════════════════════════════════
+///
+/// 早期版本强制要求 `main()` 注入，看起来「更严谨」。
+/// 实际后果：只要某处忘了注入，应用一启动就
+/// `ProviderException: Tried to use a provider that is in error state`
+/// ——整个界面变成红色错误框。
+///
+/// 现在改为返回一个 prefs 为 null 的降级实例：
+/// · 所有读取返回默认值（未同意隐私协议 → 显示引导）
+/// · 所有写入变成空操作
+/// · 应用正常启动，只是设置不持久化
+///
+/// 「宁可降级，不要崩溃」。
 final appPreferencesProvider = Provider<AppPreferences>((ref) {
-  throw UnimplementedError(
-    'appPreferencesProvider 必须在 main() 中注入。',
-  );
+  return AppPreferences(null);
 });
 
 /// 是否需要展示引导流程。

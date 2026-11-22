@@ -183,7 +183,7 @@ class AppShell extends StatelessWidget {
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: AppIcon(AppIcons.cake, size: 24),
             selectedIcon: AppIcon(

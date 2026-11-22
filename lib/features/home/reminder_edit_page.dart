@@ -148,7 +148,7 @@ class _ReminderEditPageState extends ConsumerState<ReminderEditPage> {
         children: [
           Row(
             children: [
-              const AppIcon(
+              AppIcon(
                 AppIcons.bell,
                 size: 14,
                 color: AppColors.textSecondary,
@@ -252,7 +252,7 @@ class _ReminderEditPageState extends ConsumerState<ReminderEditPage> {
               ListTile(
                 title: Text(d == 0 ? '生日当天' : '提前 $d 天'),
                 trailing: rule.offsetDays == d
-                    ? const AppIcon(
+                    ? AppIcon(
                         AppIcons.shield,
                         size: 18,
                         color: AppColors.primary,
@@ -377,7 +377,7 @@ class _ReminderCard extends StatelessWidget {
               InkWell(
                 onTap: onDelete,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(AppSpacing.sm),
                   child: AppIcon(
                     AppIcons.trash,
@@ -447,7 +447,7 @@ class _SettingButton extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                const AppIcon(
+                AppIcon(
                   AppIcons.chevronRight,
                   size: 12,
                   color: AppColors.textTertiary,

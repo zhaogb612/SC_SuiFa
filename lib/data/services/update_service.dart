@@ -47,8 +47,8 @@ class AppVersion {
 
   /// 当前版本。
   static const current = AppVersion(
-    version: '0.27.0',
-    buildNumber: 27,
+    version: '0.28.0',
+    buildNumber: 28,
     channel: '测试版',
   );
 }

@@ -17,6 +17,7 @@ import '../../data/services/backup_service.dart';
 import '../../data/services/update_service.dart';
 import '../../shared/widgets/app_icon.dart';
 import 'about_page.dart';
+import 'appearance_page.dart';
 import 'backup_page.dart';
 import 'dataset_page.dart';
 import 'onboarding_page_view.dart';
@@ -47,6 +48,21 @@ class SettingsPage extends ConsumerWidget {
                 AppSpacing.lg,
               ),
               child: Text('设置', style: AppTextStyles.h1),
+            ),
+
+            // ── 外观 ──────────────────────────────────────────
+            //
+            // 之前没有这个入口，用户无法切换深色模式。
+            _Section(
+              title: '外观',
+              children: [
+                _Row(
+                  iconPath: AppIcons.image,
+                  label: '主题',
+                  subtitle: '浅色 / 深色 / 跟随系统',
+                  onTap: () => _push(context, const AppearancePage()),
+                ),
+              ],
             ),
 
             _Section(

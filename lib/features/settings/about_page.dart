@@ -193,7 +193,7 @@ class AboutPage extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('MIT License'),
-        content: const SingleChildScrollView(
+        content: SingleChildScrollView(
           child: Text(
             'Copyright (c) 2026 岁笺 contributors\n\n'
             'Permission is hereby granted, free of charge, to any person '

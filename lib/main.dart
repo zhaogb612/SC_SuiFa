@@ -24,6 +24,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'app.dart';
 import 'core/app_preferences.dart';
 import 'core/providers.dart';
+import 'core/theme/theme_settings.dart';
 import 'data/services/data_health_check.dart';
 import 'data/services/reminder_service.dart';
 import 'data/database/app_database.dart';
@@ -118,6 +119,8 @@ Future<void> main() async {
             .overrideWithValue(encryptedDiaryRepository),
         secureStorageServiceProvider.overrideWithValue(secureStorage),
         appPreferencesProvider.overrideWithValue(appPreferences),
+        // 主题设置需要 prefs 才能读取已保存的模式
+        sharedPreferencesProvider.overrideWithValue(prefs),
         diaryUnlockServiceProvider.overrideWithValue(unlockService),
       ],
       child: const BirthdayBookApp(),

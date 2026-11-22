@@ -302,7 +302,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
   Widget _buildFormatToolbar() {
     return Container(
       height: 48,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceSunken,
         border: Border(top: BorderSide(color: AppColors.hairline)),
       ),
@@ -346,7 +346,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
   /// 底部工具栏。
   Widget _buildBottomBar() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.hairline)),
       ),

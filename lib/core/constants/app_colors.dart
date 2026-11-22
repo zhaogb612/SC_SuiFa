@@ -226,42 +226,83 @@ class AppPalette extends ThemeExtension<AppPalette> {
 ///
 /// **迁移中**：新代码请用 `AppPalette.of(context)`。
 /// 本类保留是为了让尚未迁移的页面继续工作。
+/// 颜色令牌（**动态**，随主题切换）。
+///
+/// ═══════════════════════════════════════════════════════════════
+///  为什么是 getter 而非 const
+/// ═══════════════════════════════════════════════════════════════
+///
+/// 这里曾经是一组 `static const` 常量，值是固定浅色。
+/// 结果深色模式下有 **200+ 处**引用仍显示浅色，
+/// 界面「一半黑一半白」——这是用户实际看到的问题。
+///
+/// 逐个页面迁移到 `AppPalette.of(context)` 工作量巨大且易错
+/// （曾尝试批量替换，把 const 上下文改坏，产生上百个错误）。
+///
+/// 现在改为 getter：读取全局变量 [_active]，
+/// 由 `BirthdayBookApp` 在每次构建时按当前主题同步。
+/// 所有旧引用**自动支持深色模式**，无需改一行业务代码。
+///
+/// 代价：不再是 const，不能用在 `const` 构造里。
 abstract final class AppColors {
-  static const Color background = Color(0xFFFBFBFD);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceSunken = Color(0xFFF2F4F8);
-  static const Color primary = Color(0xFF2B62D9);
-  static const Color primarySoft = Color(0xFFEAF0FE);
-  static const Color ink = Color(0xFF0F1A2E);
-  static const Color textPrimary = Color(0xFF1A2233);
-  static const Color textSecondary = Color(0xFF6B7789);
-  static const Color textTertiary = Color(0xFF9AA4B2);
-  static const Color textDisabled = Color(0xFFBFC6D0);
-  static const Color hairline = Color(0xFFE8ECF2);
-  static const Color danger = Color(0xFFD6423E);
-  static const Color dangerSoft = Color(0xFFFDF1F0);
-  static const Color success = Color(0xFF2E9E6B);
-  static const Color successSoft = Color(0xFFEAF7F1);
+  /// 当前生效的配色。默认浅色。
+  static AppPalette _active = AppPalette.light;
+
+  /// 由 `BirthdayBookApp` 在构建时调用，把当前主题配色同步过来。
+  static void syncFromTheme(AppPalette palette) {
+    _active = palette;
+  }
+
+  /// 当前是否为深色模式。
+  static bool get isDark => _active.isDark;
+
+  // ── 背景层级 ────────────────────────────────────────────────
+  static Color get background => _active.background;
+  static Color get surface => _active.surface;
+  static Color get surfaceSunken => _active.surfaceSunken;
+
+  // ── 品牌色 ──────────────────────────────────────────────────
+  static Color get primary => _active.primary;
+  static Color get primarySoft => _active.primarySoft;
+  static Color get ink => _active.ink;
+
+  // ── 文字 ────────────────────────────────────────────────────
+  static Color get textPrimary => _active.textPrimary;
+  static Color get textSecondary => _active.textSecondary;
+  static Color get textTertiary => _active.textTertiary;
+  static Color get textDisabled => _active.textDisabled;
+
+  // ── 分隔 ────────────────────────────────────────────────────
+  static Color get hairline => _active.hairline;
+
+  // ── 语义 ────────────────────────────────────────────────────
+  static Color get danger => _active.danger;
+  static Color get dangerSoft => _active.dangerSoft;
+  static Color get success => _active.success;
+  static Color get successSoft => _active.successSoft;
+
+  // ── 不随主题变的常量 ────────────────────────────────────────
   static const Color white = Color(0xFFFFFFFF);
   static const Color transparent = Color(0x00000000);
-  static const Color onInk = Color(0xFFFFFFFF);
-  static const Color onInkSecondary = Color(0xB3FFFFFF);
-  static const Color onInkMuted = Color(0x80FFFFFF);
 
-  // 兼容别名
-  static const Color scaffold = background;
-  static const Color primaryLight = primarySoft;
-  static const Color divider = hairline;
-  static const Color onPrimary = onInk;
-  static const Color onPrimarySecondary = onInkSecondary;
-  static const Color onPrimaryMuted = onInkMuted;
-  static const Color onPrimaryFill = Color(0x2EFFFFFF);
-  static const Color dangerLight = dangerSoft;
+  static Color get onInk => _active.onInk;
+  static Color get onInkSecondary => _active.onInkSecondary;
+  static Color get onInkMuted => _active.onInkMuted;
+
+  // ── 兼容别名 ────────────────────────────────────────────────
+  static Color get scaffold => background;
+  static Color get primaryLight => primarySoft;
+  static Color get divider => hairline;
+  static Color get onPrimary => onInk;
+  static Color get onPrimarySecondary => onInkSecondary;
+  static Color get onPrimaryMuted => onInkMuted;
+  static Color get onPrimaryFill =>
+      _active.isDark ? const Color(0x2E000000) : const Color(0x2EFFFFFF);
+  static Color get dangerLight => dangerSoft;
 
   /// 取当前主题配色。
   static AppPalette of(BuildContext context) => AppPalette.of(context);
 }
-
 /// 品牌渐变（浅色）。
 const LinearGradient kBrandGradient = LinearGradient(
   begin: Alignment.topLeft,

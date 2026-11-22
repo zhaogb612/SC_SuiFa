@@ -1,4 +1,4 @@
-﻿/// 文字样式令牌。
+/// 文字样式令牌。
 ///
 /// 颜色取自 [AppColors]（浅色模式）。
 /// 深色模式下的文字颜色由 ThemeData.textTheme 提供，
@@ -14,7 +14,7 @@ abstract final class AppTextStyles {
   // ── 展示级 ──────────────────────────────────────────────────
 
   /// 倒计时数字。42sp / 700。
-  static const TextStyle display = TextStyle(
+  static TextStyle get display => TextStyle(
     fontSize: 42,
     fontWeight: FontWeight.w700,
     height: 1.1,
@@ -24,7 +24,7 @@ abstract final class AppTextStyles {
   );
 
   /// 超大展示数字。64sp。
-  static const TextStyle displayLarge = TextStyle(
+  static TextStyle get displayLarge => TextStyle(
     fontSize: 64,
     fontWeight: FontWeight.w700,
     height: 1.0,
@@ -36,7 +36,7 @@ abstract final class AppTextStyles {
   // ── 标题级 ──────────────────────────────────────────────────
 
   /// 页面大标题。28sp / 700。
-  static const TextStyle h1 = TextStyle(
+  static TextStyle get h1 => TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w700,
     height: 1.2,
@@ -45,7 +45,7 @@ abstract final class AppTextStyles {
   );
 
   /// 区块标题。20sp / 600。
-  static const TextStyle h2 = TextStyle(
+  static TextStyle get h2 => TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w600,
     height: 1.3,
@@ -54,7 +54,7 @@ abstract final class AppTextStyles {
   );
 
   /// 卡片标题。16sp / 600。
-  static const TextStyle h3 = TextStyle(
+  static TextStyle get h3 => TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
     height: 1.35,
@@ -65,7 +65,7 @@ abstract final class AppTextStyles {
   // ── 正文级 ──────────────────────────────────────────────────
 
   /// 正文。15sp / 400，行高 1.65。
-  static const TextStyle body = TextStyle(
+  static TextStyle get body => TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
     height: 1.65,
@@ -73,7 +73,7 @@ abstract final class AppTextStyles {
   );
 
   /// 强调正文。15sp / 500。
-  static const TextStyle bodyStrong = TextStyle(
+  static TextStyle get bodyStrong => TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w500,
     height: 1.5,
@@ -81,7 +81,7 @@ abstract final class AppTextStyles {
   );
 
   /// 说明文字。13sp / 400。
-  static const TextStyle caption = TextStyle(
+  static TextStyle get caption => TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
     height: 1.55,
@@ -89,7 +89,7 @@ abstract final class AppTextStyles {
   );
 
   /// 小标签。11sp / 500，带字距。
-  static const TextStyle label = TextStyle(
+  static TextStyle get label => TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w500,
     height: 1.4,
@@ -98,7 +98,7 @@ abstract final class AppTextStyles {
   );
 
   /// 全大写小标签。
-  static const TextStyle overline = TextStyle(
+  static TextStyle get overline => TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w600,
     height: 1.4,
@@ -109,7 +109,7 @@ abstract final class AppTextStyles {
   // ── 数字级 ──────────────────────────────────────────────────
 
   /// 列表天数。18sp / 600，等宽。
-  static const TextStyle number = TextStyle(
+  static TextStyle get number => TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w600,
     height: 1.2,
@@ -119,7 +119,7 @@ abstract final class AppTextStyles {
   );
 
   /// 小号数字。
-  static const TextStyle numberSmall = TextStyle(
+  static TextStyle get numberSmall => TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w500,
     height: 1.3,

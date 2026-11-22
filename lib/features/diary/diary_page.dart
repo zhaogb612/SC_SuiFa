@@ -145,7 +145,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
 
   Widget _buildMoreMenu() {
     return PopupMenuButton<String>(
-      icon: const AppIcon(
+      icon: AppIcon(
         AppIcons.settings,
         size: 20,
         color: AppColors.textSecondary,
@@ -155,7 +155,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        side: const BorderSide(color: AppColors.hairline),
+        side: BorderSide(color: AppColors.hairline),
       ),
       onSelected: (value) {
         switch (value) {
@@ -204,7 +204,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
         onChanged: (v) => setState(() => _query = v.trim()),
         decoration: InputDecoration(
           hintText: '搜索日记',
-          prefixIcon: const Padding(
+          prefixIcon: Padding(
             padding: EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.xs),
             child: AppIcon(
               AppIcons.search,
@@ -216,7 +216,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
           suffixIcon: _query.isEmpty
               ? null
               : IconButton(
-                  icon: const AppIcon(
+                  icon: AppIcon(
                     AppIcons.plus,
                     size: 14,
                     color: AppColors.textTertiary,
