@@ -43,6 +43,9 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
   /// 防抖计时器。
   Timer? _debounce;
 
+  /// 正在加载详情的结果 id（用于显示 loading）。
+  String? _loadingDetailId;
+
   /// 输入变化：防抖 400ms 后才真正发起搜索。
   ///
   /// 为什么需要防抖：每输入一个字符就查一次的话，
@@ -245,6 +248,7 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
         return _ResultTile(
           item: item,
           isRemote: isRemote,
+          isLoading: _loadingDetailId == item.id,
           onTap: () => _addFromDataset(item),
         );
       },
@@ -321,6 +325,54 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
   }
 
   Future<void> _addFromDataset(CharacterRecordView item) async {
+    // ── 若生日未加载，先取详情 ────────────────────────────────
+    //
+    // 搜索结果为了速度只带了名字，month/day 为 0。
+    // 加入生日簿前必须补全，否则会存进一个「0 月 0 日」的坏数据。
+    var record = item;
+
+    if (record.month == 0 || record.day == 0) {
+      if (!mounted) return;
+      setState(() => _loadingDetailId = item.id);
+
+      final service = ref.read(remoteCharacterServiceProvider);
+      final full = await service.loadDetail(item.id);
+
+      if (!mounted) return;
+      setState(() => _loadingDetailId = null);
+
+      if (full == null) {
+        // 没有生日 → 明确告知，而不是静默失败
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('无法添加'),
+            content: Text(
+              '「${item.name}」在数据源里没有记录生日，'
+              '因此无法计算倒计时。\n\n'
+              '你可以手动为 TA 录入生日。',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('知道了'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  _openManualEntry(name: item.name);
+                },
+                child: const Text('手动录入'),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+
+      record = CharacterRecordView.fromRecord(full);
+    }
+
     final repo = ref.read(personRepositoryProvider);
     final now = DateTime.now();
 
@@ -328,14 +380,14 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
       Person(
         id: 0,
         kind: PersonKind.anime,
-        displayName: item.name,
-        originalName: item.originalName,
-        aliases: item.aliases,
-        avatarUrl: item.avatar,
+        displayName: record.name,
+        originalName: record.originalName,
+        aliases: record.aliases,
+        avatarUrl: record.avatar,
         source: PersonSource.manual,
-        sourceId: item.id,
-        birthMonth: item.month,
-        birthDay: item.day,
+        sourceId: record.id,
+        birthMonth: record.month,
+        birthDay: record.day,
         createdAt: now,
         updatedAt: now,
       ),
@@ -345,7 +397,7 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
     Navigator.of(context).pop();
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('已添加「${item.name}」')),
+      SnackBar(content: Text('已添加「${record.name}」')),
     );
   }
 
@@ -403,6 +455,7 @@ class _ResultTile extends StatelessWidget {
     required this.item,
     required this.onTap,
     this.isRemote = false,
+    this.isLoading = false,
   });
 
   final CharacterRecordView item;
@@ -410,6 +463,9 @@ class _ResultTile extends StatelessWidget {
 
   /// 是否来自线上数据库。
   final bool isRemote;
+
+  /// 是否正在加载详情。
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -466,7 +522,15 @@ class _ResultTile extends StatelessWidget {
                         ],
                       ],
                     ),
-                    if (item.originalName != null &&
+                    if (item.month == 0) ...[
+                      const SizedBox(height: 1),
+                      Text(
+                        '生日待加载',
+                        style: AppTextStyles.label.copyWith(
+                          color: AppColors.textDisabled,
+                        ),
+                      ),
+                    ] else if (item.originalName != null &&
                         item.originalName != item.name) ...[
                       const SizedBox(height: 1),
                       Text(

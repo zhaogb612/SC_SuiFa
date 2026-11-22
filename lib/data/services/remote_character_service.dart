@@ -46,6 +46,7 @@ class RemoteSearchResult {
     required this.source,
     this.error,
     this.notice,
+    this.needsDetail = false,
   });
 
   /// 匹配到的角色。
@@ -62,6 +63,9 @@ class RemoteSearchResult {
   /// 与 [error] 的区别：error 表示请求失败，
   /// notice 表示请求成功但结果需说明。
   final String? notice;
+
+  /// 这批结果是否还没取详情（生日未加载）。
+  final bool needsDetail;
 
   /// 是否为空。
   bool get isEmpty => records.isEmpty;
@@ -82,6 +86,12 @@ abstract interface class RemoteCharacterService {
     String keyword, {
     CharacterDataset? localDataset,
   });
+
+  /// 取单个角色的完整信息（生日、中文名、头像）。
+  ///
+  /// 返回 null 表示该角色没有生日数据，无法加入生日簿。
+  /// 这是「按需加载」的入口：用户点击某条结果时才调用。
+  Future<CharacterRecord?> loadDetail(String sourceId);
 }
 
 /// 基于 Bangumi 反代 + AniList 的实现。
@@ -186,89 +196,51 @@ class MultiSourceSearchService implements RemoteCharacterService {
         );
       }
 
-      // 搜索结果只有 id 与 name，没有生日与中文名，
-      // 需要逐个取详情。
-      //
       // ═══════════════════════════════════════════════════════
-      //  性能实测与取舍
+      //  列表立即返回，详情后台补
       // ═══════════════════════════════════════════════════════
       //
-      // 实测三种策略（搜索「雷姆」）：
-      //   · 串行 6 个详情      ≈ 4 秒
-      //   · 并发 8 个详情      ≈ 17 秒  ← 反代被打满，更慢！
-      //   · 串行 3 个详情      ≈ 2 秒   ← 采用
+      // 之前的问题：
+      //   · `take(3)` 硬限制，搜「椎名」只出 3 条，实际有更多
+      //   · 每个详情串行请求（~600ms），取 3 个就要 2 秒
+      //   · 并发反而更慢（反代被打满，实测 17 秒）
       //
-      // 个人反代承受不了高并发，请求会排队甚至超时。
-      // 所以限制在 3 个，且串行请求——总耗时可接受，
-      // 也不会给对方服务器造成压力。
+      // 现在的做法：
+      //   1. **先用搜索结果里的名字立即返回**（1 次请求，~1.4 秒）
+      //      此时 month/day 为 0，UI 显示「生日加载中」
+      //   2. 详情由调用方按需调用 [loadDetail]，或用
+      //      [enrichWithDetails] 后台渐进补齐
       //
-      // 取前 3 个足够：搜索结果已按匹配度排序，
-      // 最相关的排在最前。
+      // 这样结果数量不再受限，速度也回到单次请求的水平。
       final records = <CharacterRecord>[];
-      final withoutBirthday = <String>[];
 
-      for (final item in list.take(3)) {
+      for (final item in list) {
         final id = item['id'] as int?;
-        if (id == null) continue;
-
-        final detail = await _bgmDetail(client, id);
-        if (detail == null) continue;
-
-        final nameNative = detail['name'] as String? ?? '';
-        final nameCn = _extractChineseName(detail);
-        final images = detail['images'];
-        final avatar = images is Map ? images['large'] as String? : null;
-
-        final month = detail['birth_mon'] as int?;
-        final day = detail['birth_day'] as int?;
-
-        final validDate = month != null &&
-            day != null &&
-            month >= 1 &&
-            month <= 12 &&
-            day >= 1 &&
-            day <= _daysInMonth(month);
-
-        if (!validDate) {
-          // 记录缺生日的角色，供 UI 提示。
-          // 不能像以前那样静默丢弃——用户搜「灰原哀」时
-          // 至少要知道「这个角色存在，但没有生日数据」。
-          final label = nameCn ?? nameNative;
-          if (label.isNotEmpty) withoutBirthday.add(label);
-          continue;
-        }
+        final name = item['name'] as String?;
+        if (id == null || name == null || name.isEmpty) continue;
 
         records.add(
           CharacterRecord(
             id: 'bgm:$id',
             source: 'bgm',
             sourceId: '$id',
-            name: nameCn ?? nameNative,
-            nameCn: nameCn,
-            nameNative: nameNative,
+            name: name,
+            nameNative: name,
             nameOriginal: null,
-            month: month,
-            day: day,
-            avatar: avatar,
+            // month/day 为 0 表示「尚未加载」。
+            // 加入生日簿前必须先取详情，UI 会拦住。
+            month: 0,
+            day: 0,
+            avatar: null,
           ),
         );
-      }
-
-      // 若结果全部因缺生日被过滤，给出明确提示，
-      // 否则用户只会看到「搜不到」，不知道其实角色存在。
-      String? hint;
-      if (records.isEmpty && withoutBirthday.isNotEmpty) {
-        hint = '找到了「${withoutBirthday.first}」，'
-            '但数据源里没有记录 TA 的生日，无法加入生日簿。\n'
-            '你可以手动录入生日。';
-      } else if (withoutBirthday.isNotEmpty) {
-        hint = '另有 ${withoutBirthday.length} 个同名角色缺少生日信息，已略过。';
       }
 
       return RemoteSearchResult(
         records: records,
         source: RemoteSource.bangumi,
-        notice: hint,
+        // 标记这批结果还没取详情
+        needsDetail: true,
       );
     } catch (e) {
       return RemoteSearchResult(
@@ -426,6 +398,161 @@ class MultiSourceSearchService implements RemoteCharacterService {
         source: RemoteSource.anilist,
         error: 'AniList 请求失败：$e',
       );
+    }
+  }
+
+  // ────────────────────────────────────────────────────────────
+  //  详情（按需加载）
+  // ────────────────────────────────────────────────────────────
+
+  /// 缓存已取过的详情，避免重复请求。
+  ///
+  /// 搜索一次、点开几条、退回来再点，都不该重新拉。
+  static final Map<String, CharacterRecord?> _detailCache = {};
+
+  @override
+  Future<CharacterRecord?> loadDetail(String sourceId) async {
+    // sourceId 形如 "bgm:7043" 或 "anilist:12345"
+    final cached = _detailCache[sourceId];
+    if (cached != null) return cached;
+
+    final parts = sourceId.split(':');
+    if (parts.length != 2) return null;
+
+    final source = parts[0];
+    final id = int.tryParse(parts[1]);
+    if (id == null) return null;
+
+    final client = _client ?? HttpClient();
+    client.connectionTimeout = _timeout;
+
+    try {
+      if (source == 'bgm') {
+        final record = await _bgmFullRecord(client, id);
+        _detailCache[sourceId] = record;
+        return record;
+      }
+      if (source == 'anilist') {
+        final record = await _anilistFullRecord(client, id);
+        _detailCache[sourceId] = record;
+        return record;
+      }
+      return null;
+    } finally {
+      if (_client == null) client.close(force: true);
+    }
+  }
+
+  /// 取 Bangumi 角色的完整信息。
+  Future<CharacterRecord?> _bgmFullRecord(
+    HttpClient client,
+    int id,
+  ) async {
+    final detail = await _bgmDetail(client, id);
+    if (detail == null) return null;
+
+    final month = detail['birth_mon'] as int?;
+    final day = detail['birth_day'] as int?;
+
+    final validDate = month != null &&
+        day != null &&
+        month >= 1 &&
+        month <= 12 &&
+        day >= 1 &&
+        day <= _daysInMonth(month);
+
+    // 没有合法生日 → 无法加入生日簿，返回 null。
+    // 调用方据此提示「角色存在但缺生日」。
+    if (!validDate) return null;
+
+    final nameNative = detail['name'] as String? ?? '';
+    final nameCn = _extractChineseName(detail);
+    final images = detail['images'];
+    final avatar = images is Map ? images['large'] as String? : null;
+
+    return CharacterRecord(
+      id: 'bgm:$id',
+      source: 'bgm',
+      sourceId: '$id',
+      name: nameCn ?? nameNative,
+      nameCn: nameCn,
+      nameNative: nameNative,
+      nameOriginal: null,
+      month: month,
+      day: day,
+      avatar: avatar,
+    );
+  }
+
+  /// 取 AniList 角色的完整信息。
+  Future<CharacterRecord?> _anilistFullRecord(
+    HttpClient client,
+    int id,
+  ) async {
+    try {
+      const gql = r'''
+        query ($id: Int) {
+          Character(id: $id) {
+            id
+            name { full native alternative }
+            dateOfBirth { month day }
+            image { large }
+          }
+        }
+      ''';
+
+      final body = utf8.encode(jsonEncode({
+        'query': gql,
+        'variables': {'id': id},
+      }));
+
+      final req = await client
+          .postUrl(Uri.parse('https://graphql.anilist.co'))
+          .timeout(_timeout);
+      req.headers
+        ..set('Accept', 'application/json')
+        ..set('User-Agent', 'sui-jian/1.0');
+      req.headers.contentType =
+          ContentType('application', 'json', charset: 'utf-8');
+      req.contentLength = body.length;
+      req.add(body);
+
+      final resp = await req.close().timeout(_timeout);
+      if (resp.statusCode != 200) {
+        await resp.drain<void>();
+        return null;
+      }
+
+      final text = await resp.transform(utf8.decoder).join();
+      final json = jsonDecode(text) as Map<String, dynamic>;
+      final c = json['data']?['Character'] as Map<String, dynamic>?;
+      if (c == null) return null;
+
+      final dob = c['dateOfBirth'];
+      if (dob == null) return null;
+      final month = dob['month'] as int?;
+      final day = dob['day'] as int?;
+      if (month == null || day == null) return null;
+      if (month < 1 || month > 12) return null;
+      if (day < 1 || day > _daysInMonth(month)) return null;
+
+      final names = c['name'];
+      final full = names['full'] as String?;
+      final native = names['native'] as String?;
+
+      return CharacterRecord(
+        id: 'anilist:$id',
+        source: 'anilist',
+        sourceId: '$id',
+        name: full ?? native ?? '',
+        nameNative: native,
+        nameOriginal: full,
+        month: month,
+        day: day,
+        avatar: c['image']?['large'] as String?,
+      );
+    } catch (_) {
+      return null;
     }
   }
 

@@ -9,6 +9,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/person_repository.dart';
+import '../data/services/avatar_service.dart';
 import '../data/services/character_dataset.dart';
 
 /// 人物仓储 Provider。
@@ -57,4 +58,8 @@ final characterDatasetFutureProvider =
 final datasetReadyProvider = Provider<bool>((ref) {
   final async = ref.watch(characterDatasetFutureProvider);
   return async.hasValue && !async.isLoading;
+});
+/// 头像选择与存储服务。
+final avatarServiceProvider = Provider<AvatarService>((ref) {
+  return AvatarService();
 });

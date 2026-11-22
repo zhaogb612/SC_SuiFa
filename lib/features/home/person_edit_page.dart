@@ -7,6 +7,8 @@
 /// 设计依据 `docs/01-产品需求.md` 的场景 B。
 library;
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +17,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/utils/birthday_calculator.dart';
 import '../../core/providers.dart';
+import '../../data/services/avatar_service.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../domain/models/person.dart';
 import '../../shared/widgets/app_icon.dart';
@@ -52,6 +55,15 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
   int _month = 1;
   int _day = 1;
   int? _year;
+
+  /// 当前选中的头像路径（本地文件）。
+  String? _avatarPath;
+
+  /// 进入编辑页时的原始头像路径（用于判断是否需要清理旧文件）。
+  String? _originalAvatarPath;
+
+  /// 是否正在处理（选图、保存等）。
+  bool _busy = false;
   bool _isAnime = false;
   bool _loading = true;
   Person? _existing;
@@ -83,6 +95,8 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
         _month = person.birthMonth;
         _day = person.birthDay;
         _year = person.birthYear;
+        _avatarPath = person.avatarPath;
+        _originalAvatarPath = person.avatarPath;
         _isAnime = person.kind == PersonKind.anime;
       }
       _loading = false;
@@ -137,6 +151,8 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
         children: [
           _buildTypeSelector(),
           const SizedBox(height: AppSpacing.xl),
+          _buildAvatarPicker(),
+          const SizedBox(height: AppSpacing.lg),
           _buildNameField(),
           const SizedBox(height: AppSpacing.lg),
           _buildBirthdayPicker(),
@@ -151,6 +167,158 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
         ],
       ),
     );
+  }
+
+  /// 头像选择。
+  ///
+  /// 支持相册选图、拍照、移除三种操作。
+  /// 图片会复制到应用私有目录，数据库只存路径。
+  Widget _buildAvatarPicker() {
+    final hasAvatar = _avatarPath != null && _avatarPath!.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('头像', style: AppTextStyles.caption),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            // 头像预览
+            GestureDetector(
+              onTap: _pickAvatar,
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSunken,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  image: hasAvatar
+                      ? DecorationImage(
+                          image: FileImage(File(_avatarPath!)),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
+                ),
+                child: hasAvatar
+                    ? null
+                    : Center(
+                        child: AppIcon(
+                          AppIcons.camera,
+                          size: 22,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: _pickAvatar,
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          hasAvatar ? '更换' : '选择照片',
+                          style: AppTextStyles.bodyStrong.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      if (hasAvatar) ...[
+                        const SizedBox(width: AppSpacing.md),
+                        TextButton(
+                          onPressed: _removeAvatar,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            '移除',
+                            style: AppTextStyles.bodyStrong.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  Text(
+                    hasAvatar
+                        ? '点击可更换'
+                        : '不设置也可以，会显示名字首字',
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// 选择头像（相册或拍照）。
+  Future<void> _pickAvatar() async {
+    final source = await showModalBottomSheet<AvatarSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: AppIcon(AppIcons.image, size: 20),
+              title: const Text('从相册选择'),
+              onTap: () => Navigator.of(context).pop(AvatarSource.gallery),
+            ),
+            ListTile(
+              leading: AppIcon(AppIcons.camera, size: 20),
+              title: const Text('拍照'),
+              onTap: () => Navigator.of(context).pop(AvatarSource.camera),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+        ),
+      ),
+    );
+
+    if (source == null || !mounted) return;
+
+    setState(() => _busy = true);
+    final path = await ref.read(avatarServiceProvider).pickAndSave(source);
+    if (!mounted) return;
+
+    setState(() {
+      _busy = false;
+      if (path != null) _avatarPath = path;
+    });
+
+    if (path == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('未选择头像')),
+      );
+    }
+  }
+
+  /// 移除头像。
+  Future<void> _removeAvatar() async {
+    final old = _avatarPath;
+    setState(() => _avatarPath = null);
+    // 只删本次会话新选的临时文件；
+    // 已保存到人物记录里的旧头像等保存时再清理，
+    // 否则用户后悔就找不回来了。
+    if (old != null && old != _originalAvatarPath) {
+      await ref.read(avatarServiceProvider).delete(old);
+    }
   }
 
   Widget _buildTypeSelector() {
@@ -367,6 +535,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
           birthMonth: _month,
           birthDay: _day,
           birthYear: _year,
+          avatarPath: _avatarPath,
           kind: _isAnime ? PersonKind.anime : PersonKind.real,
           updatedAt: now,
         ),
@@ -382,6 +551,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
           birthMonth: _month,
           birthDay: _day,
           birthYear: _year,
+          avatarPath: _avatarPath,
           source: PersonSource.manual,
           createdAt: now,
           updatedAt: now,

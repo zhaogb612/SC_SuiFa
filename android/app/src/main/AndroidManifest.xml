@@ -23,6 +23,13 @@
 
     <!-- 生物识别（加密日记解锁） -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!--
+      USE_FINGERPRINT 是 Android 9 以下的旧权限。
+      虽然 minSdk 是 26（Android 8.0），但仍需声明：
+      部分国产 ROM（含荣耀/华为）在缺少该权限时
+      不会把指纹能力上报给应用，导致 canCheckBiometrics 返回 false。
+    -->
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
 
     <!-- 开机自启：重启后恢复提醒排程。
          拒绝后提醒会在下次打开 App 时恢复，不影响其他功能。 -->

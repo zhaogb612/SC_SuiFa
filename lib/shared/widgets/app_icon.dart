@@ -90,6 +90,9 @@ abstract final class AppIcons {
   /// 图片（头像）。
   static const String image = '$_base/image.svg';
 
+  /// 相机（拍照设置头像）。
+  static const String camera = '$_base/camera.svg';
+
   /// 分享。
   static const String share = '$_base/share.svg';
 }
