@@ -226,6 +226,138 @@ class BackupService {
     );
   }
 
+  /// 从 JSON 文本导入（供系统文件选择器使用）。
+  ///
+  /// 与 [import] 的区别：那个接收文件路径，本方法接收已读出的文本。
+  /// 用文本可以避开 SAF 返回的 content:// URI 无法直接读文件的问题。
+  Future<RestoreResult> importFromJson(String jsonText) async {
+    final Map<String, dynamic> json;
+    try {
+      json = jsonDecode(jsonText) as Map<String, dynamic>;
+    } catch (e) {
+      throw const BackupException('文件格式不正确，无法解析');
+    }
+
+    // 校验是不是本应用的备份
+    if (json['app'] != 'sui-jian') {
+      throw const BackupException(
+        '这不是岁笺的备份文件。请选择导出的 .json 备份。',
+      );
+    }
+
+    final version = json['formatVersion'] as int?;
+    if (version == null) {
+      throw const BackupException('缺少格式版本信息');
+    }
+    if (version > kBackupFormatVersion) {
+      throw const BackupException('备份文件来自更新版本的应用，请先升级');
+    }
+
+    final personsJson = json['persons'] as List? ?? [];
+    final diariesJson = json['diaries'] as List? ?? [];
+    final rulesJson = json['reminderRules'] as Map<String, dynamic>? ?? {};
+
+    // 载入现有数据用于去重
+    final existing = await _personRepo.watchAll().first;
+    final existingKeys = existing
+        .map((p) => '${p.displayName}|${p.birthMonth}|${p.birthDay}')
+        .toSet();
+
+    final idMap = <int, int>{}; // 旧 ID → 新 ID
+    var importedPersons = 0;
+    var skippedInvalid = 0;
+
+    for (final pj in personsJson) {
+      final p = _personFromJson(pj as Map<String, dynamic>);
+
+      // ═══════════════════════════════════════════════════════
+      //  校验生日合法性
+      // ═══════════════════════════════════════════════════════
+      //
+      // 备份里可能含有 month=0 / day=0 的坏数据——
+      // 这些来自早期版本的「搜索结果占位值」被误存。
+      // 直接跳过，不要让坏数据继续传播。
+      if (p.birthMonth < 1 ||
+          p.birthMonth > 12 ||
+          p.birthDay < 1 ||
+          p.birthDay > _daysInMonth(p.birthMonth)) {
+        skippedInvalid++;
+        continue;
+      }
+
+      final key = '${p.displayName}|${p.birthMonth}|${p.birthDay}';
+      if (existingKeys.contains(key)) continue;
+
+      final oldId = p.id;
+      final newId = await _personRepo.create(p);
+      idMap[oldId] = newId;
+      importedPersons++;
+      existingKeys.add(key);
+    }
+
+    // 恢复提醒规则（映射到新 ID）
+    for (final entry in rulesJson.entries) {
+      final oldPersonId = int.tryParse(entry.key);
+      if (oldPersonId == null) continue;
+      final newPersonId = idMap[oldPersonId];
+      if (newPersonId == null) continue;
+
+      for (final rj in entry.value as List) {
+        final rule = _ruleFromJson(rj as Map<String, dynamic>);
+        await _personRepo.addRule(
+          ReminderRule(
+            id: 0,
+            personId: newPersonId,
+            offsetDays: rule.offsetDays,
+            minuteOfDay: rule.minuteOfDay,
+            enabled: rule.enabled,
+          ),
+        );
+      }
+    }
+
+    // 恢复日记（按内容去重）
+    final existingDiaries = await _diaryRepo.watchAll().first;
+    final diaryKeys = existingDiaries
+        .map((d) => '${d.entryDate.toIso8601String()}|${d.content}')
+        .toSet();
+
+    var importedDiaries = 0;
+    for (final dj in diariesJson) {
+      final d = _diaryFromJson(dj as Map<String, dynamic>);
+      final key = '${d.entryDate.toIso8601String()}|${d.content}';
+      if (diaryKeys.contains(key)) continue;
+
+      await _diaryRepo.create(d);
+      importedDiaries++;
+      diaryKeys.add(key);
+    }
+
+    return RestoreResult(
+      personCount: importedPersons,
+      diaryCount: importedDiaries,
+      warning: _buildWarning(version, skippedInvalid),
+    );
+  }
+
+  static String? _buildWarning(int version, int skippedInvalid) {
+    final parts = <String>[];
+    if (version < kBackupFormatVersion) {
+      parts.add('备份文件来自旧版本，部分字段可能缺失');
+    }
+    if (skippedInvalid > 0) {
+      parts.add('有 $skippedInvalid 条记录的生日无效，已跳过');
+    }
+    return parts.isEmpty ? null : parts.join('；');
+  }
+
+  /// 某月的天数（闰年按 29 天算）。
+  static int _daysInMonth(int month) {
+    const days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (month < 1 || month > 12) return 0;
+    return days[month - 1];
+  }
+
   /// 从 JSON 文件导入。
   ///
   /// **默认采用「合并」策略**：已存在的人物（按名字+生日判断）会跳过，

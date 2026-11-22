@@ -24,6 +24,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'app.dart';
 import 'core/app_preferences.dart';
 import 'core/providers.dart';
+import 'data/services/data_health_check.dart';
 import 'data/database/app_database.dart';
 import 'data/database/encrypted_database.dart';
 import 'data/repositories/diary_unlock_service.dart';
@@ -62,6 +63,13 @@ Future<void> main() async {
   // ── 数据库 ────────────────────────────────────────────────
   // 用 LazyDatabase 打开，构造时不碰磁盘，首次查询才真正连接。
   final database = AppDatabase();
+
+  // ── 数据自检 ──────────────────────────────────────────────
+  // 清理历史遗留的非法生日记录（如「0 月 0 日」）。
+  // 放在 runApp 之后异步执行，不拖慢启动。
+  //
+  // 早期版本因为搜索结果用 month=0 占位、补详情失败后直接入库，
+  // 产生了这类坏数据。现在除了堵住入口，还要清理存量。
 
   // ── 应用设置 ──────────────────────────────────────────────
   // SharedPreferences 要读一个 XML 文件，有几十毫秒开销，
@@ -129,6 +137,21 @@ Future<void> main() async {
   //  本次不会排程——但下次启动会补上。
   // ═══════════════════════════════════════════════════════════
   unawaited(_initReminders(database, personRepository));
+
+  // 数据自检：清理历史遗留的非法生日记录。
+  // 与提醒初始化一样放在首帧之后，不阻塞启动。
+  unawaited(
+    DataHealthCheck(repository: personRepository)
+        .cleanupInvalidBirthdays()
+        .then((result) {
+      if (result.hasCleanup) {
+        debugPrint(
+          '已清理 ${result.removedCount} 条非法记录：'
+          '${result.removedNames.join("、")}',
+        );
+      }
+    }),
+  );
 }
 
 /// 初始化提醒系统并重建排程。

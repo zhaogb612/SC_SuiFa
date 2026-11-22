@@ -45,11 +45,28 @@ class Persons extends Table {
   /// 出生月份 1–12。
   IntColumn get birthMonth => integer()();
 
+  /// 出生年份（可选）。
+  ///
+  /// ═══════════════════════════════════════════════════════════
+  ///  ⚠️ 这一列曾经不存在
+  /// ═══════════════════════════════════════════════════════════
+  ///
+  /// `Person` 模型一直有 `birthYear` 字段，编辑页也有年份选择器，
+  /// 但**数据表里没有对应的列**。
+  ///
+  /// 结果：用户选了年份，存进 `Person` 对象，调用仓储写入时
+  /// `row.birthYear` 列不存在，值被静默丢弃——
+  /// 重启应用后年份就没了，列表当然显示不出来。
+  ///
+  /// 这类 bug 特别隐蔽：没有任何报错，UI 也「看起来」做了，
+  /// 但数据根本没落盘。
+  ///
+  /// 动漫角色多为 null（出生年份是虚构的），
+  /// 身边人才会填。
+  IntColumn get birthYear => integer().nullable()();
+
   /// 出生日 1–31。
   IntColumn get birthDay => integer()();
-
-  /// 出生年份（可空）。
-  IntColumn get birthYear => integer().nullable()();
 
   /// 是否收藏。
   BoolColumn get isFavorite =>

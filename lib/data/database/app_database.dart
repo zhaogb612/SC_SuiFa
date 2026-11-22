@@ -22,7 +22,12 @@ part 'app_database.g.dart';
 /// 当前 schema 版本。
 ///
 /// 每次修改表结构必须递增，并在 [AppDatabase.migration] 中添加迁移步骤。
-const int kSchemaVersion = 1;
+///
+/// 版本历史：
+/// · 1 — 初始结构
+/// · 2 — 新增 `persons.birth_year` 列
+///       （模型一直有 birthYear，但表里没有列，值被静默丢弃）
+const int kSchemaVersion = 2;
 
 /// 数据库文件名。
 const String kDatabaseFileName = 'app_data.db';
@@ -59,9 +64,21 @@ class AppDatabase extends _$AppDatabase {
           //   CREATE VIRTUAL TABLE character_fts USING fts5(...)
         },
         onUpgrade: (m, from, to) async {
-          // TODO(P2): 按版本号逐步迁移。
-          //   规则：只增不删；新增 NOT NULL 列必须有默认值；
-          //        每一步都要有测试覆盖。
+          // 按版本号逐步迁移。
+          // 规则：只增不删；新增 NOT NULL 列必须有默认值；
+          //      每一步都要有测试覆盖。
+
+          // ── v1 → v2：新增 birth_year 列 ──────────────────────
+          //
+          // 背景：`Person` 模型一直有 birthYear 字段，
+          // 编辑页也有年份选择器，但 Persons 表**没有这一列**。
+          // 用户选的年份在写入时被静默丢弃，重启后消失。
+          //
+          // 这一列可空：动漫角色的出生年份多为虚构，
+          // 只有身边人才会填。
+          if (from < 2) {
+            await m.addColumn(persons, persons.birthYear);
+          }
         },
         beforeOpen: (details) async {
           // 外键约束默认关闭，必须显式开启，

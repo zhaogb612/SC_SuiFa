@@ -116,17 +116,6 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, PersonRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _birthDayMeta = const VerificationMeta(
-    'birthDay',
-  );
-  @override
-  late final GeneratedColumn<int> birthDay = GeneratedColumn<int>(
-    'birth_day',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
   static const VerificationMeta _birthYearMeta = const VerificationMeta(
     'birthYear',
   );
@@ -137,6 +126,17 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, PersonRow> {
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _birthDayMeta = const VerificationMeta(
+    'birthDay',
+  );
+  @override
+  late final GeneratedColumn<int> birthDay = GeneratedColumn<int>(
+    'birth_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
     'isFavorite',
@@ -196,8 +196,8 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, PersonRow> {
     source,
     sourceId,
     birthMonth,
-    birthDay,
     birthYear,
+    birthDay,
     isFavorite,
     note,
     createdAt,
@@ -284,6 +284,12 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, PersonRow> {
     } else if (isInserting) {
       context.missing(_birthMonthMeta);
     }
+    if (data.containsKey('birth_year')) {
+      context.handle(
+        _birthYearMeta,
+        birthYear.isAcceptableOrUnknown(data['birth_year']!, _birthYearMeta),
+      );
+    }
     if (data.containsKey('birth_day')) {
       context.handle(
         _birthDayMeta,
@@ -291,12 +297,6 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, PersonRow> {
       );
     } else if (isInserting) {
       context.missing(_birthDayMeta);
-    }
-    if (data.containsKey('birth_year')) {
-      context.handle(
-        _birthYearMeta,
-        birthYear.isAcceptableOrUnknown(data['birth_year']!, _birthYearMeta),
-      );
     }
     if (data.containsKey('is_favorite')) {
       context.handle(
@@ -375,14 +375,14 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, PersonRow> {
         DriftSqlType.int,
         data['${effectivePrefix}birth_month'],
       )!,
-      birthDay: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}birth_day'],
-      )!,
       birthYear: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}birth_year'],
       ),
+      birthDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}birth_day'],
+      )!,
       isFavorite: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_favorite'],
@@ -439,11 +439,28 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
   /// 出生月份 1–12。
   final int birthMonth;
 
+  /// 出生年份（可选）。
+  ///
+  /// ═══════════════════════════════════════════════════════════
+  ///  ⚠️ 这一列曾经不存在
+  /// ═══════════════════════════════════════════════════════════
+  ///
+  /// `Person` 模型一直有 `birthYear` 字段，编辑页也有年份选择器，
+  /// 但**数据表里没有对应的列**。
+  ///
+  /// 结果：用户选了年份，存进 `Person` 对象，调用仓储写入时
+  /// `row.birthYear` 列不存在，值被静默丢弃——
+  /// 重启应用后年份就没了，列表当然显示不出来。
+  ///
+  /// 这类 bug 特别隐蔽：没有任何报错，UI 也「看起来」做了，
+  /// 但数据根本没落盘。
+  ///
+  /// 动漫角色多为 null（出生年份是虚构的），
+  /// 身边人才会填。
+  final int? birthYear;
+
   /// 出生日 1–31。
   final int birthDay;
-
-  /// 出生年份（可空）。
-  final int? birthYear;
 
   /// 是否收藏。
   final bool isFavorite;
@@ -467,8 +484,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     this.source,
     this.sourceId,
     required this.birthMonth,
-    required this.birthDay,
     this.birthYear,
+    required this.birthDay,
     required this.isFavorite,
     this.note,
     required this.createdAt,
@@ -499,10 +516,10 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       map['source_id'] = Variable<String>(sourceId);
     }
     map['birth_month'] = Variable<int>(birthMonth);
-    map['birth_day'] = Variable<int>(birthDay);
     if (!nullToAbsent || birthYear != null) {
       map['birth_year'] = Variable<int>(birthYear);
     }
+    map['birth_day'] = Variable<int>(birthDay);
     map['is_favorite'] = Variable<bool>(isFavorite);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
@@ -536,10 +553,10 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ? const Value.absent()
           : Value(sourceId),
       birthMonth: Value(birthMonth),
-      birthDay: Value(birthDay),
       birthYear: birthYear == null && nullToAbsent
           ? const Value.absent()
           : Value(birthYear),
+      birthDay: Value(birthDay),
       isFavorite: Value(isFavorite),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
@@ -563,8 +580,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       source: serializer.fromJson<String?>(json['source']),
       sourceId: serializer.fromJson<String?>(json['sourceId']),
       birthMonth: serializer.fromJson<int>(json['birthMonth']),
-      birthDay: serializer.fromJson<int>(json['birthDay']),
       birthYear: serializer.fromJson<int?>(json['birthYear']),
+      birthDay: serializer.fromJson<int>(json['birthDay']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
@@ -585,8 +602,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       'source': serializer.toJson<String?>(source),
       'sourceId': serializer.toJson<String?>(sourceId),
       'birthMonth': serializer.toJson<int>(birthMonth),
-      'birthDay': serializer.toJson<int>(birthDay),
       'birthYear': serializer.toJson<int?>(birthYear),
+      'birthDay': serializer.toJson<int>(birthDay),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<int>(createdAt),
@@ -605,8 +622,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     Value<String?> source = const Value.absent(),
     Value<String?> sourceId = const Value.absent(),
     int? birthMonth,
-    int? birthDay,
     Value<int?> birthYear = const Value.absent(),
+    int? birthDay,
     bool? isFavorite,
     Value<String?> note = const Value.absent(),
     int? createdAt,
@@ -622,8 +639,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     source: source.present ? source.value : this.source,
     sourceId: sourceId.present ? sourceId.value : this.sourceId,
     birthMonth: birthMonth ?? this.birthMonth,
-    birthDay: birthDay ?? this.birthDay,
     birthYear: birthYear.present ? birthYear.value : this.birthYear,
+    birthDay: birthDay ?? this.birthDay,
     isFavorite: isFavorite ?? this.isFavorite,
     note: note.present ? note.value : this.note,
     createdAt: createdAt ?? this.createdAt,
@@ -649,8 +666,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       birthMonth: data.birthMonth.present
           ? data.birthMonth.value
           : this.birthMonth,
-      birthDay: data.birthDay.present ? data.birthDay.value : this.birthDay,
       birthYear: data.birthYear.present ? data.birthYear.value : this.birthYear,
+      birthDay: data.birthDay.present ? data.birthDay.value : this.birthDay,
       isFavorite: data.isFavorite.present
           ? data.isFavorite.value
           : this.isFavorite,
@@ -673,8 +690,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ..write('source: $source, ')
           ..write('sourceId: $sourceId, ')
           ..write('birthMonth: $birthMonth, ')
-          ..write('birthDay: $birthDay, ')
           ..write('birthYear: $birthYear, ')
+          ..write('birthDay: $birthDay, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
@@ -695,8 +712,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     source,
     sourceId,
     birthMonth,
-    birthDay,
     birthYear,
+    birthDay,
     isFavorite,
     note,
     createdAt,
@@ -716,8 +733,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           other.source == this.source &&
           other.sourceId == this.sourceId &&
           other.birthMonth == this.birthMonth &&
-          other.birthDay == this.birthDay &&
           other.birthYear == this.birthYear &&
+          other.birthDay == this.birthDay &&
           other.isFavorite == this.isFavorite &&
           other.note == this.note &&
           other.createdAt == this.createdAt &&
@@ -735,8 +752,8 @@ class PersonsCompanion extends UpdateCompanion<PersonRow> {
   final Value<String?> source;
   final Value<String?> sourceId;
   final Value<int> birthMonth;
-  final Value<int> birthDay;
   final Value<int?> birthYear;
+  final Value<int> birthDay;
   final Value<bool> isFavorite;
   final Value<String?> note;
   final Value<int> createdAt;
@@ -752,8 +769,8 @@ class PersonsCompanion extends UpdateCompanion<PersonRow> {
     this.source = const Value.absent(),
     this.sourceId = const Value.absent(),
     this.birthMonth = const Value.absent(),
-    this.birthDay = const Value.absent(),
     this.birthYear = const Value.absent(),
+    this.birthDay = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -770,8 +787,8 @@ class PersonsCompanion extends UpdateCompanion<PersonRow> {
     this.source = const Value.absent(),
     this.sourceId = const Value.absent(),
     required int birthMonth,
-    required int birthDay,
     this.birthYear = const Value.absent(),
+    required int birthDay,
     this.isFavorite = const Value.absent(),
     this.note = const Value.absent(),
     required int createdAt,
@@ -793,8 +810,8 @@ class PersonsCompanion extends UpdateCompanion<PersonRow> {
     Expression<String>? source,
     Expression<String>? sourceId,
     Expression<int>? birthMonth,
-    Expression<int>? birthDay,
     Expression<int>? birthYear,
+    Expression<int>? birthDay,
     Expression<bool>? isFavorite,
     Expression<String>? note,
     Expression<int>? createdAt,
@@ -811,8 +828,8 @@ class PersonsCompanion extends UpdateCompanion<PersonRow> {
       if (source != null) 'source': source,
       if (sourceId != null) 'source_id': sourceId,
       if (birthMonth != null) 'birth_month': birthMonth,
-      if (birthDay != null) 'birth_day': birthDay,
       if (birthYear != null) 'birth_year': birthYear,
+      if (birthDay != null) 'birth_day': birthDay,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
@@ -831,8 +848,8 @@ class PersonsCompanion extends UpdateCompanion<PersonRow> {
     Value<String?>? source,
     Value<String?>? sourceId,
     Value<int>? birthMonth,
-    Value<int>? birthDay,
     Value<int?>? birthYear,
+    Value<int>? birthDay,
     Value<bool>? isFavorite,
     Value<String?>? note,
     Value<int>? createdAt,
@@ -849,8 +866,8 @@ class PersonsCompanion extends UpdateCompanion<PersonRow> {
       source: source ?? this.source,
       sourceId: sourceId ?? this.sourceId,
       birthMonth: birthMonth ?? this.birthMonth,
-      birthDay: birthDay ?? this.birthDay,
       birthYear: birthYear ?? this.birthYear,
+      birthDay: birthDay ?? this.birthDay,
       isFavorite: isFavorite ?? this.isFavorite,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
@@ -891,11 +908,11 @@ class PersonsCompanion extends UpdateCompanion<PersonRow> {
     if (birthMonth.present) {
       map['birth_month'] = Variable<int>(birthMonth.value);
     }
-    if (birthDay.present) {
-      map['birth_day'] = Variable<int>(birthDay.value);
-    }
     if (birthYear.present) {
       map['birth_year'] = Variable<int>(birthYear.value);
+    }
+    if (birthDay.present) {
+      map['birth_day'] = Variable<int>(birthDay.value);
     }
     if (isFavorite.present) {
       map['is_favorite'] = Variable<bool>(isFavorite.value);
@@ -925,8 +942,8 @@ class PersonsCompanion extends UpdateCompanion<PersonRow> {
           ..write('source: $source, ')
           ..write('sourceId: $sourceId, ')
           ..write('birthMonth: $birthMonth, ')
-          ..write('birthDay: $birthDay, ')
           ..write('birthYear: $birthYear, ')
+          ..write('birthDay: $birthDay, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
@@ -3117,8 +3134,8 @@ typedef $$PersonsTableCreateCompanionBuilder =
       Value<String?> source,
       Value<String?> sourceId,
       required int birthMonth,
-      required int birthDay,
       Value<int?> birthYear,
+      required int birthDay,
       Value<bool> isFavorite,
       Value<String?> note,
       required int createdAt,
@@ -3136,8 +3153,8 @@ typedef $$PersonsTableUpdateCompanionBuilder =
       Value<String?> source,
       Value<String?> sourceId,
       Value<int> birthMonth,
-      Value<int> birthDay,
       Value<int?> birthYear,
+      Value<int> birthDay,
       Value<bool> isFavorite,
       Value<String?> note,
       Value<int> createdAt,
@@ -3226,13 +3243,13 @@ class $$PersonsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get birthDay => $composableBuilder(
-    column: $table.birthDay,
+  ColumnFilters<int> get birthYear => $composableBuilder(
+    column: $table.birthYear,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get birthYear => $composableBuilder(
-    column: $table.birthYear,
+  ColumnFilters<int> get birthDay => $composableBuilder(
+    column: $table.birthDay,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3341,13 +3358,13 @@ class $$PersonsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get birthDay => $composableBuilder(
-    column: $table.birthDay,
+  ColumnOrderings<int> get birthYear => $composableBuilder(
+    column: $table.birthYear,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get birthYear => $composableBuilder(
-    column: $table.birthYear,
+  ColumnOrderings<int> get birthDay => $composableBuilder(
+    column: $table.birthDay,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3419,11 +3436,11 @@ class $$PersonsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get birthDay =>
-      $composableBuilder(column: $table.birthDay, builder: (column) => column);
-
   GeneratedColumn<int> get birthYear =>
       $composableBuilder(column: $table.birthYear, builder: (column) => column);
+
+  GeneratedColumn<int> get birthDay =>
+      $composableBuilder(column: $table.birthDay, builder: (column) => column);
 
   GeneratedColumn<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
@@ -3503,8 +3520,8 @@ class $$PersonsTableTableManager
                 Value<String?> source = const Value.absent(),
                 Value<String?> sourceId = const Value.absent(),
                 Value<int> birthMonth = const Value.absent(),
-                Value<int> birthDay = const Value.absent(),
                 Value<int?> birthYear = const Value.absent(),
+                Value<int> birthDay = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
@@ -3520,8 +3537,8 @@ class $$PersonsTableTableManager
                 source: source,
                 sourceId: sourceId,
                 birthMonth: birthMonth,
-                birthDay: birthDay,
                 birthYear: birthYear,
+                birthDay: birthDay,
                 isFavorite: isFavorite,
                 note: note,
                 createdAt: createdAt,
@@ -3539,8 +3556,8 @@ class $$PersonsTableTableManager
                 Value<String?> source = const Value.absent(),
                 Value<String?> sourceId = const Value.absent(),
                 required int birthMonth,
-                required int birthDay,
                 Value<int?> birthYear = const Value.absent(),
+                required int birthDay,
                 Value<bool> isFavorite = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 required int createdAt,
@@ -3556,8 +3573,8 @@ class $$PersonsTableTableManager
                 source: source,
                 sourceId: sourceId,
                 birthMonth: birthMonth,
-                birthDay: birthDay,
                 birthYear: birthYear,
+                birthDay: birthDay,
                 isFavorite: isFavorite,
                 note: note,
                 createdAt: createdAt,

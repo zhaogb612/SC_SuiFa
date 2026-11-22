@@ -373,6 +373,40 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
       record = CharacterRecordView.fromRecord(full);
     }
 
+    // ── 最终防御：生日必须合法 ────────────────────────────────
+    //
+    // 即使前面所有补全逻辑都失败，也绝不能把 0 月 0 日存进数据库。
+    // 这是「坏数据流入」的最后一道闸门。
+    if (!Person.isValidDate(record.month, record.day)) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('生日数据无效'),
+          content: Text(
+            '「」的生日信息不完整'
+            '（ 月  日），'
+            '无法计算倒计时。\n\n'
+            '请手动录入生日。',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('知道了'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _openManualEntry(name: record.name);
+              },
+              child: const Text('手动录入'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     final repo = ref.read(personRepositoryProvider);
     final now = DateTime.now();
 

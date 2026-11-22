@@ -177,10 +177,37 @@ class PersonDetailPage extends ConsumerWidget {
       person.birthDay,
     );
 
+    // 有出生年份时显示完整日期与年龄，
+    // 否则只显示月日与星座（动漫角色多为无年份）。
+    String label;
+    if (person.birthYear != null) {
+      final age = BirthdayCalculator.ageInYear(
+        birthYear: person.birthYear!,
+        birthMonth: person.birthMonth,
+        birthDay: person.birthDay,
+      );
+      final nextAge = BirthdayCalculator.ageAtNextBirthday(
+        birthYear: person.birthYear,
+        birthMonth: person.birthMonth,
+        birthDay: person.birthDay,
+      );
+
+      label = '${person.birthYear} 年 ${person.birthdayLabel}';
+      if (age != null) {
+        label += ' · 今年 $age 岁';
+        if (nextAge != null && nextAge != age) {
+          label += '（将满 $nextAge 岁）';
+        }
+      }
+    } else {
+      label = '${person.birthdayLabel} · $zodiac';
+    }
+
     return Center(
       child: Text(
-        '${person.birthdayLabel} · $zodiac',
+        label,
         style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+        textAlign: TextAlign.center,
       ),
     );
   }

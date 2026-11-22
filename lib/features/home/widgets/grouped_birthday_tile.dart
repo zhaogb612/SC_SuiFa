@@ -110,16 +110,22 @@ class GroupedBirthdayTile extends StatelessWidget {
     final textColor =
         isPassed ? palette.textDisabled : palette.textPrimary;
 
-    // 生日行：日期 + 星座/年龄
-    final parts = <String>[person.birthdayLabel];
+    // 生日行：带年份的完整日期 + 年龄
+    //
+    // 之前只显示「3 月 24 日 · 将满 28 岁」，
+    // 用户看不到出生年份本身，没法直观知道是哪一年生的。
+    // 现在有年份时直接显示「1998 年 3 月 24 日 · 将满 28 岁」。
+    final parts = <String>[];
 
     if (person.birthYear != null) {
-      // 有出生年份，显示年龄
+      parts.add('${person.birthYear} 年 ${person.birthdayLabel}');
       final age = isPassed ? item.ageAtLast : item.ageAtNext;
-      if (age != null) {
+      if (age != null && age >= 0) {
         parts.add(isPassed ? '$age 岁' : '将满 $age 岁');
       }
     } else {
+      // 无年份（动漫角色常见）：只显示月日 + 星座
+      parts.add(person.birthdayLabel);
       parts.add(_zodiacOf(person.birthMonth, person.birthDay));
     }
 

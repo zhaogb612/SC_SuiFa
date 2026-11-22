@@ -4,6 +4,10 @@
 /// 导入：从已知备份文件恢复（合并策略，不覆盖现有数据）。
 library;
 
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +19,7 @@ import '../../data/services/backup_service.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../diary/diary_providers.dart';
+import '../home/home_providers.dart';
 
 /// 备份服务 Provider。
 final backupServiceProvider = Provider<BackupService>((ref) {
@@ -290,37 +295,87 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     }
   }
 
+  /// 从文件恢复。
+  ///
+  /// ═══════════════════════════════════════════════════════════
+  ///  为什么必须用系统文件选择器
+  /// ═══════════════════════════════════════════════════════════
+  ///
+  /// 旧逻辑：只允许从应用私有目录 `backups/` 里选最近 5 个。
+  ///
+  /// 问题：
+  /// · 用户导出时已经选了别的目录（下载、网盘），
+  ///   那些文件根本不在私有目录里，无法恢复
+  /// · 私有目录里残留的旧备份会先冒出来，
+  ///   用户以为「只能用这些」
+  /// · 卸载重装后私有目录被清空，备份等于白做
+  ///
+  /// 现在改用 `FilePicker.pickFiles` 调起系统文件选择器，
+  /// 用户能选手机里任何位置的 .json 备份。
   Future<void> _pickAndImport() async {
-    // 简化实现：从已有备份中选择。
-    //
-    // 完整版应调用系统文件选择器（file_picker 包）。
-    // 当前先支持「恢复已有备份」，避免额外依赖。
-    if (_backups.isEmpty) {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _lastImport = null;
+    });
+
+    try {
+      // file_picker 13.x：静态方法，**直接返回 List<PlatformFile>**，
+      // 不再是旧版的 FilePickerResult 包装对象。
+      final picked = await FilePicker.pickFiles(
+        dialogTitle: '选择备份文件',
+        type: FileType.any,
+      );
+
+      if (picked.isEmpty) {
+        // 用户取消
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+
+      final file = picked.first;
+
+      // 优先读文件路径；SAF 的 content:// URI 可能没有可读路径，
+      // 此时给出明确提示，而不是静默失败。
+      String? content;
+      if (file.path != null && file.path!.isNotEmpty) {
+        content = await File(file.path!).readAsString();
+      }
+
+      if (content == null) {
+        if (!mounted) return;
+        setState(() {
+          _error = '无法读取该文件。请把备份文件复制到'
+              '「下载」目录后重试。';
+          _busy = false;
+        });
+        return;
+      }
+
+      final imported =
+          await ref.read(backupServiceProvider).importFromJson(content);
+
+      if (!mounted) return;
       setState(() {
-        _error = '尚未找到备份文件。请先导出一份，'
-            '或把备份文件放到应用目录后再试。';
+        _lastImport = imported;
+        _busy = false;
       });
-      return;
+
+      // 刷新首页数据
+      ref.invalidate(personListProvider);
+    } on BackupException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _busy = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = '恢复失败：$e';
+        _busy = false;
+      });
     }
-
-    final picked = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('选择要恢复的备份'),
-        children: [
-          for (final path in _backups)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(path),
-              child: Text(
-                path.split('/').last.split('\\').last,
-                style: AppTextStyles.caption,
-              ),
-            ),
-        ],
-      ),
-    );
-
-    if (picked != null) await _restore(picked);
   }
 
   Future<void> _restore(String path) async {

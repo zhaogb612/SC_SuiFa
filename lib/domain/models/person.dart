@@ -35,6 +35,22 @@ enum PersonSource {
 /// 使用不可变对象 + [copyWith] 更新，避免共享可变状态带来的隐患。
 class Person {
   /// 创建一个人物。
+  ///
+  /// ═══════════════════════════════════════════════════════════
+  ///  ⚠️ 生日必须合法
+  /// ═══════════════════════════════════════════════════════════
+  ///
+  /// [birthMonth] 必须在 1–12，[birthDay] 必须在该月的有效天数内。
+  ///
+  /// 为什么在构造函数里断言：
+  /// 曾有 bug——线上搜索为了速度，先用 `month: 0, day: 0` 占位返回，
+  /// 用户点击时再补详情。但如果补详情失败（网络问题、该角色
+  /// 在数据源里没有生日），0 就被当成真实生日存进了数据库，
+  /// 首页显示「0 月 0 日」。
+  ///
+  /// 加断言后，这种坏数据在**构造时就会崩溃**，
+  /// 而不会悄悄污染数据库。开发期能立刻发现问题，
+  /// 发布版会跳过断言但仍由上层校验兜底。
   const Person({
     required this.id,
     required this.kind,
@@ -52,7 +68,24 @@ class Person {
     this.birthYear,
     this.isFavorite = false,
     this.note,
-  });
+  })  : assert(
+          birthMonth >= 1 && birthMonth <= 12,
+          '出生月份必须在 1–12，收到的是 $birthMonth',
+        ),
+        assert(
+          birthDay >= 1 && birthDay <= 31,
+          '出生日必须在 1–31，收到的是 $birthDay',
+        );
+
+  /// 生日是否合法（用于运行时校验，尤其是从外部数据导入时）。
+  ///
+  /// 与构造函数的 assert 互补：assert 只在 debug 生效，
+  /// 这个方法用于 release 版的数据校验。
+  static bool isValidDate(int month, int day) {
+    if (month < 1 || month > 12) return false;
+    const days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return day >= 1 && day <= days[month - 1];
+  }
 
   /// 主键。
   final int id;
