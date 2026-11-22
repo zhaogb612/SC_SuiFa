@@ -1,19 +1,17 @@
-/// 关键回归测试：日记编辑器不能出现红屏。
+/// 日记编辑器回归测试：不许红屏。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  这个测试守护什么
+///  守护两个真机崩溃
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 真机上出现过：
+/// 1. 缺少 FlutterQuillLocalizations
+///    → MissingFlutterQuillLocalizationException
 ///
-///     RenderViewport expected a child of type RenderSliver
-///     but received a child of type RenderErrorBox
+/// 2. QuillEditor 未设 scrollable: false，与外层滚动嵌套
+///    → RenderViewport expected a child of type RenderSliver
 ///
-/// 根因是 **app.dart 缺少 FlutterQuillLocalizations**。
-/// Quill 抛 MissingFlutterQuillLocalizationException 后，
-/// 编辑器变成 ErrorWidget，再触发 Viewport 类型错误。
-///
-/// 直接测「ErrorWidget 是否存在」就能抓住这个问题。
+/// 两者都会让界面变成红色 ErrorWidget。
+/// 所以核心断言就是：**页面上不能有 ErrorWidget**。
 library;
 
 import 'package:birthday_book/domain/models/diary_entry.dart';
@@ -30,7 +28,7 @@ void main() {
     await initializeDateFormatting('zh_CN');
   });
 
-  /// 与 lib/app.dart 保持一致的 MaterialApp 配置。
+  /// 与 lib/app.dart 完全一致的 MaterialApp 配置。
   Widget buildApp(Widget home) {
     return ProviderScope(
       child: MaterialApp(
@@ -48,31 +46,47 @@ void main() {
     );
   }
 
-  group('日记编辑器不红屏', () {
-    testWidgets('新建日记', (tester) async {
+  group('日记编辑器', () {
+    testWidgets('新建日记不红屏', (tester) async {
       await tester.pumpWidget(buildApp(const DiaryEditorPage()));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
       expect(
         find.byType(ErrorWidget),
         findsNothing,
-        reason: '出现 ErrorWidget（红屏）——通常是本地化未配置',
+        reason: '出现红屏——检查 Quill 本地化与 scrollable 设置',
       );
       expect(find.text('写日记'), findsOneWidget);
+      expect(find.text('标题'), findsOneWidget);
     });
 
-    testWidgets('编辑已有日记', (tester) async {
-      final entry = DiaryEntryFixture.simple();
+    testWidgets('编辑已有日记不红屏', (tester) async {
+      final entry = DiaryEntry(
+        id: 1,
+        entryDate: DateTime(2026, 11, 22),
+        title: '测试标题',
+        content: '这是正文内容',
+        createdAt: DateTime(2026, 11, 22),
+        updatedAt: DateTime(2026, 11, 22),
+      );
 
       await tester.pumpWidget(buildApp(DiaryEditorPage(entry: entry)));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
       expect(find.byType(ErrorWidget), findsNothing);
       expect(find.text('编辑'), findsOneWidget);
+      expect(find.text('测试标题'), findsOneWidget);
     });
 
-    testWidgets('损坏的 Delta 不崩溃', (tester) async {
-      final entry = DiaryEntryFixture.corruptedDelta();
+    testWidgets('损坏的 Delta 回退为纯文本，不崩溃', (tester) async {
+      final entry = DiaryEntry(
+        id: 2,
+        entryDate: DateTime(2026, 11, 22),
+        content: '兜底内容',
+        contentDelta: '这不是合法 JSON',
+        createdAt: DateTime(2026, 11, 22),
+        updatedAt: DateTime(2026, 11, 22),
+      );
 
       await tester.pumpWidget(buildApp(DiaryEditorPage(entry: entry)));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
@@ -93,30 +107,34 @@ void main() {
         count,
         lessThanOrEqualTo(1),
         reason: '发现 $count 个垂直 Scrollable，'
-            'Quill 的内部 Viewport 可能又回来了',
+            'Quill 内部 Viewport 又回来了',
       );
     });
-  });
-}
-/// 测试用的日记数据。
-abstract final class DiaryEntryFixture {
-  /// 普通日记。
-  static DiaryEntry simple() => DiaryEntry(
-        id: 1,
-        entryDate: DateTime(2026, 11, 22),
-        title: '测试标题',
-        content: '这是正文内容',
-        createdAt: DateTime(2026, 11, 22),
-        updatedAt: DateTime(2026, 11, 22),
-      );
 
-  /// Delta 损坏的日记（应回退为纯文本）。
-  static DiaryEntry corruptedDelta() => DiaryEntry(
-        id: 2,
-        entryDate: DateTime(2026, 11, 22),
-        content: '兜底内容',
-        contentDelta: '这不是合法的 JSON',
-        createdAt: DateTime(2026, 11, 22),
-        updatedAt: DateTime(2026, 11, 22),
-      );
+    testWidgets('心情标签全部显示', (tester) async {
+      await tester.pumpWidget(buildApp(const DiaryEditorPage()));
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+      for (final mood in DiaryMood.values) {
+        expect(
+          find.text(mood.label),
+          findsWidgets,
+          reason: '心情「${mood.label}」应显示',
+        );
+      }
+    });
+
+    testWidgets('底部工具栏按钮存在', (tester) async {
+      await tester.pumpWidget(buildApp(const DiaryEditorPage()));
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+      for (final label in ['清单', '样式', '图片', '语音']) {
+        expect(
+          find.text(label),
+          findsOneWidget,
+          reason: '工具栏应有「$label」',
+        );
+      }
+    });
+  });
 }

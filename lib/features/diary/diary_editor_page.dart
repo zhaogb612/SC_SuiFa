@@ -1,22 +1,33 @@
-/// 日记编辑页。
-///
-/// 新建与编辑共用。加密日记与普通日记共用同一套 UI，
-/// 区别只在传入的 repository 不同。
+/// 日记编辑页（富文本）。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  设计参考（用户提供的笔记应用截图）
+///  设计原则：所见即所得，不要用户敲语法
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// · 顶部：返回箭头 + 撤销/重做 + 完成勾
-/// · 日期作为小字标题显示在标题上方
-/// · **标题用大字号**，正文用正文字号，两者视觉层级明显
-/// · **心情选择横向排列**，不是一整排 chip 墙
-/// · **底部固定工具栏**：清单 / 样式 / 图片 / 语音 / 手写
-///   这一条是笔记类应用的标志性设计，让「还能做什么」一目了然
-/// · 保存用右上角「完成」勾，而不是占一整行的按钮
+/// 用户明确说过「可能是电脑小白，不会用 markdown」。
+/// 所以绝不能让用户看到 `**加粗**` 这类标记——点按钮就生效。
+///
+/// ═══════════════════════════════════════════════════════════════
+///  ⚠️ 两个必须遵守的约束（都曾导致真机红屏）
+/// ═══════════════════════════════════════════════════════════════
+///
+/// 1. **app.dart 必须注册 FlutterQuillLocalizations**
+///    否则抛 MissingFlutterQuillLocalizationException，
+///    编辑器变成 ErrorWidget。
+///
+/// 2. **QuillEditor 必须设 scrollable: false**
+///    Quill 默认自带滚动视图（内部 Viewport）。若外面又套
+///    ListView/SingleChildScrollView，会报：
+///      RenderViewport expected a child of type RenderSliver
+///    scrollable: false 让它不创建内部滚动，完全由外层控制。
+///
+/// 这两点都有测试守护（test/features/diary_editor_test.dart）。
 library;
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -49,42 +60,62 @@ class DiaryEditorPage extends ConsumerStatefulWidget {
 
 class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
   late final TextEditingController _titleController;
-  late final TextEditingController _contentController;
+  late final quill.QuillController _quillController;
+  final _editorFocus = FocusNode();
 
   DiaryMood? _mood;
   bool _saving = false;
-
-  /// 正文输入框的焦点节点（供工具栏插入格式用）。
-  final _contentFocus = FocusNode();
-
-  /// 字数统计。
-  int _charCount = 0;
+  bool _dirty = false;
+  bool _showToolbar = false;
 
   @override
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.entry?.title ?? '');
-    _contentController =
-        TextEditingController(text: widget.entry?.content ?? '');
     _mood = widget.entry?.mood;
-    _charCount = _contentController.text.length;
 
-    _contentController.addListener(_onContentChanged);
+    _quillController = quill.QuillController(
+      document: _loadDocument(),
+      selection: const TextSelection.collapsed(offset: 0),
+    );
+
+    _quillController.addListener(_markDirty);
+    _titleController.addListener(_markDirty);
   }
 
-  void _onContentChanged() {
-    final len = _contentController.text.length;
-    if (len != _charCount) {
-      setState(() => _charCount = len);
+  /// 载入文档。
+  ///
+  /// 优先用 Delta（保留样式）；没有则把纯文本作为普通段落载入。
+  /// **不做任何 Markdown 解析**——用户当初打的是什么就是什么。
+  quill.Document _loadDocument() {
+    final entry = widget.entry;
+    if (entry == null) return quill.Document();
+
+    final raw = entry.contentDelta;
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        return quill.Document.fromJson(jsonDecode(raw) as List);
+      } catch (_) {
+        // Delta 损坏 → 回退到纯文本，不让用户丢内容
+      }
     }
+
+    final doc = quill.Document();
+    if (entry.content.isNotEmpty) doc.insert(0, entry.content);
+    return doc;
+  }
+
+  void _markDirty() {
+    if (!_dirty) setState(() => _dirty = true);
   }
 
   @override
   void dispose() {
-    _contentController.removeListener(_onContentChanged);
+    _quillController.removeListener(_markDirty);
+    _titleController.removeListener(_markDirty);
     _titleController.dispose();
-    _contentController.dispose();
-    _contentFocus.dispose();
+    _quillController.dispose();
+    _editorFocus.dispose();
     super.dispose();
   }
 
@@ -92,7 +123,6 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('yyyy 年 M 月 d 日 · EEEE', 'zh_CN');
     final date = widget.entry?.entryDate ?? DateTime.now();
 
     return Scaffold(
@@ -115,7 +145,6 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
               color: AppColors.danger,
               onPressed: _confirmDelete,
             ),
-          // 保存：用勾号而非文字按钮，节省横向空间
           if (_saving)
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -138,82 +167,90 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
       ),
       body: Column(
         children: [
+          // ── 正文区 ────────────────────────────────────────
+          //
+          // 整页只有一个滚动容器（SingleChildScrollView）。
+          // QuillEditor 设 scrollable: false，不创建自己的滚动。
           Expanded(
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
-                AppSpacing.sm,
+                AppSpacing.md,
                 AppSpacing.lg,
                 AppSpacing.lg,
               ),
-              children: [
-                // 日期小标题
-                Text(
-                  dateFormat.format(date),
-                  style: AppTextStyles.label.copyWith(
-                    color: AppColors.textTertiary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-
-                // 标题（大字号）
-                TextField(
-                  controller: _titleController,
-                  style: AppTextStyles.h2,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    hintText: '标题',
-                    hintStyle: AppTextStyles.h2.copyWith(
-                      color: AppColors.textDisabled,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _formatDate(date),
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.textTertiary,
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                    filled: false,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.md),
 
-                // 正文
-                TextField(
-                  controller: _contentController,
-                  focusNode: _contentFocus,
-                  style: AppTextStyles.body,
-                  maxLines: null,
-                  minLines: 10,
-                  autofocus: !_isEditing,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    hintText: '今天发生了什么…',
-                    hintStyle: AppTextStyles.body.copyWith(
-                      color: AppColors.textDisabled,
+                  // 标题
+                  TextField(
+                    controller: _titleController,
+                    style: AppTextStyles.h2,
+                    decoration: InputDecoration(
+                      hintText: '标题',
+                      hintStyle: AppTextStyles.h2.copyWith(
+                        color: AppColors.textDisabled,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.zero,
+                      filled: false,
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                    filled: false,
                   ),
-                ),
+                  const SizedBox(height: AppSpacing.xs),
 
-                const SizedBox(height: AppSpacing.xl),
-                _buildMoodRow(),
-              ],
+                  // 富文本正文
+                  quill.QuillEditor.basic(
+                    controller: _quillController,
+                    focusNode: _editorFocus,
+                    config: const quill.QuillEditorConfig(
+                      padding: EdgeInsets.zero,
+                      placeholder: '今天发生了什么…',
+                      // ⚠️ 关键：不创建内部滚动视图，
+                      // 否则与外层 SingleChildScrollView 嵌套会红屏
+                      scrollable: false,
+                      autoFocus: false,
+                    ),
+                  ),
+
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildMoodRow(),
+                  const SizedBox(height: AppSpacing.xxl),
+                ],
+              ),
             ),
           ),
+
+          // ── 底部工具栏 ────────────────────────────────────
+          if (_showToolbar) _buildFormatToolbar(),
           _buildBottomBar(),
         ],
       ),
     );
   }
 
+  /// 日期格式化（带兜底）。
+  static String _formatDate(DateTime date) {
+    try {
+      return DateFormat('yyyy 年 M 月 d 日 · EEEE', 'zh_CN').format(date);
+    } catch (_) {
+      const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+      return '${date.year} 年 ${date.month} 月 ${date.day} 日 · '
+          '周${weekdays[date.weekday - 1]}';
+    }
+  }
+
   // ── 心情 ────────────────────────────────────────────────────
 
-  /// 心情选择。
-  ///
-  /// 横向一排，选中项用品牌色底。
-  /// 参考截图的分类色块风格，但不使用图标（项目禁用非 SVG 图标）。
   Widget _buildMoodRow() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,15 +296,54 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
     );
   }
 
-  // ── 底部工具栏 ──────────────────────────────────────────────
+  // ── 格式工具栏 ──────────────────────────────────────────────
+
+  /// 格式工具栏（点「样式」弹出，参考笔记应用的做法）。
+  Widget _buildFormatToolbar() {
+    return Container(
+      height: 48,
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceSunken,
+        border: Border(top: BorderSide(color: AppColors.hairline)),
+      ),
+      child: quill.QuillSimpleToolbar(
+        controller: _quillController,
+        config: const quill.QuillSimpleToolbarConfig(
+          // 只保留普通人一眼能懂的按钮。
+          // 代码块、上下标、字体系列这些太专业，全部关掉。
+          showBoldButton: true,
+          showItalicButton: true,
+          showUnderLineButton: true,
+          showFontSize: true,
+          showColorButton: true,
+          showListNumbers: true,
+          showListBullets: true,
+          showListCheck: true,
+          showAlignmentButtons: true,
+          showUndo: true,
+          showRedo: true,
+          showHeaderStyle: true,
+          showStrikeThrough: false,
+          showBackgroundColorButton: false,
+          showCodeBlock: false,
+          showQuote: false,
+          showIndent: false,
+          showClearFormat: false,
+          showSubscript: false,
+          showSuperscript: false,
+          showLink: false,
+          showSearchButton: false,
+          showInlineCode: false,
+          showFontFamily: false,
+          showSmallButton: false,
+          showDividers: false,
+          multiRowsDisplay: false,
+        ),
+      ),
+    );
+  }
 
   /// 底部工具栏。
-  ///
-  /// 参考截图的那一条：清单 / 样式 / 图片 / 语音 / 手写。
-  ///
-  /// **目前只实现了「清单」与「样式」**，图片/语音/手写
-  /// 显示为不可用并附说明——宁可显示为灰色，
-  /// 也不要点了没反应（那是更糟的体验）。
   Widget _buildBottomBar() {
     return Container(
       decoration: const BoxDecoration(
@@ -283,12 +359,14 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
               _ToolButton(
                 icon: AppIcons.notebook,
                 label: '清单',
-                onTap: _insertChecklist,
+                onTap: () => _insertText('\n- [ ] '),
               ),
               _ToolButton(
                 icon: AppIcons.edit,
                 label: '样式',
-                onTap: () => _insertText('\n---\n'),
+                active: _showToolbar,
+                onTap: () =>
+                    setState(() => _showToolbar = !_showToolbar),
               ),
               _ToolButton(
                 icon: AppIcons.image,
@@ -302,21 +380,6 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
                 enabled: false,
                 hint: '暂不支持语音录入',
               ),
-              // 字数统计放最右
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.lg),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      '$_charCount 字',
-                      style: AppTextStyles.label.copyWith(
-                        color: AppColors.textDisabled,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -324,69 +387,53 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
     );
   }
 
-  /// 插入清单项。
-  void _insertChecklist() {
-    _insertText('\n- [ ] ');
-  }
-
-  /// 插入分隔线。
   void _insertText(String text) {
-    final value = _contentController.value;
-    final selection = value.selection;
-    final offset = selection.isValid ? selection.baseOffset : value.text.length;
+    final value = _quillController.document.toPlainText();
+    final selection = _quillController.selection;
+    final offset =
+        selection.isValid ? selection.baseOffset : value.length;
 
-    final newText = value.text.replaceRange(offset, offset, text);
-    _contentController.value = TextEditingValue(
-      text: newText,
-      selection: TextSelection.collapsed(offset: offset + text.length),
+    _quillController.document.insert(offset, text);
+    _quillController.updateSelection(
+      TextSelection.collapsed(offset: offset + text.length),
+      quill.ChangeSource.local,
     );
-    _contentFocus.requestFocus();
+    _editorFocus.requestFocus();
   }
 
   // ── 保存 / 删除 ─────────────────────────────────────────────
 
   Future<void> _onBack() async {
-    final hasContent = _contentController.text.trim().isNotEmpty ||
-        _titleController.text.trim().isNotEmpty;
-
-    // 有内容且未保存时确认，避免误触丢失
-    if (hasContent && !_saving) {
-      final hasChanges = _isEditing
-          ? _contentController.text != (widget.entry?.content ?? '') ||
-              _titleController.text != (widget.entry?.title ?? '')
-          : true;
-
-      if (hasChanges) {
-        final discard = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('放弃这篇日记？'),
-            content: const Text('你写的内容还没有保存。'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('继续写'),
+    if (_dirty && !_saving) {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('放弃这篇日记？'),
+          content: const Text('你写的内容还没有保存。'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('继续写'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.danger,
               ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.danger,
-                ),
-                child: const Text('放弃'),
-              ),
-            ],
-          ),
-        );
-        if (discard != true) return;
-      }
+              child: const Text('放弃'),
+            ),
+          ],
+        ),
+      );
+      if (discard != true) return;
     }
 
     if (mounted) Navigator.of(context).maybePop();
   }
 
   Future<void> _save() async {
-    final content = _contentController.text.trim();
-    if (content.isEmpty) {
+    final plain = _quillController.document.toPlainText().trim();
+    if (plain.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('内容不能为空')),
       );
@@ -401,6 +448,8 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
           : ref.read(diaryRepositoryProvider);
 
       final now = DateTime.now();
+      final deltaJson =
+          jsonEncode(_quillController.document.toDelta().toJson());
 
       if (_isEditing) {
         await repo.update(
@@ -408,7 +457,8 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
             title: _titleController.text.trim().isEmpty
                 ? null
                 : _titleController.text.trim(),
-            content: content,
+            content: plain,
+            contentDelta: deltaJson,
             mood: _mood,
             updatedAt: now,
           ),
@@ -418,7 +468,8 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
           DiaryEntry(
             id: 0,
             entryDate: now,
-            content: content,
+            content: plain,
+            contentDelta: deltaJson,
             title: _titleController.text.trim().isEmpty
                 ? null
                 : _titleController.text.trim(),
@@ -433,7 +484,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
       Navigator.of(context).pop();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_isEditing ? '已保存' : '已保存')),
+        const SnackBar(content: Text('已保存')),
       );
     } catch (e) {
       if (!mounted) return;
@@ -489,6 +540,7 @@ class _ToolButton extends StatelessWidget {
     required this.label,
     this.onTap,
     this.enabled = true,
+    this.active = false,
     this.hint,
   });
 
@@ -496,12 +548,14 @@ class _ToolButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final bool enabled;
+  final bool active;
   final String? hint;
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        enabled ? AppColors.textSecondary : AppColors.textDisabled;
+    final color = !enabled
+        ? AppColors.textDisabled
+        : (active ? AppColors.primary : AppColors.textSecondary);
 
     return Expanded(
       child: InkWell(

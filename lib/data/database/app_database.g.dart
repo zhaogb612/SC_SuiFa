@@ -1425,6 +1425,17 @@ class $DiaryEntriesTable extends DiaryEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _contentDeltaMeta = const VerificationMeta(
+    'contentDelta',
+  );
+  @override
+  late final GeneratedColumn<String> contentDelta = GeneratedColumn<String>(
+    'content_delta',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _moodMeta = const VerificationMeta('mood');
   @override
   late final GeneratedColumn<String> mood = GeneratedColumn<String>(
@@ -1462,6 +1473,7 @@ class $DiaryEntriesTable extends DiaryEntries
     entryDate,
     title,
     content,
+    contentDelta,
     mood,
     createdAt,
     updatedAt,
@@ -1502,6 +1514,15 @@ class $DiaryEntriesTable extends DiaryEntries
       );
     } else if (isInserting) {
       context.missing(_contentMeta);
+    }
+    if (data.containsKey('content_delta')) {
+      context.handle(
+        _contentDeltaMeta,
+        contentDelta.isAcceptableOrUnknown(
+          data['content_delta']!,
+          _contentDeltaMeta,
+        ),
+      );
     }
     if (data.containsKey('mood')) {
       context.handle(
@@ -1550,6 +1571,10 @@ class $DiaryEntriesTable extends DiaryEntries
         DriftSqlType.string,
         data['${effectivePrefix}content'],
       )!,
+      contentDelta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_delta'],
+      ),
       mood: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}mood'],
@@ -1581,8 +1606,13 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
   /// 标题。
   final String? title;
 
-  /// 正文。
+  /// 正文（纯文本，用于摘要与搜索）。
   final String content;
+
+  /// 富文本 Delta（JSON 字符串）。
+  ///
+  /// 为 null 表示早期版本的纯文本日记。
+  final String? contentDelta;
 
   /// 心情标签。
   final String? mood;
@@ -1597,6 +1627,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
     required this.entryDate,
     this.title,
     required this.content,
+    this.contentDelta,
     this.mood,
     required this.createdAt,
     required this.updatedAt,
@@ -1610,6 +1641,9 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
       map['title'] = Variable<String>(title);
     }
     map['content'] = Variable<String>(content);
+    if (!nullToAbsent || contentDelta != null) {
+      map['content_delta'] = Variable<String>(contentDelta);
+    }
     if (!nullToAbsent || mood != null) {
       map['mood'] = Variable<String>(mood);
     }
@@ -1626,6 +1660,9 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
           ? const Value.absent()
           : Value(title),
       content: Value(content),
+      contentDelta: contentDelta == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contentDelta),
       mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1642,6 +1679,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
       entryDate: serializer.fromJson<String>(json['entryDate']),
       title: serializer.fromJson<String?>(json['title']),
       content: serializer.fromJson<String>(json['content']),
+      contentDelta: serializer.fromJson<String?>(json['contentDelta']),
       mood: serializer.fromJson<String?>(json['mood']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -1655,6 +1693,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
       'entryDate': serializer.toJson<String>(entryDate),
       'title': serializer.toJson<String?>(title),
       'content': serializer.toJson<String>(content),
+      'contentDelta': serializer.toJson<String?>(contentDelta),
       'mood': serializer.toJson<String?>(mood),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -1666,6 +1705,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
     String? entryDate,
     Value<String?> title = const Value.absent(),
     String? content,
+    Value<String?> contentDelta = const Value.absent(),
     Value<String?> mood = const Value.absent(),
     int? createdAt,
     int? updatedAt,
@@ -1674,6 +1714,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
     entryDate: entryDate ?? this.entryDate,
     title: title.present ? title.value : this.title,
     content: content ?? this.content,
+    contentDelta: contentDelta.present ? contentDelta.value : this.contentDelta,
     mood: mood.present ? mood.value : this.mood,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1684,6 +1725,9 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
       entryDate: data.entryDate.present ? data.entryDate.value : this.entryDate,
       title: data.title.present ? data.title.value : this.title,
       content: data.content.present ? data.content.value : this.content,
+      contentDelta: data.contentDelta.present
+          ? data.contentDelta.value
+          : this.contentDelta,
       mood: data.mood.present ? data.mood.value : this.mood,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -1697,6 +1741,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
           ..write('entryDate: $entryDate, ')
           ..write('title: $title, ')
           ..write('content: $content, ')
+          ..write('contentDelta: $contentDelta, ')
           ..write('mood: $mood, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -1705,8 +1750,16 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, entryDate, title, content, mood, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    entryDate,
+    title,
+    content,
+    contentDelta,
+    mood,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1715,6 +1768,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
           other.entryDate == this.entryDate &&
           other.title == this.title &&
           other.content == this.content &&
+          other.contentDelta == this.contentDelta &&
           other.mood == this.mood &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -1725,6 +1779,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
   final Value<String> entryDate;
   final Value<String?> title;
   final Value<String> content;
+  final Value<String?> contentDelta;
   final Value<String?> mood;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -1733,6 +1788,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     this.entryDate = const Value.absent(),
     this.title = const Value.absent(),
     this.content = const Value.absent(),
+    this.contentDelta = const Value.absent(),
     this.mood = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1742,6 +1798,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     required String entryDate,
     this.title = const Value.absent(),
     required String content,
+    this.contentDelta = const Value.absent(),
     this.mood = const Value.absent(),
     required int createdAt,
     required int updatedAt,
@@ -1754,6 +1811,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     Expression<String>? entryDate,
     Expression<String>? title,
     Expression<String>? content,
+    Expression<String>? contentDelta,
     Expression<String>? mood,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -1763,6 +1821,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
       if (entryDate != null) 'entry_date': entryDate,
       if (title != null) 'title': title,
       if (content != null) 'content': content,
+      if (contentDelta != null) 'content_delta': contentDelta,
       if (mood != null) 'mood': mood,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1774,6 +1833,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     Value<String>? entryDate,
     Value<String?>? title,
     Value<String>? content,
+    Value<String?>? contentDelta,
     Value<String?>? mood,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -1783,6 +1843,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
       entryDate: entryDate ?? this.entryDate,
       title: title ?? this.title,
       content: content ?? this.content,
+      contentDelta: contentDelta ?? this.contentDelta,
       mood: mood ?? this.mood,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1804,6 +1865,9 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     if (content.present) {
       map['content'] = Variable<String>(content.value);
     }
+    if (contentDelta.present) {
+      map['content_delta'] = Variable<String>(contentDelta.value);
+    }
     if (mood.present) {
       map['mood'] = Variable<String>(mood.value);
     }
@@ -1823,6 +1887,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
           ..write('entryDate: $entryDate, ')
           ..write('title: $title, ')
           ..write('content: $content, ')
+          ..write('contentDelta: $contentDelta, ')
           ..write('mood: $mood, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -3983,6 +4048,7 @@ typedef $$DiaryEntriesTableCreateCompanionBuilder =
       required String entryDate,
       Value<String?> title,
       required String content,
+      Value<String?> contentDelta,
       Value<String?> mood,
       required int createdAt,
       required int updatedAt,
@@ -3993,6 +4059,7 @@ typedef $$DiaryEntriesTableUpdateCompanionBuilder =
       Value<String> entryDate,
       Value<String?> title,
       Value<String> content,
+      Value<String?> contentDelta,
       Value<String?> mood,
       Value<int> createdAt,
       Value<int> updatedAt,
@@ -4024,6 +4091,11 @@ class $$DiaryEntriesTableFilterComposer
 
   ColumnFilters<String> get content => $composableBuilder(
     column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentDelta => $composableBuilder(
+    column: $table.contentDelta,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4072,6 +4144,11 @@ class $$DiaryEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get contentDelta => $composableBuilder(
+    column: $table.contentDelta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get mood => $composableBuilder(
     column: $table.mood,
     builder: (column) => ColumnOrderings(column),
@@ -4108,6 +4185,11 @@ class $$DiaryEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get content =>
       $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get contentDelta => $composableBuilder(
+    column: $table.contentDelta,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get mood =>
       $composableBuilder(column: $table.mood, builder: (column) => column);
@@ -4154,6 +4236,7 @@ class $$DiaryEntriesTableTableManager
                 Value<String> entryDate = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String> content = const Value.absent(),
+                Value<String?> contentDelta = const Value.absent(),
                 Value<String?> mood = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -4162,6 +4245,7 @@ class $$DiaryEntriesTableTableManager
                 entryDate: entryDate,
                 title: title,
                 content: content,
+                contentDelta: contentDelta,
                 mood: mood,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -4172,6 +4256,7 @@ class $$DiaryEntriesTableTableManager
                 required String entryDate,
                 Value<String?> title = const Value.absent(),
                 required String content,
+                Value<String?> contentDelta = const Value.absent(),
                 Value<String?> mood = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
@@ -4180,6 +4265,7 @@ class $$DiaryEntriesTableTableManager
                 entryDate: entryDate,
                 title: title,
                 content: content,
+                contentDelta: contentDelta,
                 mood: mood,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

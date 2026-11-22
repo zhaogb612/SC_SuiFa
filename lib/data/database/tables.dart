@@ -120,8 +120,13 @@ class DiaryEntries extends Table {
   /// 标题。
   TextColumn get title => text().nullable()();
 
-  /// 正文。
+  /// 正文（纯文本，用于摘要与搜索）。
   TextColumn get content => text()();
+
+  /// 富文本 Delta（JSON 字符串）。
+  ///
+  /// 为 null 表示早期版本的纯文本日记。
+  TextColumn get contentDelta => text().nullable()();
 
   /// 心情标签。
   TextColumn get mood => text().nullable()();

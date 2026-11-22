@@ -51,6 +51,7 @@ class DiaryEntry {
     required this.updatedAt,
     this.title,
     this.mood,
+    this.contentDelta,
     this.encrypted = false,
   });
 
@@ -78,6 +79,15 @@ class DiaryEntry {
   /// 是否属于加密日记。
   final bool encrypted;
 
+  /// 富文本内容（Quill Delta 的 JSON 字符串）。
+  ///
+  /// 与 [content]（纯文本）并存：
+  /// · content 用于列表摘要与搜索
+  /// · contentDelta 用于还原加粗、颜色等样式
+  ///
+  /// 为 null 表示早期版本的纯文本日记。
+  final String? contentDelta;
+
   /// 用于展示的标题：有标题则用标题，否则用正文首行截断。
   String get displayTitle {
     final t = title?.trim();
@@ -100,6 +110,7 @@ class DiaryEntry {
     int? id,
     DateTime? entryDate,
     String? content,
+    String? contentDelta,
     DateTime? createdAt,
     DateTime? updatedAt,
     String? title,
@@ -110,6 +121,7 @@ class DiaryEntry {
       id: id ?? this.id,
       entryDate: entryDate ?? this.entryDate,
       content: content ?? this.content,
+      contentDelta: contentDelta ?? this.contentDelta,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       title: title ?? this.title,
