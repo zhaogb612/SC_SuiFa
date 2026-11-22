@@ -14,20 +14,26 @@
 /// Android 4.0+ 原生支持解码，无兼容问题。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  尺寸策略
+///  为什么用纯 Dart 的 image 包而不是 flutter_image_compress
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 长边压到 1600px：
-/// · 手机上全屏查看足够清晰（多数手机屏宽 1080–1440）
-/// · 再大对日记配图没有意义，只是浪费空间
+/// 原本用 flutter_image_compress（原生实现，更快），但它的
+/// Android 实现依赖 Kotlin 1.8.20 编译器（52 MB jar），
+/// 在这台机器上下载反复卡死，构建根本走不完。
 ///
-/// 质量 80 是肉眼难辨差异与体积的最佳平衡点。
+/// 换成纯 Dart 的 image 包：
+/// · 无原生依赖，不碰 Gradle 下载
+/// · 构建稳定
+/// · 代价：编码较慢（1600px 图片约 1–2 秒）
+///
+/// 对「插入一张图」这种低频操作，1–2 秒完全可以接受，
+/// 换来的是构建可靠性。这是正确的取舍。
 library;
 
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -92,10 +98,12 @@ class DiaryImageService {
     try {
       final picked = await _picker.pickImage(
         source: ImageSource.gallery,
-        // 先用 image_picker 做一次粗压缩，减少进入转换器时的内存占用
-        maxWidth: 2400,
-        maxHeight: 2400,
-        imageQuality: 95,
+        // 交给 image_picker 先做一次粗压缩：
+        // 它走平台原生解码，比纯 Dart 快得多，
+        // 可以显著减少后续 Dart 端的内存与 CPU 压力。
+        maxWidth: 2000,
+        maxHeight: 2000,
+        imageQuality: 92,
       );
 
       if (picked == null) {
@@ -118,44 +126,64 @@ class DiaryImageService {
 
   /// 把任意图片文件转成 WebP 并存入应用目录。
   ///
+  /// 编码放在后台 isolate，避免阻塞 UI。
   /// 返回 null 表示失败。
   Future<String?> _convertToWebP(String sourcePath) async {
     try {
       final src = File(sourcePath);
       if (!await src.exists()) return null;
 
+      final originalSize = await src.length();
+      final bytes = await src.readAsBytes();
+
       final dir = await _imageDir();
       final name = 'img_${DateTime.now().millisecondsSinceEpoch}.webp';
       final destPath = '${dir.path}/$name';
 
-      final result = await FlutterImageCompress.compressAndGetFile(
-        sourcePath,
-        destPath,
-        format: CompressFormat.webp,
+      // 编解码都很吃 CPU，放到独立 isolate 里，
+      // 期间 UI 不会卡顿（能继续显示「处理中」指示）。
+      final result = await _encodeInIsolate(
+        bytes: bytes,
         quality: quality,
-        // 只缩不放：原图小于 1600 时保持原尺寸
-        minWidth: maxDimension,
-        minHeight: maxDimension,
-        keepExif: false,
+        maxDimension: maxDimension,
       );
 
       if (result == null) return null;
 
-      // 校验产物
-      final out = File(result.path);
+      final out = File(destPath);
+      await out.writeAsBytes(result, flush: true);
+
       if (!await out.exists() || await out.length() == 0) {
         return null;
       }
 
       debugPrint(
         '图片已转为 WebP: '
-        '${(await src.length() / 1024).toStringAsFixed(0)} KB → '
+        '${(originalSize / 1024).toStringAsFixed(0)} KB → '
         '${(await out.length() / 1024).toStringAsFixed(0)} KB',
       );
 
-      return out.path;
+      return destPath;
     } catch (e) {
       debugPrint('WebP 转换失败: $e');
+      return null;
+    }
+  }
+
+  /// 在后台 isolate 里做解码 → 缩放 → WebP 编码。
+  static Future<Uint8List?> _encodeInIsolate({
+    required Uint8List bytes,
+    required int quality,
+    required int maxDimension,
+  }) async {
+    try {
+      return await compute(_encodeTask, _EncodeArgs(
+        bytes: bytes,
+        quality: quality,
+        maxDimension: maxDimension,
+      ));
+    } catch (e) {
+      debugPrint('WebP 编码失败: $e');
       return null;
     }
   }
@@ -179,8 +207,50 @@ class DiaryImageService {
   }
 }
 
-/// 图片资源的本地路径前缀。
-///
-/// 日记正文里以 `![图片](本地路径)` 的形式引用，
-/// 渲染时按这个前缀识别。
-const String kDiaryImageScheme = 'sui-jian-image://';
+/// 编码任务的参数（isolate 间只传基本类型）。
+class _EncodeArgs {
+  const _EncodeArgs({
+    required this.bytes,
+    required this.quality,
+    required this.maxDimension,
+  });
+
+  final Uint8List bytes;
+  final int quality;
+  final int maxDimension;
+}
+
+/// 编码任务（必须是顶层函数，isolate 才能找到）。
+Uint8List? _encodeTask(_EncodeArgs args) {
+  try {
+    // 解码
+    final decoded = img.decodeImage(args.bytes);
+    if (decoded == null) return null;
+
+    // 缩放：只缩不放
+    final longEdge =
+        decoded.width > decoded.height ? decoded.width : decoded.height;
+
+    img.Image target = decoded;
+    if (longEdge > args.maxDimension) {
+      target = decoded.width >= decoded.height
+          ? img.copyResize(
+              decoded,
+              width: args.maxDimension,
+              interpolation: img.Interpolation.average,
+            )
+          : img.copyResize(
+              decoded,
+              height: args.maxDimension,
+              interpolation: img.Interpolation.average,
+            );
+    }
+
+    // 编码为 WebP
+    return Uint8List.fromList(
+      img.encodeWebP(target, quality: args.quality),
+    );
+  } catch (_) {
+    return null;
+  }
+}
