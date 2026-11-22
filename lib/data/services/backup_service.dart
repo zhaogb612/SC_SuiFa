@@ -25,6 +25,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../domain/models/diary_entry.dart';
@@ -92,10 +93,86 @@ class BackupService {
   final PersonRepository _personRepo;
   final DiaryRepository _diaryRepo;
 
-  /// 导出全部数据为 JSON 文件。
+  /// 导出全部数据到用户选择的位置。
   ///
-  /// 文件保存在应用外部存储目录（Android/data/<包名>/files/backups），
-  /// 无需申请存储权限——这是分区存储下的应用专属目录。
+  /// ═══════════════════════════════════════════════════════════
+  ///  为什么用系统文件选择器（SAF）
+  /// ═══════════════════════════════════════════════════════════
+  ///
+  /// 旧做法：写死到应用私有目录 `Android/data/.../files/backups/`。
+  /// 问题：
+  /// · 用户在文件管理器里**很难找到这个路径**
+  ///   （Android 11+ 连 Android/data 都不让随便进）
+  /// · 无法存到 SD 卡、网盘同步目录
+  /// · 卸载应用时备份跟着被删，失去备份的意义
+  ///
+  /// 新做法：调用系统「保存文件」界面，让用户自己选目录。
+  /// 这是 Android 的标准做法，也是用户预期的行为。
+  ///
+  /// 通过 [FilePicker.platform.saveFile] 实现，它内部使用
+  /// Android 的 Storage Access Framework，无需申请存储权限。
+  Future<BackupResult?> exportToUserLocation() async {
+    final persons = await _personRepo.watchAll().first;
+    final diaries = await _diaryRepo.watchAll().first;
+
+    // 收集提醒规则
+    final rulesByPerson = <int, List<ReminderRule>>{};
+    for (final p in persons) {
+      final rules = await _personRepo.rulesOf(p.id);
+      if (rules.isNotEmpty) rulesByPerson[p.id] = rules;
+    }
+
+    final now = DateTime.now();
+    final stamp = '${now.year}'
+        '${now.month.toString().padLeft(2, '0')}'
+        '${now.day.toString().padLeft(2, '0')}-'
+        '${now.hour.toString().padLeft(2, '0')}'
+        '${now.minute.toString().padLeft(2, '0')}';
+
+    final payload = {
+      'formatVersion': kBackupFormatVersion,
+      'app': 'sui-jian',
+      'exportedAt': now.toUtc().toIso8601String(),
+      'counts': {
+        'persons': persons.length,
+        'diaries': diaries.length,
+      },
+      'persons': persons.map(_personToJson).toList(),
+      'reminderRules': {
+        for (final entry in rulesByPerson.entries)
+          entry.key.toString(): entry.value.map(_ruleToJson).toList(),
+      },
+      'diaries': diaries.map(_diaryToJson).toList(),
+    };
+
+    final jsonText = const JsonEncoder.withIndent(' ').convert(payload);
+    final bytes = utf8.encode(jsonText);
+
+    // 让系统弹出「保存到」界面。
+    //
+    // file_picker 13.x 的 API 变化：
+    // · saveFile 改成**静态方法**（不再是 FilePicker.platform.saveFile）
+    // · 返回 Uri? 而非 String?
+    // · 用 mimeType 而非 type + allowedExtensions
+    final savedUri = await FilePicker.saveFile(
+      dialogTitle: '选择备份保存位置',
+      fileName: 'sui-jian-backup-$stamp.json',
+      bytes: bytes,
+      mimeType: 'application/json',
+    );
+
+    // 用户取消
+    if (savedUri == null) return null;
+
+    return BackupResult(
+      filePath: savedUri.toString(),
+      personCount: persons.length,
+      diaryCount: diaries.length,
+      byteSize: bytes.length,
+    );
+  }
+
+  /// 导出到应用私有目录（保留作为快速备份的兜底）。
   Future<BackupResult> export() async {
     final persons = await _personRepo.watchAll().first;
     final diaries = await _diaryRepo.watchAll().first;

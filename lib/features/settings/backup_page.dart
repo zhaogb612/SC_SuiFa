@@ -261,13 +261,20 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     });
 
     try {
-      final result = await ref.read(backupServiceProvider).export();
+      final result =
+          await ref.read(backupServiceProvider).exportToUserLocation();
       if (!mounted) return;
+
+      if (result == null) {
+        // 用户取消了保存对话框
+        setState(() => _busy = false);
+        return;
+      }
+
       setState(() {
         _lastExport = result;
         _busy = false;
       });
-      await _loadBackups();
     } on BackupException catch (e) {
       if (!mounted) return;
       setState(() {

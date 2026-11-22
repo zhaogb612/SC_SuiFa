@@ -35,7 +35,8 @@ class EncryptedDiaryPage extends ConsumerStatefulWidget {
   ConsumerState<EncryptedDiaryPage> createState() => _EncryptedDiaryPageState();
 }
 
-class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
+class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage>
+    with WidgetsBindingObserver {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
 
@@ -56,6 +57,22 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
   /// 本次已尝试过自动指纹解锁（避免反复弹窗）。
   bool _autoAttempted = false;
 
+  /// 应用进入后台的时间点。
+  ///
+  /// 用于「后台超过 N 秒自动上锁」的判断：
+  /// 快速切出去看一下通知再回来不应该立刻要求重新解锁，
+  /// 那样体验很糟；但真正离开一段时间就必须锁。
+  DateTime? _backgroundedAt;
+
+  /// 切到后台多久后自动上锁。
+  ///
+  /// 5 秒是个折中：
+  /// · 短于此值：用户可能只是切出去看了一眼，不必重新输密码
+  /// · 长于此值：很可能把手机放下了，必须重新验证
+  ///
+  /// 想更严格可以改成 0（立刻锁），但会让快速切换变得烦人。
+  static const Duration _autoLockDelay = Duration(seconds: 5);
+
   /// 当前会话的主密钥（Base64）。
   ///
   /// **只在已解锁期间存在于内存**，用于「解锁后开启指纹」这个动作——
@@ -68,7 +85,47 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
   @override
   void initState() {
     super.initState();
+    // 注册生命周期监听：应用切到后台时自动上锁
+    WidgetsBinding.instance.addObserver(this);
     _initAsync();
+  }
+
+  // ────────────────────────────────────────────────────────────
+  //  生命周期：后台自动上锁
+  // ────────────────────────────────────────────────────────────
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+        // 记录进入后台的时间，回到前台时判断是否超时
+        _backgroundedAt ??= DateTime.now();
+
+      case AppLifecycleState.resumed:
+        _handleResumed();
+
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  /// 回到前台：若离开超过阈值，立即上锁。
+  void _handleResumed() {
+    final leftAt = _backgroundedAt;
+    _backgroundedAt = null;
+
+    if (leftAt == null) return;
+    if (!_unlocked) return;
+
+    final away = DateTime.now().difference(leftAt);
+    if (away < _autoLockDelay) return;
+
+    // 超时：上锁并清空所有敏感状态
+    _lockNow(silent: true);
   }
 
   /// 异步初始化：先确认是否已设过密码，再决定显示哪个界面。
@@ -359,8 +416,35 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
         const SizedBox(height: AppSpacing.xl),
         ElevatedButton(
           onPressed: (remaining > 0 || _busy) ? null : _unlock,
-          child: Text(_busy ? '解锁中' : '解锁'),
+          child: _busy
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    const Text('正在解密'),
+                  ],
+                )
+              : const Text('解锁'),
         ),
+        // 解密期间说明耗时原因，避免用户以为卡死
+        if (_busy) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            '正在用你的密码派生密钥，这一步需要一点时间',
+            style: AppTextStyles.label.copyWith(
+              color: AppColors.textTertiary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
         // 已启用指纹时，提供一键指纹解锁
         if (_biometricEnabled) ...[
           const SizedBox(height: AppSpacing.md),
@@ -529,15 +613,30 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
     if (!mounted) return;
     setState(() => _biometricEnabled = false);
   }
-  Future<void> _lockNow() async {
+  /// 上锁。
+  ///
+  /// [silent] 为 true 时不上提示（用于后台自动锁），
+  /// 否则用户会看到莫名其妙的 SnackBar。
+  Future<void> _lockNow({bool silent = false}) async {
     await ref.read(diaryUnlockServiceProvider).lock();
-    _sessionKeyB64 = null; // 上锁即丢弃
-    if (!mounted) return;
+    _sessionKeyB64 = null; // 上锁即丢弃内存中的密钥
     _passwordController.clear();
+    _confirmController.clear();
+    // 允许重新尝试自动指纹
+    _autoAttempted = false;
+
+    if (!mounted) return;
     setState(() {
       _unlocked = false;
       _error = null;
+      _busy = false;
     });
+
+    if (!silent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('已锁定')),
+      );
+    }
   }
 
   /// 由密码派生主密钥并缓存到内存。
