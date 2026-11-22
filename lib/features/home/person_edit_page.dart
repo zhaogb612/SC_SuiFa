@@ -588,6 +588,8 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
     if (confirmed != true) return;
 
     await ref.read(personRepositoryProvider).delete(widget.personId!);
+    // 删除后要清除对应通知，否则会弹给不存在的人
+    await ref.read(reminderServiceProvider).reschedule();
     if (!mounted) return;
     Navigator.of(context).pop(true);
   }

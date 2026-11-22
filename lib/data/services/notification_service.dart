@@ -51,6 +51,9 @@ abstract interface class NotificationService {
 
   /// 查询当前仍处于排程中的通知 ID 列表。
   Future<List<int>> pendingIds();
+
+  /// 立刻发一条测试通知（验证通知链路是否通畅）。
+  Future<void> showTest();
 }
 
 /// 基于 `flutter_local_notifications` 的实现。
@@ -210,5 +213,23 @@ class LocalNotificationService implements NotificationService {
   Future<List<int>> pendingIds() async {
     final pending = await _plugin.pendingNotificationRequests();
     return pending.map((p) => p.id).toList();
+  }
+
+  @override
+  Future<void> showTest() async {
+    await _plugin.show(
+      id: 999999,
+      title: '岁笺 · 测试提醒',
+      body: '如果你看到这条通知，说明提醒功能正常。',
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'test_channel',
+          '测试提醒',
+          channelDescription: '用于验证提醒功能是否正常',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+      ),
+    );
   }
 }

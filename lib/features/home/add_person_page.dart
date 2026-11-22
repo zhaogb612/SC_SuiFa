@@ -427,6 +427,9 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
       ),
     );
 
+    // 新人物默认带 2 条提醒规则，必须重排才生效
+    await ref.read(reminderServiceProvider).reschedule();
+
     if (!mounted) return;
     Navigator.of(context).pop();
 

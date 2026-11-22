@@ -25,6 +25,7 @@ import 'app.dart';
 import 'core/app_preferences.dart';
 import 'core/providers.dart';
 import 'data/services/data_health_check.dart';
+import 'data/services/reminder_service.dart';
 import 'data/database/app_database.dart';
 import 'data/database/encrypted_database.dart';
 import 'data/repositories/diary_unlock_service.dart';
@@ -157,39 +158,27 @@ Future<void> main() async {
 /// 初始化提醒系统并重建排程。
 ///
 /// 失败不抛异常——提醒不可用不应导致应用无法使用。
+///
+/// 注意：这里只做**首次排程**。之后的任何变更
+/// （改提醒时间、加人物、删人物）都由 `ReminderService`
+/// 在各处主动触发重排，不需要重启应用。
 Future<void> _initReminders(
   AppDatabase database,
   DriftPersonRepository repository,
 ) async {
   try {
-    final notifications = LocalNotificationService();
-    await notifications.initialize();
-
-    final planner = DefaultReminderPlanner(
-      repository: repository,
-      notificationService: notifications,
-    );
-
-    // 判断是否已授予精确闹钟权限，决定排程模式。
-    // 未授权时降级为非精确，仍会提醒，只是时间可能有 ±15 分钟偏差。
-    var exact = false;
-    try {
-      exact = await Permission.scheduleExactAlarm.isGranted;
-    } catch (_) {
-      // 权限查询失败时按非精确处理
-    }
-
-    final result = await planner.rebuild(exact: exact);
+    final service = ReminderService(repository: repository);
+    await service.initialize();
+    final result = await service.reschedule();
 
     debugPrint(
-      '提醒初始化完成：排程 ${result.reminders.length} 条'
-      '（${exact ? '精确' : '非精确'}模式）',
+      '提醒初始化完成：排程 ${result.count} 条'
+      '（${result.exact ? '精确' : '非精确'}模式）',
     );
   } catch (e, st) {
     debugPrint('提醒初始化失败（不影响其他功能）: $e\n$st');
   }
 }
-
 /// 加载内置角色数据集。
 ///
 /// **容错策略**：数据集缺失或损坏时返回空数据集，

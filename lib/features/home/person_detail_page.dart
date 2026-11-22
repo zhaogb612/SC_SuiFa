@@ -19,6 +19,7 @@ import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'home_providers.dart';
 import 'person_edit_page.dart';
+import 'reminder_edit_page.dart';
 
 /// 人物详情页。
 class PersonDetailPage extends ConsumerWidget {
@@ -123,7 +124,27 @@ class PersonDetailPage extends ConsumerWidget {
           _buildNote(person.note!),
         ],
         const SizedBox(height: AppSpacing.xxl),
-        Text('提醒', style: AppTextStyles.h3),
+        Row(
+          children: [
+            Text('提醒', style: AppTextStyles.h3),
+            const Spacer(),
+            // 之前提醒时间无法修改，现在提供入口
+            TextButton(
+              onPressed: () => _editRules(context, person),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                '修改时间',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.md),
         _buildRules(ref, person),
         const SizedBox(height: AppSpacing.xxl),
@@ -220,6 +241,15 @@ class PersonDetailPage extends ConsumerWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Text(note, style: AppTextStyles.body),
+    );
+  }
+
+  /// 打开提醒编辑页。
+  Future<void> _editRules(BuildContext context, Person person) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ReminderEditPage(person: person),
+      ),
     );
   }
 

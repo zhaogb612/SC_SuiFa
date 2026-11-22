@@ -21,6 +21,7 @@ class AppVersion {
   const AppVersion({
     required this.version,
     required this.buildNumber,
+    this.channel,
   });
 
   /// 语义化版本，如 `0.10.0`。
@@ -29,11 +30,27 @@ class AppVersion {
   /// 构建号。
   final int buildNumber;
 
-  /// 完整版本串，如 `0.10.0 (10)`。
-  String get full => '$version ($buildNumber)';
+  /// 发布通道（正式版 / 测试版）。
+  ///
+  /// 测试版意味着功能可能不完整、存在已知问题。
+  /// 界面上必须明确标注，不能让它看起来像稳定版。
+  final String? channel;
+
+  /// 完整版本串，含通道标记。
+  ///
+  /// 形如 `0.27.0 (27) · 测试版`。
+  String get full {
+    final base = '$version ($buildNumber)';
+    final ch = channel;
+    return ch == null || ch.isEmpty ? base : '$base · $ch';
+  }
 
   /// 当前版本。
-  static const current = AppVersion(version: '0.21.0', buildNumber: 21);
+  static const current = AppVersion(
+    version: '0.27.0',
+    buildNumber: 27,
+    channel: '测试版',
+  );
 }
 
 /// 检查更新的结果。

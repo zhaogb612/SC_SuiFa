@@ -91,5 +91,8 @@ class FakeNotificationService implements NotificationService {
   }
 
   @override
+  Future<void> showTest() async {}
+
+  @override
   Future<List<int>> pendingIds() async => activeIds.toList()..sort();
 }

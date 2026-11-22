@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
+import '../../core/providers.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -60,8 +61,75 @@ class PermissionsPage extends ConsumerWidget {
           const Divider(),
           const SectionHeader('说明'),
           const _ExplanationCard(),
+          const SizedBox(height: AppSpacing.lg),
+          _buildTestSection(context, ref),
           const SizedBox(height: AppSpacing.xxl),
         ],
+      ),
+    );
+  }
+
+  /// 测试提醒区块。
+  ///
+  /// 用户反馈「改了提醒时间收不到」，很难等到真实生日验证。
+  /// 这个按钮可立刻确认：权限、通知渠道、系统勿扰设置。
+  Widget _buildTestSection(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('测试提醒', style: AppTextStyles.bodyStrong),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              '点下面的按钮，几秒内应收到一条系统通知。'
+              '它会同时重新排程所有提醒。',
+              style: AppTextStyles.caption,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _sendTest(context, ref),
+                icon: const AppIcon(AppIcons.bell, size: 16),
+                label: const Text('发送测试通知'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 重新排程并发一条测试通知。
+  Future<void> _sendTest(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+
+    final result = await ref.read(reminderServiceProvider).reschedule();
+
+    if (!result.success) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('排程失败：${result.error}')),
+      );
+      return;
+    }
+
+    final ok = await ref.read(reminderServiceProvider).sendTestNotification();
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? '已发送测试通知 · 当前排程 ${result.count} 条'
+                  '（${result.exact ? '精确' : '非精确'}）'
+              : '发送失败，请检查通知权限',
+        ),
       ),
     );
   }

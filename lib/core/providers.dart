@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/person_repository.dart';
 import '../data/services/avatar_service.dart';
 import '../data/services/character_dataset.dart';
+import '../data/services/reminder_service.dart';
 
 /// 人物仓储 Provider。
 ///
@@ -62,4 +63,14 @@ final datasetReadyProvider = Provider<bool>((ref) {
 /// 头像选择与存储服务。
 final avatarServiceProvider = Provider<AvatarService>((ref) {
   return AvatarService();
+});
+/// 全局提醒排程服务。
+///
+/// 任何改变提醒结果的操作后都要调用 `reschedule()`。
+/// 之前排程只在启动时跑一次，导致改完提醒不生效——
+/// 这是用户反馈「改了时间要重启应用才好」的根因。
+final reminderServiceProvider = Provider<ReminderService>((ref) {
+  return ReminderService(
+    repository: ref.watch(personRepositoryProvider),
+  );
 });
