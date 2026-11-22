@@ -56,6 +56,131 @@ abstract final class AppTheme {
       // 把配色挂到主题扩展，供 AppPalette.of(context) 使用
       extensions: [p],
 
+      // ═══════════════════════════════════════════════════════
+      //  以下几项必须显式设置
+      // ═══════════════════════════════════════════════════════
+      //
+      // Material 3 的默认值在深色模式下不会自动跟随我们的调色板：
+      // · cardColor / dividerColor 默认是白色系
+      // · bottomSheetTheme / popupMenuTheme 未设置时用 surfaceContainer
+      //   （M3 的动态派生色），结果弹窗是浅灰白
+      //
+      // 用户反馈「暗黑模式下有些按钮背景还是白的，弹窗也是」，
+      // 就是这几项缺失导致的。
+      cardColor: p.surface,
+      dividerColor: p.hairline,
+      disabledColor: p.textDisabled,
+      hintColor: p.textTertiary,
+      focusColor: p.primary.withValues(alpha: 0.12),
+      hoverColor: p.primary.withValues(alpha: 0.06),
+
+      // 底部弹窗（时间选择器、动作菜单都用它）
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: p.surface,
+        modalBarrierColor: Colors.black.withValues(alpha: 0.45),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
+        ),
+      ),
+
+      // 弹出菜单（设置页的排序菜单等）
+      popupMenuTheme: PopupMenuThemeData(
+        color: p.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: p.hairline),
+        ),
+        textStyle: AppTextStyles.body,
+      ),
+
+      // 时间/日期选择器
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: p.surface,
+        dialBackgroundColor: p.surfaceSunken,
+        hourMinuteColor: p.surfaceSunken,
+        hourMinuteTextColor: p.textPrimary,
+        dialHandColor: p.primary,
+        dialTextColor: p.textSecondary,
+        entryModeIconColor: p.textSecondary,
+        helpTextStyle: AppTextStyles.label.copyWith(
+          color: p.textSecondary,
+        ),
+      ),
+
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: p.surface,
+        headerForegroundColor: p.textPrimary,
+      ),
+
+      // 底部导航（应用主框架用）
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: p.primarySoft,
+        elevation: 0,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return AppTextStyles.label.copyWith(
+            color: selected ? p.primary : p.textTertiary,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected ? p.primary : p.textSecondary,
+            size: 22,
+          );
+        }),
+      ),
+
+      // 滚动条
+      scrollbarTheme: ScrollbarThemeData(
+        thumbColor: WidgetStateProperty.all(
+          p.isDark ? p.textDisabled : p.textTertiary,
+        ),
+        radius: const Radius.circular(4),
+        thickness: WidgetStateProperty.all(3),
+      ),
+
+      // 复选框 / 单选 / 滑条
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return p.primary;
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStateProperty.all(p.onInk),
+        side: BorderSide(color: p.textTertiary, width: 1.5),
+      ),
+
+      sliderTheme: SliderThemeData(
+        activeTrackColor: p.primary,
+        inactiveTrackColor: p.hairline,
+        thumbColor: p.primary,
+        overlayColor: p.primary.withValues(alpha: 0.12),
+      ),
+
+      // 工具提示
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: p.isDark ? p.surfaceSunken : p.ink,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        textStyle: AppTextStyles.caption.copyWith(
+          color: p.isDark ? p.textPrimary : p.onInk,
+        ),
+      ),
+
+      // 分隔线由下方统一的 dividerTheme 设置，此处不重复
+
       // 关闭 Material 的默认墨水波纹扩散到整个卡片
       splashFactory: InkSparkle.splashFactory,
 

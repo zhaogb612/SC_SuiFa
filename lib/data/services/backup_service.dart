@@ -1,31 +1,49 @@
-/// 数据备份的导出与导入。
+/// 加密压缩备份。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  备份内容
+///  为什么不用普通 JSON
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 导出为一个 JSON 文件，包含：
-///   · 全部人物（含生日、别名、备注、头像 URL）
-///   · 全部提醒规则
-///   · 全部普通日记
-///
-/// **加密日记不在其中**——它本身是加密库，且打开需要密码，
-/// 另行由系统文件管理器整体拷贝。
+/// 旧方案导出的是明文 JSON，问题：
+/// · **头像不在里面**——换手机后头像全丢
+/// · 任何人拿到文件都能直接读到所有生日、备注、日记
+/// · 明文 JSON 容易被随意编辑，导入时无法验证完整性
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  为什么用 JSON 而不是直接拷 .db
+///  新格式
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 直接拷 SQLite 文件的问题：scheme 版本变化后旧文件无法被新版本读取，
-/// 且用户拿到一个 .db 文件也不知道里面是什么。
+/// 文件扩展名 `.sjb`（SuiJian Backup），结构：
 ///
-/// JSON 是公开格式、可读、可跨版本迁移，也便于用户自查。
+///     [16 字节 salt][12 字节 nonce][密文...]
+///
+/// · 明文内容是一个 **ZIP 压缩包**，包含：
+///   - `data.json`    人物、提醒规则、日记
+///   - `avatars/*`    所有本地头像图片
+/// · 用 AES-256-GCM 加密（带完整性校验，篡改会被发现）
+/// · 密钥由用户密码经 PBKDF2-HMAC-SHA256（20 万次）派生
+///
+/// 为什么加密后再压缩→ 不，是**先压缩再加密**：
+/// 压缩需要重复模式，加密后的数据没有模式，压不动。
+///
+/// ═══════════════════════════════════════════════════════════════
+///  安全说明
+/// ═══════════════════════════════════════════════════════════════
+///
+/// · 密码不保存在任何地方，忘记即无法恢复
+/// · 每次导出使用新的随机 salt 与 nonce
+/// · GCM 的认证标签确保文件未被篡改
 library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../domain/models/diary_entry.dart';
@@ -34,40 +52,55 @@ import '../../domain/models/reminder_rule.dart';
 import '../repositories/diary_repository.dart';
 import '../repositories/person_repository.dart';
 
-/// 备份文件格式版本。
-///
-/// 结构变更时必须递增，导入时据此判断能否兼容。
-const int kBackupFormatVersion = 1;
+/// 备份格式版本。
+const int kBackupFormatVersion = 2;
 
-/// 一次导出的结果。
+/// 备份文件扩展名。
+const String kBackupExtension = 'sjb';
+
+/// 备份魔法头（用于识别文件类型）。
+const String kBackupMagic = 'SUIJIAN2';
+
+/// PBKDF2 迭代次数。
+///
+/// 备份只在导出/导入时计算一次，不影响日常使用，
+/// 所以可以用比日记解锁更高的迭代次数（20 万）。
+const int kBackupPbkdf2Iterations = 200000;
+
+/// 导出结果。
 class BackupResult {
   /// 创建结果。
   const BackupResult({
-    required this.filePath,
+    required this.fileUri,
     required this.personCount,
     required this.diaryCount,
+    required this.avatarCount,
     required this.byteSize,
   });
 
-  /// 备份文件路径。
-  final String filePath;
+  /// 保存位置（SAF 返回的 URI 或路径）。
+  final String fileUri;
 
-  /// 人物数量。
+  /// 人物数。
   final int personCount;
 
-  /// 日记数量。
+  /// 日记数。
   final int diaryCount;
+
+  /// 头像数。
+  final int avatarCount;
 
   /// 文件大小（字节）。
   final int byteSize;
 }
 
-/// 一次导入的结果。
+/// 导入结果。
 class RestoreResult {
   /// 创建结果。
   const RestoreResult({
     required this.personCount,
     required this.diaryCount,
+    required this.avatarCount,
     this.warning,
   });
 
@@ -77,11 +110,26 @@ class RestoreResult {
   /// 导入的日记数。
   final int diaryCount;
 
-  /// 警告（如版本不匹配）。
+  /// 恢复的头像数。
+  final int avatarCount;
+
+  /// 警告信息。
   final String? warning;
 }
 
-/// 备份服务。
+/// 备份过程中的错误。
+class BackupException implements Exception {
+  /// 创建异常。
+  const BackupException(this.message);
+
+  /// 错误描述。
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// 加密备份服务。
 class BackupService {
   /// 创建服务。
   BackupService({
@@ -93,194 +141,230 @@ class BackupService {
   final PersonRepository _personRepo;
   final DiaryRepository _diaryRepo;
 
-  /// 导出全部数据到用户选择的位置。
+  /// AES-GCM 算法。
+  final _algorithm = AesGcm.with256bits();
+
+  /// PBKDF2 算法。
+  final _kdf = Pbkdf2(
+    macAlgorithm: Hmac.sha256(),
+    iterations: kBackupPbkdf2Iterations,
+    bits: 256,
+  );
+
+  // ═══════════════════════════════════════════════════════════
+  //  导出
+  // ═══════════════════════════════════════════════════════════
+
+  /// 导出为加密压缩包。
   ///
-  /// ═══════════════════════════════════════════════════════════
-  ///  为什么用系统文件选择器（SAF）
-  /// ═══════════════════════════════════════════════════════════
-  ///
-  /// 旧做法：写死到应用私有目录 `Android/data/.../files/backups/`。
-  /// 问题：
-  /// · 用户在文件管理器里**很难找到这个路径**
-  ///   （Android 11+ 连 Android/data 都不让随便进）
-  /// · 无法存到 SD 卡、网盘同步目录
-  /// · 卸载应用时备份跟着被删，失去备份的意义
-  ///
-  /// 新做法：调用系统「保存文件」界面，让用户自己选目录。
-  /// 这是 Android 的标准做法，也是用户预期的行为。
-  ///
-  /// 通过 [FilePicker.platform.saveFile] 实现，它内部使用
-  /// Android 的 Storage Access Framework，无需申请存储权限。
-  Future<BackupResult?> exportToUserLocation() async {
+  /// [password] 由用户设置，至少 6 位。
+  /// 返回 null 表示用户取消了保存对话框。
+  Future<BackupResult?> exportEncrypted({
+    required String password,
+  }) async {
+    if (password.length < 6) {
+      throw const BackupException('备份密码至少 6 位');
+    }
+
+    // 1. 收集数据
     final persons = await _personRepo.watchAll().first;
     final diaries = await _diaryRepo.watchAll().first;
 
-    // 收集提醒规则
     final rulesByPerson = <int, List<ReminderRule>>{};
     for (final p in persons) {
       final rules = await _personRepo.rulesOf(p.id);
       if (rules.isNotEmpty) rulesByPerson[p.id] = rules;
     }
 
-    final now = DateTime.now();
-    final stamp = '${now.year}'
-        '${now.month.toString().padLeft(2, '0')}'
-        '${now.day.toString().padLeft(2, '0')}-'
-        '${now.hour.toString().padLeft(2, '0')}'
-        '${now.minute.toString().padLeft(2, '0')}';
-
-    final payload = {
-      'formatVersion': kBackupFormatVersion,
-      'app': 'sui-jian',
-      'exportedAt': now.toUtc().toIso8601String(),
-      'counts': {
-        'persons': persons.length,
-        'diaries': diaries.length,
-      },
-      'persons': persons.map(_personToJson).toList(),
-      'reminderRules': {
-        for (final entry in rulesByPerson.entries)
-          entry.key.toString(): entry.value.map(_ruleToJson).toList(),
-      },
-      'diaries': diaries.map(_diaryToJson).toList(),
-    };
-
-    final jsonText = const JsonEncoder.withIndent(' ').convert(payload);
-    final bytes = utf8.encode(jsonText);
-
-    // 让系统弹出「保存到」界面。
-    //
-    // file_picker 13.x 的 API 变化：
-    // · saveFile 改成**静态方法**（不再是 FilePicker.platform.saveFile）
-    // · 返回 Uri? 而非 String?
-    // · 用 mimeType 而非 type + allowedExtensions
-    final savedUri = await FilePicker.saveFile(
-      dialogTitle: '选择备份保存位置',
-      fileName: 'sui-jian-backup-$stamp.json',
-      bytes: bytes,
-      mimeType: 'application/json',
-    );
-
-    // 用户取消
-    if (savedUri == null) return null;
-
-    return BackupResult(
-      filePath: savedUri.toString(),
-      personCount: persons.length,
-      diaryCount: diaries.length,
-      byteSize: bytes.length,
-    );
-  }
-
-  /// 导出到应用私有目录（保留作为快速备份的兜底）。
-  Future<BackupResult> export() async {
-    final persons = await _personRepo.watchAll().first;
-    final diaries = await _diaryRepo.watchAll().first;
-
-    // 收集提醒规则
-    final rulesByPerson = <int, List<ReminderRule>>{};
+    // 2. 收集头像文件
+    final avatars = <String, Uint8List>{};
     for (final p in persons) {
-      final rules = await _personRepo.rulesOf(p.id);
-      if (rules.isNotEmpty) rulesByPerson[p.id] = rules;
+      final path = p.avatarPath;
+      if (path == null || path.isEmpty) continue;
+
+      final file = File(path);
+      if (!await file.exists()) continue;
+
+      try {
+        avatars[_avatarKey(path)] = await file.readAsBytes();
+      } catch (e) {
+        debugPrint('读取头像失败 $path: $e');
+      }
     }
 
-    final dir = await getApplicationDocumentsDirectory();
-    final backupDir = Directory('${dir.path}/backups');
-    if (!backupDir.existsSync()) {
-      backupDir.createSync(recursive: true);
-    }
-
+    // 3. 组装 JSON
     final now = DateTime.now();
-    final stamp = '${now.year}'
-        '${now.month.toString().padLeft(2, '0')}'
-        '${now.day.toString().padLeft(2, '0')}-'
-        '${now.hour.toString().padLeft(2, '0')}'
-        '${now.minute.toString().padLeft(2, '0')}';
-
-    final file = File('${backupDir.path}/sui-jian-backup-$stamp.json');
-
     final payload = {
+      'magic': kBackupMagic,
       'formatVersion': kBackupFormatVersion,
       'app': 'sui-jian',
       'exportedAt': now.toUtc().toIso8601String(),
       'counts': {
         'persons': persons.length,
         'diaries': diaries.length,
+        'avatars': avatars.length,
       },
       'persons': persons.map(_personToJson).toList(),
       'reminderRules': {
-        for (final entry in rulesByPerson.entries)
-          entry.key.toString(): entry.value.map(_ruleToJson).toList(),
+        for (final e in rulesByPerson.entries)
+          e.key.toString(): e.value.map(_ruleToJson).toList(),
       },
       'diaries': diaries.map(_diaryToJson).toList(),
     };
 
-    final jsonText = const JsonEncoder.withIndent(' ').convert(payload);
-    file.writeAsStringSync(jsonText);
+    // 4. 打包成 ZIP
+    final archive = Archive();
 
-    return BackupResult(
-      filePath: file.path,
-      personCount: persons.length,
-      diaryCount: diaries.length,
-      byteSize: file.lengthSync(),
+    final jsonBytes = utf8.encode(
+      const JsonEncoder.withIndent(' ').convert(payload),
     );
-  }
+    archive.addFile(
+      ArchiveFile('data.json', jsonBytes.length, jsonBytes),
+    );
 
-  /// 从 JSON 文本导入（供系统文件选择器使用）。
-  ///
-  /// 与 [import] 的区别：那个接收文件路径，本方法接收已读出的文本。
-  /// 用文本可以避开 SAF 返回的 content:// URI 无法直接读文件的问题。
-  Future<RestoreResult> importFromJson(String jsonText) async {
-    final Map<String, dynamic> json;
-    try {
-      json = jsonDecode(jsonText) as Map<String, dynamic>;
-    } catch (e) {
-      throw const BackupException('文件格式不正确，无法解析');
-    }
-
-    // 校验是不是本应用的备份
-    if (json['app'] != 'sui-jian') {
-      throw const BackupException(
-        '这不是岁笺的备份文件。请选择导出的 .json 备份。',
+    for (final entry in avatars.entries) {
+      archive.addFile(
+        ArchiveFile(
+          'avatars/${entry.key}',
+          entry.value.length,
+          entry.value,
+        ),
       );
     }
 
-    final version = json['formatVersion'] as int?;
-    if (version == null) {
-      throw const BackupException('缺少格式版本信息');
-    }
-    if (version > kBackupFormatVersion) {
-      throw const BackupException('备份文件来自更新版本的应用，请先升级');
+    final zipBytes = ZipEncoder().encode(archive);
+    if (zipBytes.isEmpty) {
+      throw const BackupException('压缩失败');
     }
 
+    // 5. 加密
+    final encrypted = await _encrypt(
+      Uint8List.fromList(zipBytes),
+      password,
+    );
+
+    // 6. 让用户选保存位置
+    final stamp = _timestamp(now);
+    final uri = await FilePicker.saveFile(
+      dialogTitle: '保存加密备份',
+      fileName: 'sui-jian-$stamp.$kBackupExtension',
+      bytes: encrypted,
+      mimeType: 'application/octet-stream',
+    );
+
+    if (uri == null) return null;
+
+    return BackupResult(
+      fileUri: uri.toString(),
+      personCount: persons.length,
+      diaryCount: diaries.length,
+      avatarCount: avatars.length,
+      byteSize: encrypted.length,
+    );
+  }
+
+  /// 加密：salt(16) + nonce(12) + ciphertext + mac(16)。
+  Future<Uint8List> _encrypt(Uint8List plain, String password) async {
+    // salt 用于派生密钥，每次导出都不同
+    final salt = _randomBytes(16);
+    final key = await _deriveKey(password, salt);
+
+    final secretBox = await _algorithm.encrypt(
+      plain,
+      secretKey: key,
+    );
+
+    final builder = BytesBuilder();
+    builder.add(salt);
+    builder.add(secretBox.nonce);
+    builder.add(secretBox.cipherText);
+    builder.add(secretBox.mac.bytes);
+
+    return builder.toBytes();
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  导入
+  // ═══════════════════════════════════════════════════════════
+
+  /// 从加密备份恢复。
+  ///
+  /// [bytes] 是完整文件内容。
+  /// 密码错误会抛 [BackupException]。
+  Future<RestoreResult> restoreEncrypted({
+    required Uint8List bytes,
+    required String password,
+  }) async {
+    if (bytes.length < 16 + 12 + 16) {
+      throw const BackupException('文件太小，不是有效的备份');
+    }
+
+    // 1. 解密
+    final zipBytes = await _decrypt(bytes, password);
+
+    // 2. 解压
+    final Archive archive;
+    try {
+      archive = ZipDecoder().decodeBytes(zipBytes);
+    } catch (e) {
+      throw const BackupException('压缩包损坏，无法解压');
+    }
+
+    // 3. 读 data.json
+    final dataFile = archive.files.firstWhere(
+      (f) => f.name == 'data.json',
+      orElse: () => ArchiveFile('', 0, <int>[]),
+    );
+    if (dataFile.name.isEmpty) {
+      throw const BackupException('备份缺少数据文件');
+    }
+
+    final Map<String, dynamic> json;
+    try {
+      json =
+          jsonDecode(utf8.decode(dataFile.content as List<int>))
+              as Map<String, dynamic>;
+    } catch (e) {
+      throw const BackupException('数据文件格式错误');
+    }
+
+    // 4. 校验版本
+    if (json['magic'] != kBackupMagic) {
+      throw const BackupException('这不是岁笺的备份文件');
+    }
+    final version = json['formatVersion'] as int?;
+    if (version == null) {
+      throw const BackupException('缺少格式版本');
+    }
+    if (version > kBackupFormatVersion) {
+      throw const BackupException('备份来自更新版本的应用，请先升级');
+    }
+
+    // 5. 还原头像到本地目录
+    final avatarMap = await _restoreAvatars(archive);
+
+    // 6. 还原数据
     final personsJson = json['persons'] as List? ?? [];
     final diariesJson = json['diaries'] as List? ?? [];
     final rulesJson = json['reminderRules'] as Map<String, dynamic>? ?? {};
 
-    // 载入现有数据用于去重
     final existing = await _personRepo.watchAll().first;
     final existingKeys = existing
         .map((p) => '${p.displayName}|${p.birthMonth}|${p.birthDay}')
         .toSet();
 
-    final idMap = <int, int>{}; // 旧 ID → 新 ID
+    final idMap = <int, int>{};
     var importedPersons = 0;
     var skippedInvalid = 0;
 
     for (final pj in personsJson) {
-      final p = _personFromJson(pj as Map<String, dynamic>);
+      final p = _personFromJson(
+        pj as Map<String, dynamic>,
+        avatarMap: avatarMap,
+      );
 
-      // ═══════════════════════════════════════════════════════
-      //  校验生日合法性
-      // ═══════════════════════════════════════════════════════
-      //
-      // 备份里可能含有 month=0 / day=0 的坏数据——
-      // 这些来自早期版本的「搜索结果占位值」被误存。
-      // 直接跳过，不要让坏数据继续传播。
-      if (p.birthMonth < 1 ||
-          p.birthMonth > 12 ||
-          p.birthDay < 1 ||
-          p.birthDay > _daysInMonth(p.birthMonth)) {
+      // 校验生日合法性
+      if (!Person.isValidDate(p.birthMonth, p.birthDay)) {
         skippedInvalid++;
         continue;
       }
@@ -295,19 +379,19 @@ class BackupService {
       existingKeys.add(key);
     }
 
-    // 恢复提醒规则（映射到新 ID）
+    // 提醒规则
     for (final entry in rulesJson.entries) {
-      final oldPersonId = int.tryParse(entry.key);
-      if (oldPersonId == null) continue;
-      final newPersonId = idMap[oldPersonId];
-      if (newPersonId == null) continue;
+      final oldId = int.tryParse(entry.key);
+      if (oldId == null) continue;
+      final newId = idMap[oldId];
+      if (newId == null) continue;
 
       for (final rj in entry.value as List) {
         final rule = _ruleFromJson(rj as Map<String, dynamic>);
         await _personRepo.addRule(
           ReminderRule(
             id: 0,
-            personId: newPersonId,
+            personId: newId,
             offsetDays: rule.offsetDays,
             minuteOfDay: rule.minuteOfDay,
             enabled: rule.enabled,
@@ -316,7 +400,7 @@ class BackupService {
       }
     }
 
-    // 恢复日记（按内容去重）
+    // 日记
     final existingDiaries = await _diaryRepo.watchAll().first;
     final diaryKeys = existingDiaries
         .map((d) => '${d.entryDate.toIso8601String()}|${d.content}')
@@ -336,139 +420,121 @@ class BackupService {
     return RestoreResult(
       personCount: importedPersons,
       diaryCount: importedDiaries,
+      avatarCount: avatarMap.length,
       warning: _buildWarning(version, skippedInvalid),
     );
   }
 
-  static String? _buildWarning(int version, int skippedInvalid) {
-    final parts = <String>[];
-    if (version < kBackupFormatVersion) {
-      parts.add('备份文件来自旧版本，部分字段可能缺失');
-    }
-    if (skippedInvalid > 0) {
-      parts.add('有 $skippedInvalid 条记录的生日无效，已跳过');
-    }
-    return parts.isEmpty ? null : parts.join('；');
-  }
-
-  /// 某月的天数（闰年按 29 天算）。
-  static int _daysInMonth(int month) {
-    const days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    if (month < 1 || month > 12) return 0;
-    return days[month - 1];
-  }
-
-  /// 从 JSON 文件导入。
-  ///
-  /// **默认采用「合并」策略**：已存在的人物（按名字+生日判断）会跳过，
-  /// 不覆盖用户现有数据。这样误操作导入不会造成数据丢失。
-  Future<RestoreResult> import(String filePath) async {
-    final file = File(filePath);
-    if (!file.existsSync()) {
-      throw const BackupException('文件不存在');
+  /// 解密。
+  Future<Uint8List> _decrypt(Uint8List data, String password) async {
+    // 布局：salt(16) | nonce(12) | ciphertext | mac(16)
+    if (data.length < 44) {
+      throw const BackupException('文件不完整');
     }
 
-    final Map<String, dynamic> json;
+    final salt = data.sublist(0, 16);
+    final nonce = data.sublist(16, 28);
+    final macBytes = data.sublist(data.length - 16);
+    final cipherText = data.sublist(28, data.length - 16);
+
+    final key = await _deriveKey(password, salt);
+
+    final secretBox = SecretBox(
+      cipherText,
+      nonce: nonce,
+      mac: Mac(macBytes),
+    );
+
     try {
-      json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final plain = await _algorithm.decrypt(
+        secretBox,
+        secretKey: key,
+      );
+      return Uint8List.fromList(plain);
     } catch (e) {
-      throw const BackupException('文件格式不正确，无法解析');
+      // GCM 认证失败 = 密码错误或文件被篡改
+      throw const BackupException(
+        '密码错误，或文件已损坏。\n'
+        '请确认密码是否与导出时一致。',
+      );
     }
+  }
 
-    // 版本检查
-    final version = json['formatVersion'] as int?;
-    if (version == null) {
-      throw const BackupException('缺少格式版本信息');
-    }
-    if (version > kBackupFormatVersion) {
-      throw const BackupException('备份文件来自更新版本的应用，请先升级');
-    }
-
-    final personsJson = json['persons'] as List? ?? [];
-    final diariesJson = json['diaries'] as List? ?? [];
-    final rulesJson =
-        json['reminderRules'] as Map<String, dynamic>? ?? {};
-
-    // 载入现有数据用于去重
-    final existing = await _personRepo.watchAll().first;
-    final existingKeys = existing
-        .map((p) => '${p.displayName}|${p.birthMonth}|${p.birthDay}')
-        .toSet();
-
-    final idMap = <int, int>{}; // 旧 ID → 新 ID
-    var importedPersons = 0;
-
-    for (final pj in personsJson) {
-      final p = _personFromJson(pj as Map<String, dynamic>);
-      final key = '${p.displayName}|${p.birthMonth}|${p.birthDay}';
-      if (existingKeys.contains(key)) continue;
-
-      final oldId = p.id;
-      final newId = await _personRepo.create(p);
-      idMap[oldId] = newId;
-      importedPersons++;
-      existingKeys.add(key);
-    }
-
-    // 恢复提醒规则（映射到新 ID）
-    for (final entry in rulesJson.entries) {
-      final oldPersonId = int.tryParse(entry.key);
-      if (oldPersonId == null) continue;
-      final newPersonId = idMap[oldPersonId];
-      if (newPersonId == null) continue;
-
-      for (final rj in entry.value as List) {
-        final rule = _ruleFromJson(rj as Map<String, dynamic>);
-        await _personRepo.addRule(
-          ReminderRule(
-            id: 0,
-            personId: newPersonId,
-            offsetDays: rule.offsetDays,
-            minuteOfDay: rule.minuteOfDay,
-            enabled: rule.enabled,
-          ),
-        );
-      }
-    }
-
-    // 恢复日记（按内容去重）
-    final existingDiaries = await _diaryRepo.watchAll().first;
-    final diaryKeys = existingDiaries
-        .map((d) => '${d.entryDate.toIso8601String()}|${d.content}')
-        .toSet();
-
-    var importedDiaries = 0;
-    for (final dj in diariesJson) {
-      final d = _diaryFromJson(dj as Map<String, dynamic>);
-      final key = '${d.entryDate.toIso8601String()}|${d.content}';
-      if (diaryKeys.contains(key)) continue;
-
-      await _diaryRepo.create(d);
-      importedDiaries++;
-      diaryKeys.add(key);
-    }
-
-    return RestoreResult(
-      personCount: importedPersons,
-      diaryCount: importedDiaries,
-      warning: version < kBackupFormatVersion
-          ? '备份文件来自旧版本，部分字段可能缺失'
-          : null,
+  /// 派生密钥。
+  Future<SecretKey> _deriveKey(String password, List<int> salt) async {
+    return _kdf.deriveKey(
+      secretKey: SecretKey(utf8.encode(password)),
+      nonce: salt,
     );
   }
 
-  /// 列出已有的备份文件。
-  Future<List<FileSystemEntity>> listBackups() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final backupDir = Directory('${dir.path}/backups');
-    if (!backupDir.existsSync()) return [];
-    final files = backupDir
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.json'))
-        .toList()
-      ..sort((a, b) => b.path.compareTo(a.path));
-    return files;
+  /// 把备份里的头像还原到本地目录。
+  Future<Map<String, String>> _restoreAvatars(Archive archive) async {
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory('${docs.path}/avatars');
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+
+    // 备份内的文件名 → 本地新路径
+    final map = <String, String>{};
+
+    for (final file in archive.files) {
+      if (!file.name.startsWith('avatars/')) continue;
+      if (file.isFile == false) continue;
+
+      final name = file.name.substring('avatars/'.length);
+      if (name.isEmpty) continue;
+
+      // 加序号避免与现有文件重名覆盖
+      final target = File(
+        '${dir.path}/${DateTime.now().millisecondsSinceEpoch}_$name',
+      );
+
+      try {
+        await target.writeAsBytes(file.content as List<int>);
+        map[name] = target.path;
+      } catch (e) {
+        debugPrint('写入头像失败 $name: $e');
+      }
+    }
+
+    return map;
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  工具
+  // ═══════════════════════════════════════════════════════════
+
+  /// 密码学安全的随机字节。
+  ///
+  /// 用 [Random.secure] 而非普通 Random——后者是伪随机，
+  /// 种子可被推测，绝不能用于密码学。
+  static Uint8List _randomBytes(int length) {
+    final random = Random.secure();
+    final out = Uint8List(length);
+    for (var i = 0; i < length; i++) {
+      out[i] = random.nextInt(256);
+    }
+    return out;
+  }
+
+  static String _timestamp(DateTime t) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${t.year}${two(t.month)}${two(t.day)}-'
+        '${two(t.hour)}${two(t.minute)}';
+  }
+
+  /// 头像在备份内的文件名。
+  static String _avatarKey(String path) => path.split('/').last.split('\\').last;
+
+  static String? _buildWarning(int version, int skipped) {
+    final parts = <String>[];
+    if (version < kBackupFormatVersion) {
+      parts.add('备份来自旧版本，部分字段可能缺失');
+    }
+    if (skipped > 0) {
+      parts.add('有 $skipped 条记录生日无效，已跳过');
+    }
+    return parts.isEmpty ? null : parts.join('；');
   }
 
   // ── 序列化 ──────────────────────────────────────────────────
@@ -479,6 +545,8 @@ class BackupService {
         'displayName': p.displayName,
         'originalName': p.originalName,
         'aliases': p.aliases,
+        'avatarKey':
+            p.avatarPath == null ? null : _avatarKey(p.avatarPath!),
         'avatarUrl': p.avatarUrl,
         'source': p.source.name,
         'sourceId': p.sourceId,
@@ -490,8 +558,13 @@ class BackupService {
         'createdAt': p.createdAt.toIso8601String(),
       };
 
-  static Person _personFromJson(Map<String, dynamic> j) {
+  static Person _personFromJson(
+    Map<String, dynamic> j, {
+    required Map<String, String> avatarMap,
+  }) {
     final now = DateTime.now();
+    final avatarKey = j['avatarKey'] as String?;
+
     return Person(
       id: (j['id'] as int?) ?? 0,
       kind: PersonKind.values.firstWhere(
@@ -501,6 +574,8 @@ class BackupService {
       displayName: j['displayName'] as String? ?? '未命名',
       originalName: j['originalName'] as String?,
       aliases: (j['aliases'] as List?)?.cast<String>() ?? const [],
+      // 头像还原到新路径
+      avatarPath: avatarKey == null ? null : avatarMap[avatarKey],
       avatarUrl: j['avatarUrl'] as String?,
       source: PersonSource.values.firstWhere(
         (e) => e.name == j['source'],
@@ -535,6 +610,7 @@ class BackupService {
         'entryDate': d.entryDate.toIso8601String(),
         'title': d.title,
         'content': d.content,
+        'contentDelta': d.contentDelta,
         'mood': d.mood?.name,
         'createdAt': d.createdAt.toIso8601String(),
       };
@@ -543,27 +619,14 @@ class BackupService {
     final now = DateTime.now();
     return DiaryEntry(
       id: 0,
-      entryDate:
-          DateTime.tryParse(j['entryDate'] as String? ?? '') ?? now,
+      entryDate: DateTime.tryParse(j['entryDate'] as String? ?? '') ?? now,
       title: j['title'] as String?,
       content: j['content'] as String? ?? '',
-      mood: DiaryMood.values
-          .where((e) => e.name == j['mood'])
-          .firstOrNull,
+      contentDelta: j['contentDelta'] as String?,
+      mood: DiaryMood.values.where((e) => e.name == j['mood']).firstOrNull,
       createdAt: DateTime.tryParse(j['createdAt'] as String? ?? '') ?? now,
       updatedAt: now,
     );
   }
-}
 
-/// 备份过程中的错误。
-class BackupException implements Exception {
-  /// 创建异常。
-  const BackupException(this.message);
-
-  /// 错误描述。
-  final String message;
-
-  @override
-  String toString() => message;
 }

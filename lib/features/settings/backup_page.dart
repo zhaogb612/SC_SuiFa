@@ -1,11 +1,19 @@
-/// 备份与恢复页。
+/// 备份与恢复页（加密压缩包）。
 ///
-/// 导出：把全部数据写成一个 JSON 文件，显示路径供用户取用。
-/// 导入：从已知备份文件恢复（合并策略，不覆盖现有数据）。
+/// ═══════════════════════════════════════════════════════════════
+///  设计
+/// ═══════════════════════════════════════════════════════════════
+///
+/// 导出：用户设置密码 → 打包（含头像）→ 加密 → 系统文件选择器保存
+/// 导入：系统文件选择器选文件 → 输入密码 → 解密还原
+///
+/// 密码由用户自己定，不是应用的登录密码。
+/// 每次导出都要输一次，避免误操作，也让用户对「密码丢失即无法恢复」
+/// 有明确认知。
 library;
 
-import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -43,22 +51,6 @@ class _BackupPageState extends ConsumerState<BackupPage> {
   BackupResult? _lastExport;
   RestoreResult? _lastImport;
   String? _error;
-  List<String> _backups = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadBackups();
-  }
-
-  Future<void> _loadBackups() async {
-    final service = ref.read(backupServiceProvider);
-    final files = await service.listBackups();
-    if (!mounted) return;
-    setState(() {
-      _backups = files.map((f) => f.path).toList();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,12 +74,13 @@ class _BackupPageState extends ConsumerState<BackupPage> {
         children: [
           _buildIntro(),
           const SizedBox(height: AppSpacing.xl),
-          _buildExport(),
-          const SizedBox(height: AppSpacing.xl),
-          if (_lastExport != null) _buildExportResult(_lastExport!),
-          _buildBackupList(),
-          const SizedBox(height: AppSpacing.xl),
-          _buildImport(),
+          _buildExportSection(),
+          if (_lastExport != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _buildExportResult(_lastExport!),
+          ],
+          const SizedBox(height: AppSpacing.xxl),
+          _buildImportSection(),
           if (_lastImport != null) ...[
             const SizedBox(height: AppSpacing.lg),
             _buildImportResult(_lastImport!),
@@ -100,6 +93,8 @@ class _BackupPageState extends ConsumerState<BackupPage> {
       ),
     );
   }
+
+  // ── 说明 ────────────────────────────────────────────────────
 
   Widget _buildIntro() {
     return Container(
@@ -114,7 +109,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
           Row(
             children: [
               AppIcon(
-                AppIcons.shield,
+                AppIcons.lock,
                 size: 15,
                 color: AppColors.textSecondary,
               ),
@@ -124,21 +119,37 @@ class _BackupPageState extends ConsumerState<BackupPage> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '全部人物、提醒规则与普通日记。\n'
-            '加密日记因本身已加密，不包含在此备份中。',
-            style: AppTextStyles.caption,
+            '· 全部人物（含生日、备注、头像图片）\n'
+            '· 全部提醒规则\n'
+            '· 全部普通日记（含格式）\n\n'
+            '文件会被打包并用你设置的密码加密，'
+            '没有密码无法打开。\n'
+            '加密日记是独立数据库，不在此备份中。',
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildExport() {
+  // ── 导出 ────────────────────────────────────────────────────
+
+  Widget _buildExportSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('导出', style: AppTextStyles.overline),
-        const SizedBox(height: AppSpacing.sm),
+        Text('导出备份', style: AppTextStyles.overline),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          '会要求你设置一个备份密码（至少 6 位）。\n'
+          '请务必记住它——忘记后备份无法恢复。',
+          style: AppTextStyles.caption.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
@@ -148,7 +159,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
               size: 16,
               color: AppColors.white,
             ),
-            label: Text(_busy ? '处理中…' : '导出全部数据'),
+            label: Text(_busy ? '处理中…' : '导出加密备份'),
           ),
         ),
       ],
@@ -157,77 +168,38 @@ class _BackupPageState extends ConsumerState<BackupPage> {
 
   Widget _buildExportResult(BackupResult r) {
     return _ResultCard(
-      icon: AppIcons.download,
+      icon: AppIcons.lock,
       color: AppColors.success,
       title: '导出成功',
       lines: [
-        '${r.personCount} 个人物 · ${r.diaryCount} 篇日记',
-        '${(r.byteSize / 1024).toStringAsFixed(1)} KB',
-        '保存位置：${r.filePath}',
+        '${r.personCount} 个人物 · ${r.diaryCount} 篇日记 · '
+            '${r.avatarCount} 张头像',
+        '文件大小 ${(r.byteSize / 1024).toStringAsFixed(1)} KB',
+        '已加密，需要密码才能打开',
       ],
     );
   }
 
-  Widget _buildBackupList() {
-    if (_backups.isEmpty) return const SizedBox.shrink();
+  // ── 导入 ────────────────────────────────────────────────────
 
+  Widget _buildImportSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: AppSpacing.xl),
-        Text('已有备份', style: AppTextStyles.overline),
-        const SizedBox(height: AppSpacing.xs),
-        for (final path in _backups.take(5))
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Row(
-              children: [
-                AppIcon(
-                  AppIcons.notebook,
-                  size: 14,
-                  color: AppColors.textTertiary,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    path.split('/').last.split('\\').last,
-                    style: AppTextStyles.caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                TextButton(
-                  onPressed: _busy ? null : () => _restore(path),
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: const Text('恢复'),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildImport() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('从文件恢复', style: AppTextStyles.overline),
+        Text('从备份恢复', style: AppTextStyles.overline),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          '选择之前导出的备份文件。'
-          '已存在的人物与日记会被跳过，不会覆盖你现有的数据。',
-          style: AppTextStyles.caption,
+          '选择之前导出的 .sjb 备份文件，并输入当时的密码。\n'
+          '已存在的人物与日记会自动跳过，不会覆盖现有数据。',
+          style: AppTextStyles.caption.copyWith(
+            color: AppColors.textSecondary,
+          ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
-            onPressed: _busy ? null : _pickAndImport,
+            onPressed: _busy ? null : _import,
             icon: const AppIcon(AppIcons.upload, size: 16),
             label: const Text('选择备份文件'),
           ),
@@ -242,7 +214,8 @@ class _BackupPageState extends ConsumerState<BackupPage> {
       color: AppColors.success,
       title: '恢复完成',
       lines: [
-        '新增 ${r.personCount} 个人物 · ${r.diaryCount} 篇日记',
+        '新增 ${r.personCount} 个人物 · ${r.diaryCount} 篇日记 · '
+            '${r.avatarCount} 张头像',
         '已存在的条目已自动跳过',
         if (r.warning != null) r.warning!,
       ],
@@ -258,7 +231,19 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     );
   }
 
+  // ── 操作 ────────────────────────────────────────────────────
+
   Future<void> _export() async {
+    // 让用户设置备份密码
+    final password = await _askPassword(
+      title: '设置备份密码',
+      description: '这个密码用于加密备份文件。\n'
+          '请务必记住——忘记后备份将无法恢复。',
+      requireConfirm: true,
+    );
+
+    if (password == null) return;
+
     setState(() {
       _busy = true;
       _error = null;
@@ -266,19 +251,19 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     });
 
     try {
-      final result =
-          await ref.read(backupServiceProvider).exportToUserLocation();
+      final result = await ref
+          .read(backupServiceProvider)
+          .exportEncrypted(password: password);
+
       if (!mounted) return;
 
-      if (result == null) {
-        // 用户取消了保存对话框
-        setState(() => _busy = false);
-        return;
-      }
-
       setState(() {
-        _lastExport = result;
         _busy = false;
+        if (result == null) {
+          // 用户取消了保存对话框
+        } else {
+          _lastExport = result;
+        }
       });
     } on BackupException catch (e) {
       if (!mounted) return;
@@ -295,24 +280,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     }
   }
 
-  /// 从文件恢复。
-  ///
-  /// ═══════════════════════════════════════════════════════════
-  ///  为什么必须用系统文件选择器
-  /// ═══════════════════════════════════════════════════════════
-  ///
-  /// 旧逻辑：只允许从应用私有目录 `backups/` 里选最近 5 个。
-  ///
-  /// 问题：
-  /// · 用户导出时已经选了别的目录（下载、网盘），
-  ///   那些文件根本不在私有目录里，无法恢复
-  /// · 私有目录里残留的旧备份会先冒出来，
-  ///   用户以为「只能用这些」
-  /// · 卸载重装后私有目录被清空，备份等于白做
-  ///
-  /// 现在改用 `FilePicker.pickFiles` 调起系统文件选择器，
-  /// 用户能选手机里任何位置的 .json 备份。
-  Future<void> _pickAndImport() async {
+  Future<void> _import() async {
     setState(() {
       _busy = true;
       _error = null;
@@ -320,48 +288,56 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     });
 
     try {
-      // file_picker 13.x：静态方法，**直接返回 List<PlatformFile>**，
-      // 不再是旧版的 FilePickerResult 包装对象。
+      // 1. 选文件
       final picked = await FilePicker.pickFiles(
         dialogTitle: '选择备份文件',
         type: FileType.any,
       );
 
       if (picked.isEmpty) {
-        // 用户取消
         if (mounted) setState(() => _busy = false);
         return;
       }
 
       final file = picked.first;
-
-      // 优先读文件路径；SAF 的 content:// URI 可能没有可读路径，
-      // 此时给出明确提示，而不是静默失败。
-      String? content;
-      if (file.path != null && file.path!.isNotEmpty) {
-        content = await File(file.path!).readAsString();
-      }
-
-      if (content == null) {
+      if (file.path == null || file.path!.isEmpty) {
         if (!mounted) return;
         setState(() {
-          _error = '无法读取该文件。请把备份文件复制到'
-              '「下载」目录后重试。';
+          _error = '无法读取该文件。请把备份复制到「下载」目录后重试。';
           _busy = false;
         });
         return;
       }
 
-      final imported =
-          await ref.read(backupServiceProvider).importFromJson(content);
+      final bytes = await File(file.path!).readAsBytes();
 
       if (!mounted) return;
+      setState(() => _busy = false);
+
+      // 2. 要密码
+      final password = await _askPassword(
+        title: '输入备份密码',
+        description: '请输入导出这份备份时设置的密码。',
+        requireConfirm: false,
+      );
+
+      if (password == null || !mounted) return;
+
+      setState(() => _busy = true);
+
+      // 3. 解密还原
+      final result = await ref.read(backupServiceProvider).restoreEncrypted(
+            bytes: Uint8List.fromList(bytes),
+            password: password,
+          );
+
+      if (!mounted) return;
+
       setState(() {
-        _lastImport = imported;
+        _lastImport = result;
         _busy = false;
       });
 
-      // 刷新首页数据
       ref.invalidate(personListProvider);
     } on BackupException catch (e) {
       if (!mounted) return;
@@ -378,37 +354,139 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     }
   }
 
-  Future<void> _restore(String path) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-      _lastImport = null;
-    });
-
-    try {
-      final result = await ref.read(backupServiceProvider).import(path);
-      if (!mounted) return;
-      setState(() {
-        _lastImport = result;
-        _busy = false;
-      });
-    } on BackupException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _busy = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '恢复失败：$e';
-        _busy = false;
-      });
-    }
+  /// 弹出密码输入框。
+  ///
+  /// [requireConfirm] 为 true 时要求输入两次（设置新密码）。
+  Future<String?> _askPassword({
+    required String title,
+    required String description,
+    required bool requireConfirm,
+  }) {
+    return showDialog<String>(
+      context: context,
+      builder: (context) => _PasswordDialog(
+        title: title,
+        description: description,
+        requireConfirm: requireConfirm,
+      ),
+    );
   }
 }
 
-/// 操作结果卡片。
+/// 密码输入对话框。
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog({
+    required this.title,
+    required this.description,
+    required this.requireConfirm,
+  });
+
+  final String title;
+  final String description;
+  final bool requireConfirm;
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+  String? _error;
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.description,
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _passwordController,
+            obscureText: _obscure,
+            autofocus: true,
+            style: AppTextStyles.body,
+            decoration: InputDecoration(
+              hintText: '密码（至少 6 位）',
+              suffixIcon: IconButton(
+                icon: AppIcon(
+                  AppIcons.lock,
+                  size: 16,
+                  color: _obscure
+                      ? AppColors.textTertiary
+                      : AppColors.primary,
+                ),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
+            ),
+          ),
+          if (widget.requireConfirm) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TextField(
+              controller: _confirmController,
+              obscureText: _obscure,
+              style: AppTextStyles.body,
+              decoration: const InputDecoration(hintText: '再输一次'),
+            ),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              _error!,
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.danger,
+              ),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+        TextButton(
+          onPressed: _submit,
+          child: const Text('确定'),
+        ),
+      ],
+    );
+  }
+
+  void _submit() {
+    final pwd = _passwordController.text;
+
+    if (pwd.length < 6) {
+      setState(() => _error = '密码至少 6 位');
+      return;
+    }
+
+    if (widget.requireConfirm && pwd != _confirmController.text) {
+      setState(() => _error = '两次输入的密码不一致');
+      return;
+    }
+
+    Navigator.of(context).pop(pwd);
+  }
+}
+
+/// 结果卡片。
 class _ResultCard extends StatelessWidget {
   const _ResultCard({
     required this.icon,
@@ -448,7 +526,12 @@ class _ResultCard extends StatelessWidget {
           for (final line in lines)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
-              child: Text(line, style: AppTextStyles.caption),
+              child: Text(
+                line,
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ),
         ],
       ),
