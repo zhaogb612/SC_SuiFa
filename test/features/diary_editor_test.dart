@@ -144,8 +144,8 @@ void main() {
       await tester.pumpWidget(buildApp(const DiaryEditorPage()));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
-      // 工具栏现在是：清单 / 样式 / 录音 / 导入
-      for (final label in ['清单', '样式', '录音', '导入']) {
+      // 工具栏现在是：清单 / 样式 / 图片 / 录音 / 导入文件
+      for (final label in ['清单', '样式', '图片', '录音', '导入文件']) {
         expect(
           find.text(label),
           findsOneWidget,

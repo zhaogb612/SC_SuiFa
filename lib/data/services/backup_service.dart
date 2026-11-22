@@ -192,7 +192,7 @@ class BackupService {
       }
     }
 
-    // 3. 收集日记图片与录音
+    // 3. 收集日记附件（图片、录音、文件）
     //
     // 日记正文里以 Quill 的 image embed 引用本地 WebP 路径。
     // 这些文件必须一起打包，否则换手机后图片全丢。
@@ -433,6 +433,14 @@ class BackupService {
       zipPrefix: 'recordings',
       localDirName: 'recordings',
       allowedExtensions: const ['.m4a', '.aac', '.mp3', '.wav'],
+    );
+
+    // 任意类型的附件（PDF、Word、表格等）
+    final attachmentMap = await _restoreFiles(
+      archive,
+      zipPrefix: 'attachments',
+      localDirName: 'attachments',
+      allowedExtensions: const [],
     );
 
     // 6. 还原数据

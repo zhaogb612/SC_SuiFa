@@ -32,13 +32,20 @@ import 'package:record/record.dart';
 /// 文档导入的结果。
 class DocImportResult {
   /// 创建结果。
-  const DocImportResult({required this.fileName, required this.content});
+  const DocImportResult({
+    required this.fileName,
+    required this.savedPath,
+    required this.size,
+  });
 
   /// 原文件名。
   final String fileName;
 
-  /// 文本内容。
-  final String content;
+  /// 复制到应用目录后的绝对路径。
+  final String savedPath;
+
+  /// 文件大小（字节）。
+  final int size;
 }
 
 /// 附件服务。
@@ -187,16 +194,27 @@ class AttachmentService {
   //  文档导入
   // ═══════════════════════════════════════════════════════════
 
-  /// 从手机选择一个文本文件并读入内容。
+  /// 从手机选一个文件，**复制到应用目录**并返回路径。
   ///
-  /// 返回 null 表示用户取消。
+  /// ═══════════════════════════════════════════════════════
+  ///  为什么是复制而不是读取内容
+  /// ═══════════════════════════════════════════════════════
+  ///
+  /// 早期版本把文件内容整段读出来插进正文，
+  /// 用户反馈「不是呈现一个文件，而是完整复制上来」。
+  ///
+  /// 现在改为：复制文件到 attachments/ 目录，
+  /// 正文里只存一个引用，点击时用系统应用打开。
+  ///
+  /// 这样 PDF、Word、图片等**任意类型**都能作为附件，
+  /// 不再局限于纯文本。
   Future<DocImportResult?> pickDocument() async {
     try {
       final picked = await FilePicker.pickFiles(
-        dialogTitle: '选择要导入的文档',
-        // 只允许文本类，避免用户选到图片/视频后读出一堆乱码
-        type: FileType.custom,
-        allowedExtensions: const ['txt', 'md', 'markdown', 'log', 'csv'],
+        dialogTitle: '选择要添加的文件',
+        // 不限制类型：作为「附件」而非「正文内容」，
+        // 任何文件都有意义（PDF、Word、表格、图片……）
+        type: FileType.any,
       );
 
       if (picked.isEmpty) return null;
@@ -206,29 +224,65 @@ class AttachmentService {
         throw Exception('无法读取文件路径');
       }
 
-      final f = File(file.path!);
-      if (!await f.exists()) {
+      final src = File(file.path!);
+      if (!await src.exists()) {
         throw Exception('文件不存在');
       }
 
-      // 限制大小：日记正文不需要读入几 MB 的日志文件
-      final size = await f.length();
-      if (size > 1024 * 1024) {
+      final size = await src.length();
+
+      // 附件上限 50 MB：再大就不是「日记附件」了，
+      // 而且备份会变得非常臃肿
+      const maxSize = 50 * 1024 * 1024;
+      if (size > maxSize) {
         throw Exception(
           '文件太大（${(size / 1024 / 1024).toStringAsFixed(1)} MB）。\n'
-          '日记最多导入 1 MB 的文本。',
+          '附件最大 50 MB。',
         );
       }
 
-      final content = await f.readAsString();
+      final dir = await _attachmentDir();
+      final safeName = _sanitizeName(file.name);
+      final destPath =
+          '${dir.path}/${DateTime.now().millisecondsSinceEpoch}_$safeName';
+
+      await src.copy(destPath);
+
+      final dest = File(destPath);
+      if (!await dest.exists() || await dest.length() == 0) {
+        throw Exception('复制文件失败');
+      }
 
       return DocImportResult(
         fileName: file.name,
-        content: content,
+        savedPath: destPath,
+        size: size,
       );
     } catch (e) {
-      debugPrint('导入文档失败: $e');
+      debugPrint('导入文件失败: $e');
       rethrow;
     }
+  }
+
+  /// 附件目录。
+  Future<Directory> _attachmentDir() async {
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory('${docs.path}/attachments');
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+    return dir;
+  }
+
+  /// 清理文件名里的非法字符。
+  ///
+  /// Android 文件系统不允许 / \ : * ? " < > | 等字符，
+  /// 且部分文件名可能很长，统一截断。
+  static String _sanitizeName(String name) {
+    var out = name.replaceAll(RegExp(r'[/\\:*?"<>|]'), '_');
+    if (out.length > 80) {
+      final dot = out.lastIndexOf('.');
+      final ext = dot > 0 ? out.substring(dot) : '';
+      out = out.substring(0, 80 - ext.length) + ext;
+    }
+    return out;
   }
 }

@@ -42,6 +42,8 @@ import '../../domain/models/diary_entry.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'diary_providers.dart';
+import 'widgets/attachment_cards.dart';
+import 'widgets/attachment_embed_builders.dart';
 import 'widgets/local_image_embed_builder.dart';
 
 /// 附件服务 Provider。
@@ -242,6 +244,14 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
                         LocalImageEmbedBuilder(
                           onTap: _previewImage,
                         ),
+                        AudioEmbedBuilder(
+                          controller: _quillController,
+                          onRemoveFile: _deleteAttachmentFile,
+                        ),
+                        FileEmbedBuilder(
+                          controller: _quillController,
+                          onRemoveFile: _deleteAttachmentFile,
+                        ),
                       ],
                     ),
                   ),
@@ -407,8 +417,8 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
                 onTap: _toggleRecording,
               ),
               _ToolButton(
-                icon: AppIcons.upload,
-                label: '导入',
+                icon: AppIcons.fileImport,
+                label: '导入文件',
                 onTap: _importDocument,
               ),
             ],
@@ -561,6 +571,37 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
         ],
       ),
     );
+  }
+
+  /// 从磁盘删除被移除的附件文件。
+  ///
+  /// 只在用户点卡片上的删除按钮时调用——
+  /// 单纯从文档里删掉 embed 而文件还留着，会攒下垃圾。
+  Future<void> _deleteAttachmentFile(String path) async {
+    try {
+      final f = File(path);
+      if (await f.exists()) await f.delete();
+    } catch (e) {
+      debugPrint('删除附件文件失败: $e');
+    }
+  }
+
+  /// 插入一个块级 embed（录音卡片、文件卡片）。
+  void _insertEmbed(quill.Embeddable embed) {
+    final sel = _quillController.selection;
+    final doc = _quillController.document;
+    final index = sel.isValid ? sel.start : doc.length - 1;
+    final safeIndex = index < 0 ? 0 : index;
+
+    doc.insert(safeIndex, embed);
+    // embed 是块级元素，后面补换行让光标能落下一行
+    doc.insert(safeIndex + 1, '\n');
+
+    _quillController.updateSelection(
+      TextSelection.collapsed(offset: safeIndex + 2),
+      quill.ChangeSource.local,
+    );
+    _editorFocus.requestFocus();
   }
 
   void _insertText(String text) {
@@ -755,12 +796,26 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
   /// 把录音路径写入正文。
   ///
   /// 写成一行带标记的文本，便于导出后仍能看出这里有一段录音。
+  /// 插入一段**可播放的录音卡片**。
+  ///
+  /// 早期版本插入的是一行纯文本 `🎙 录音附件 rec.m4a 12s`，
+  /// 用户反馈「播放不了，也删不掉」。
+  ///
+  /// 现在用 CustomBlockEmbed 渲染成带进度条和播放按钮的卡片。
   void _insertRecordingReference(String path) {
     final name = path.split('/').last.split('\\').last;
-    final seconds = _recordElapsed.inSeconds;
-    final label = seconds > 0 ? '${seconds}s' : '';
+    final meta = AttachmentMeta(
+      path: path,
+      name: name,
+      seconds: _recordElapsed.inSeconds,
+    );
 
-    _insertText('\n🎙 录音附件 $name $label\n');
+    final embed = quill.CustomBlockEmbed(
+      AttachmentEmbedType.audio,
+      meta.encode(AttachmentEmbedType.audio),
+    );
+
+    _insertEmbed(embed);
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -770,7 +825,12 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
 
   // ── 文档导入 ────────────────────────────────────────────────
 
-  /// 从手机选一个文本文件，把内容插入正文。
+  /// 从手机选一个文件，插入成**可点击打开的文件卡片**。
+  ///
+  /// 早期版本把文件内容整段复制进正文，用户反馈
+  /// 「不是呈现一个文件，而是把内容全复制上来」。
+  ///
+  /// 现在只插入一个卡片，点击时用系统应用打开原文件。
   Future<void> _importDocument() async {
     try {
       final result =
@@ -779,11 +839,22 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
       if (!mounted) return;
       if (result == null) return; // 用户取消
 
-      _insertText('\n${result.content.trimRight()}\n');
+      final meta = AttachmentMeta(
+        path: result.savedPath,
+        name: result.fileName,
+        size: result.size,
+      );
+
+      final embed = quill.CustomBlockEmbed(
+        AttachmentEmbedType.file,
+        meta.encode(AttachmentEmbedType.file),
+      );
+
+      _insertEmbed(embed);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('已导入「${result.fileName}」')),
+        SnackBar(content: Text('已添加「${result.fileName}」')),
       );
     } catch (e) {
       if (!mounted) return;

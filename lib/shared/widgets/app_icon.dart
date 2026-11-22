@@ -93,6 +93,11 @@ abstract final class AppIcons {
   /// 相机（拍照设置头像）。
   static const String camera = '$_base/camera.svg';
 
+  /// 导入文件（带折角的文档 + 下箭头）。
+  ///
+  /// 比原来单纯的「向上箭头」更能表达「往日记里加一个文件」。
+  static const String fileImport = '$_base/file-import.svg';
+
   /// 分享。
   static const String share = '$_base/share.svg';
 }
