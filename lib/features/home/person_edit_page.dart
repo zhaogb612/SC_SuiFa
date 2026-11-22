@@ -62,6 +62,9 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
   /// 进入编辑页时的原始头像路径（用于判断是否需要清理旧文件）。
   String? _originalAvatarPath;
 
+  /// 远程头像地址。设置本地头像后会清空。
+  String? _avatarUrl;
+
   /// 是否正在处理（选图、保存等）。
   bool _busy = false;
   bool _isAnime = false;
@@ -97,6 +100,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
         _year = person.birthYear;
         _avatarPath = person.avatarPath;
         _originalAvatarPath = person.avatarPath;
+        _avatarUrl = person.avatarUrl;
         _isAnime = person.kind == PersonKind.anime;
       }
       _loading = false;
@@ -294,19 +298,41 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
     if (source == null || !mounted) return;
 
     setState(() => _busy = true);
-    final path = await ref.read(avatarServiceProvider).pickAndSave(source);
+
+    final result =
+        await ref.read(avatarServiceProvider).pickAndSave(source);
+
     if (!mounted) return;
+    setState(() => _busy = false);
 
-    setState(() {
-      _busy = false;
-      if (path != null) _avatarPath = path;
-    });
-
-    if (path == null) {
+    // 区分三种情况，不再一律报「未选择头像」
+    if (result case AvatarPickSuccess(:final path)) {
+      setState(() {
+        _avatarPath = path;
+        // 选了本地头像后清掉远程 URL——
+        // 否则本地文件一旦丢失，AppAvatar 会回落到线上头像，
+        // 看起来像「换了没生效」
+        _avatarUrl = null;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('未选择头像')),
+        const SnackBar(content: Text('已设置头像，记得点保存')),
+      );
+    } else if (result case AvatarPickFailure(:final message)) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('设置头像失败'),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('知道了'),
+            ),
+          ],
+        ),
       );
     }
+    // AvatarPickCancelled：用户主动取消，不提示
   }
 
   /// 移除头像。
@@ -536,6 +562,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
           birthDay: _day,
           birthYear: _year,
           avatarPath: _avatarPath,
+          avatarUrl: _avatarUrl,
           kind: _isAnime ? PersonKind.anime : PersonKind.real,
           updatedAt: now,
         ),
@@ -552,6 +579,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
           birthDay: _day,
           birthYear: _year,
           avatarPath: _avatarPath,
+          avatarUrl: _avatarUrl,
           source: PersonSource.manual,
           createdAt: now,
           updatedAt: now,

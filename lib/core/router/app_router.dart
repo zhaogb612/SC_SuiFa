@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/home/add_person_page.dart';
 import '../../features/diary/diary_page.dart';
+import '../../features/calendar/calendar_page.dart';
+import '../../features/memo/memo_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/home/person_detail_page.dart';
 import '../../features/home/person_edit_page.dart';
@@ -33,6 +35,12 @@ abstract final class AppRoutes {
 
   /// 日记列表。
   static const String diary = '/diary';
+
+  /// 备忘录。
+  static const String memo = '/memo';
+
+  /// 日历。
+  static const String calendar = '/calendar';
 
   /// 设置。
   static const String settings = '/settings';
@@ -105,7 +113,27 @@ abstract final class AppRouter {
               ],
             ),
 
-            // ── Tab 3：设置 ─────────────────────────────────
+            // ── Tab 3：备忘录 ───────────────────────────────
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.memo,
+                  builder: (context, state) => const MemoPage(),
+                ),
+              ],
+            ),
+
+            // ── Tab 4：日历 ─────────────────────────────────
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.calendar,
+                  builder: (context, state) => const CalendarPage(),
+                ),
+              ],
+            ),
+
+            // ── Tab 5：设置 ─────────────────────────────────
             StatefulShellBranch(
               routes: [
                 GoRoute(
@@ -201,6 +229,24 @@ class AppShell extends StatelessWidget {
               color: AppColors.primary,
             ),
             label: '日记',
+          ),
+          NavigationDestination(
+            icon: AppIcon(AppIcons.notebook, size: 24),
+            selectedIcon: AppIcon(
+              AppIcons.notebook,
+              size: 24,
+              color: AppColors.primary,
+            ),
+            label: '备忘录',
+          ),
+          NavigationDestination(
+            icon: AppIcon(AppIcons.calendar, size: 24),
+            selectedIcon: AppIcon(
+              AppIcons.calendar,
+              size: 24,
+              color: AppColors.primary,
+            ),
+            label: '日历',
           ),
           NavigationDestination(
             icon: AppIcon(AppIcons.settings, size: 24),

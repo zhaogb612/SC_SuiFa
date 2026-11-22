@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/app_preferences.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -66,12 +67,12 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage>
 
   /// 切到后台多久后自动上锁。
   ///
-  /// 5 秒是个折中：
-  /// · 短于此值：用户可能只是切出去看了一眼，不必重新输密码
-  /// · 长于此值：很可能把手机放下了，必须重新验证
-  ///
-  /// 想更严格可以改成 0（立刻锁），但会让快速切换变得烦人。
-  static const Duration _autoLockDelay = Duration(seconds: 5);
+  /// 从设置读取（默认 5 秒）。0 表示立即锁定。
+  /// 用户可以按自己的安全偏好调整。
+  Duration get _autoLockDelay {
+    final seconds = ref.read(appPreferencesProvider).autoLockSeconds;
+    return Duration(seconds: seconds);
+  }
 
   /// 当前会话的主密钥（Base64）。
   ///
@@ -173,6 +174,9 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage>
 
   @override
   void dispose() {
+    // ⚠️ 必须移除，否则页面销毁后仍会收到生命周期回调，
+    // 触发对已 dispose 的 State 调用 setState → 崩溃或内存泄漏。
+    WidgetsBinding.instance.removeObserver(this);
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();

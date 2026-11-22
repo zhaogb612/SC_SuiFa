@@ -1,0 +1,465 @@
+/// 日历视图：按月显示生日。
+///
+/// ═══════════════════════════════════════════════════════════════
+///  为什么用自绘日历而不是第三方包
+/// ═══════════════════════════════════════════════════════════════
+///
+/// `table_calendar` 之类的包功能很全，但：
+/// · 引入额外依赖与体积
+/// · 样式定制受限，要迁就它的主题体系
+/// · 我们只需要「月视图 + 每天有几个生日」这一种展示
+///
+/// 自己画一个 GridView 就够了，代码不到 300 行，
+/// 而且能完全控制视觉（与全站设计语言一致）。
+///
+/// ═══════════════════════════════════════════════════════════════
+///  功能
+/// ═══════════════════════════════════════════════════════════════
+///
+/// · 月份切换（‹ › 按钮）
+/// · 每格显示日期，有生日的格子加圆点标记
+/// · 点击某天 → 下方列出当天要过生日的人
+/// · 今天高亮
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_sizes.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../domain/models/person.dart';
+import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_widgets.dart';
+import '../home/home_providers.dart';
+
+/// 日历页。
+class CalendarPage extends ConsumerStatefulWidget {
+  /// 创建页面。
+  const CalendarPage({super.key, this.onOpenPerson});
+
+  /// 点击人物时的回调。
+  final void Function(int personId)? onOpenPerson;
+
+  @override
+  ConsumerState<CalendarPage> createState() => _CalendarPageState();
+}
+
+class _CalendarPageState extends ConsumerState<CalendarPage> {
+  /// 当前显示的月份（取该月 1 日）。
+  late DateTime _month;
+
+  /// 选中的日期。
+  DateTime? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _month = DateTime(now.year, now.month);
+    _selected = DateTime(now.year, now.month, now.day);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final asyncPersons = ref.watch(personListProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _buildHeader(),
+            _buildWeekdayRow(),
+            _buildMonthGrid(asyncPersons.asData?.value ?? const []),
+            const SizedBox(height: AppSpacing.lg),
+            Expanded(
+              child: _buildSelectedDayList(
+                asyncPersons.asData?.value ?? const [],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── 头部 ────────────────────────────────────────────────────
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('日历', style: AppTextStyles.h1),
+                const SizedBox(height: 2),
+                Text(
+                  '${_month.year} 年 ${_month.month} 月',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // 月份切换
+          _NavButton(
+            icon: AppIcons.arrowLeft,
+            label: '上个月',
+            onTap: () => _shiftMonth(-1),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          _NavButton(
+            icon: AppIcons.chevronRight,
+            label: '下个月',
+            onTap: () => _shiftMonth(1),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          // 回到今天
+          TextButton(
+            onPressed: _goToday,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+              ),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              '今天',
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _shiftMonth(int delta) {
+    setState(() {
+      _month = DateTime(_month.year, _month.month + delta);
+    });
+  }
+
+  void _goToday() {
+    final now = DateTime.now();
+    setState(() {
+      _month = DateTime(now.year, now.month);
+      _selected = DateTime(now.year, now.month, now.day);
+    });
+  }
+
+  // ── 星期标题 ────────────────────────────────────────────────
+
+  Widget _buildWeekdayRow() {
+    const labels = ['一', '二', '三', '四', '五', '六', '日'];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Row(
+        children: [
+          for (final l in labels)
+            Expanded(
+              child: Center(
+                child: Text(
+                  l,
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ── 月网格 ──────────────────────────────────────────────────
+
+  Widget _buildMonthGrid(List<Person> persons) {
+    // 该月有生日的人，按日分组
+    final byDay = <int, List<Person>>{};
+    for (final p in persons) {
+      if (p.birthMonth != _month.month) continue;
+      byDay.putIfAbsent(p.birthDay, () => []).add(p);
+    }
+
+    final days = _daysInMonth(_month.year, _month.month);
+
+    // 该月 1 日是周几（1=周一，7=周日）
+    final firstWeekday = DateTime(_month.year, _month.month, 1).weekday;
+
+    // 前置空格数
+    final leading = firstWeekday - 1;
+
+    final cells = <Widget>[];
+    for (var i = 0; i < leading; i++) {
+      cells.add(const SizedBox.shrink());
+    }
+
+    final now = DateTime.now();
+    for (var d = 1; d <= days; d++) {
+      final date = DateTime(_month.year, _month.month, d);
+      final isToday = date.year == now.year &&
+          date.month == now.month &&
+          date.day == now.day;
+      final isSelected = _selected != null &&
+          _selected!.year == date.year &&
+          _selected!.month == date.month &&
+          _selected!.day == date.day;
+
+      cells.add(
+        _DayCell(
+          day: d,
+          isToday: isToday,
+          isSelected: isSelected,
+          birthdayCount: byDay[d]?.length ?? 0,
+          onTap: () => setState(() => _selected = date),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      child: GridView.count(
+        crossAxisCount: 7,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        childAspectRatio: 1.0,
+        children: cells,
+      ),
+    );
+  }
+
+  static int _daysInMonth(int year, int month) {
+    return DateTime(year, month + 1, 0).day;
+  }
+
+  // ── 当天列表 ────────────────────────────────────────────────
+
+  Widget _buildSelectedDayList(List<Person> persons) {
+    final selected = _selected;
+    if (selected == null) {
+      return const SizedBox.shrink();
+    }
+
+    final birthdayPeople = persons
+        .where((p) =>
+            p.birthMonth == selected.month && p.birthDay == selected.day)
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.xs,
+          ),
+          child: Row(
+            children: [
+              Text(
+                '${selected.month} 月 ${selected.day} 日',
+                style: AppTextStyles.overline.copyWith(
+                  color: AppColors.textTertiary,
+                ),
+              ),
+              if (birthdayPeople.isNotEmpty) ...[
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  '${birthdayPeople.length} 位过生日',
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        Expanded(
+          child: birthdayPeople.isEmpty
+              ? Center(
+                  child: Text(
+                    '这天没有人生日',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.textDisabled,
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.only(
+                    bottom: AppSpacing.huge,
+                  ),
+                  itemCount: birthdayPeople.length,
+                  itemBuilder: (context, index) {
+                    final p = birthdayPeople[index];
+                    return Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => widget.onOpenPerson?.call(p.id),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                            vertical: AppSpacing.sm,
+                          ),
+                          child: Row(
+                            children: [
+                              AppAvatar(
+                                name: p.displayName,
+                                size: 36,
+                                imagePath: p.avatarPath,
+                                imageUrl: p.avatarUrl,
+                              ),
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: Text(
+                                  p.displayName,
+                                  style: AppTextStyles.bodyStrong,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              AppIcon(
+                                AppIcons.chevronRight,
+                                size: 14,
+                                color: AppColors.textTertiary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 月份切换按钮。
+class _NavButton extends StatelessWidget {
+  const _NavButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceSunken,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: SizedBox(
+          width: 32,
+          height: 32,
+          child: Center(
+            child: AppIcon(icon, size: 14, semanticLabel: label),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 单日格子。
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.day,
+    required this.isToday,
+    required this.isSelected,
+    required this.birthdayCount,
+    required this.onTap,
+  });
+
+  final int day;
+  final bool isToday;
+  final bool isSelected;
+  final int birthdayCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    // 选中态：品牌色实心
+    // 今天：品牌色描边
+    // 有生日：下方小圆点
+    final bgColor = isSelected
+        ? AppColors.primary
+        : (isToday ? AppColors.primarySoft : Colors.transparent);
+
+    final textColor = isSelected
+        ? AppColors.white
+        : (isToday ? AppColors.primary : AppColors.textPrimary);
+
+    return Padding(
+      padding: const EdgeInsets.all(2),
+      child: Material(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '$day',
+                style: AppTextStyles.numberSmall.copyWith(
+                  color: textColor,
+                  fontWeight:
+                      isToday || isSelected ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+              if (birthdayCount > 0) ...[
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0;
+                        i < (birthdayCount > 3 ? 3 : birthdayCount);
+                        i++)
+                      Container(
+                        width: 3,
+                        height: 3,
+                        margin: const EdgeInsets.symmetric(horizontal: 0.5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isSelected
+                              ? AppColors.white
+                              : AppColors.primary,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

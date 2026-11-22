@@ -33,6 +33,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -43,6 +44,52 @@ enum AvatarSource {
 
   /// 拍照。
   camera,
+}
+
+/// 选取头像的结果。
+///
+/// 为什么不像以前那样返回 String?：
+/// null 无法区分「用户取消」和「真的失败了」。
+/// 早期版本把两者都报「未选择头像」，
+/// 结果权限被拒、存储写入失败这些真实问题全被掩盖，
+/// 用户以为是自己没点对。
+sealed class AvatarPickResult {
+  /// 供子类使用。
+  const AvatarPickResult();
+
+  /// 成功。
+  const factory AvatarPickResult.success(String path) = AvatarPickSuccess;
+
+  /// 用户取消。
+  const factory AvatarPickResult.cancelled() = AvatarPickCancelled;
+
+  /// 失败。
+  const factory AvatarPickResult.failure(String message) =
+      AvatarPickFailure;
+}
+
+/// 成功。
+class AvatarPickSuccess extends AvatarPickResult {
+  /// 创建成功结果。
+  const AvatarPickSuccess(this.path);
+
+  /// 本地文件路径。
+  final String path;
+}
+
+/// 用户取消。
+class AvatarPickCancelled extends AvatarPickResult {
+  /// 创建取消结果。
+  const AvatarPickCancelled();
+}
+
+/// 失败。
+class AvatarPickFailure extends AvatarPickResult {
+  /// 创建失败结果。
+  const AvatarPickFailure(this.message);
+
+  /// 给用户看的原因。
+  final String message;
 }
 
 /// 头像服务。

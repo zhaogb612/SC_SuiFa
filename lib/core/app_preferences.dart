@@ -20,6 +20,11 @@ abstract final class AppPrefKeys {
 
   /// 是否已提示过通知权限。
   static const String notificationAsked = 'notification_asked';
+
+  /// 加密日记的自动锁定时长（秒）。
+  ///
+  /// 0 表示切到后台立即锁定。
+  static const String autoLockSeconds = 'auto_lock_seconds';
 }
 
 /// 应用设置服务。
@@ -69,6 +74,19 @@ class AppPreferences {
   /// 标记已提示过通知权限。
   Future<void> setNotificationAsked() async {
     await _prefs?.setBool(AppPrefKeys.notificationAsked, true);
+  }
+
+  /// 加密日记自动锁定时长。
+  ///
+  /// 默认 5 秒——足够快速切出去看一眼通知，
+  /// 又不至于把手机放下后还留着明文。
+  /// 0 表示立即锁定。
+  int get autoLockSeconds =>
+      _prefs?.getInt(AppPrefKeys.autoLockSeconds) ?? 5;
+
+  /// 设置自动锁定时长。
+  Future<void> setAutoLockSeconds(int seconds) async {
+    await _prefs?.setInt(AppPrefKeys.autoLockSeconds, seconds);
   }
 }
 

@@ -216,3 +216,43 @@ class AppSettings extends Table {
   @override
   Set<Column<Object>> get primaryKey => {key};
 }
+/// 备忘录。
+///
+/// ═══════════════════════════════════════════════════════════════
+///  与日记的区别
+/// ═══════════════════════════════════════════════════════════════
+///
+/// · 日记是**按日期组织**的流水，一天一篇，有心情标签
+/// · 备忘录是**待办/便签**，有完成状态、可设定提醒时间
+///
+/// 二者数据模型相近但用途不同，混在一起会让两边都变复杂，
+/// 所以单独建表。
+class Memos extends Table {
+  /// 主键。
+  IntColumn get id => integer().autoIncrement()();
+
+  /// 标题（可空，无标题时列表显示正文首行）。
+  TextColumn get title => text().nullable()();
+
+  /// 正文。
+  TextColumn get content => text().withDefault(const Constant(''))();
+
+  /// 是否已完成。
+  ///
+  /// 默认 false。完成的条目在列表里置底并加删除线。
+  BoolColumn get isDone => boolean().withDefault(const Constant(false))();
+
+  /// 是否置顶。
+  BoolColumn get isPinned => boolean().withDefault(const Constant(false))();
+
+  /// 提醒时间（epoch ms）。
+  ///
+  /// 为 null 表示不提醒。设定后会作为本地通知排程。
+  IntColumn get remindAt => integer().nullable()();
+
+  /// 创建时间（epoch ms）。
+  IntColumn get createdAt => integer()();
+
+  /// 最后修改时间（epoch ms）。
+  IntColumn get updatedAt => integer()();
+}

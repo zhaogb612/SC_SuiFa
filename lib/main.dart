@@ -31,12 +31,14 @@ import 'data/database/app_database.dart';
 import 'data/database/encrypted_database.dart';
 import 'data/repositories/diary_unlock_service.dart';
 import 'data/repositories/drift_diary_repository.dart';
+import 'data/repositories/drift_memo_repository.dart';
 import 'data/repositories/drift_person_repository.dart';
 import 'data/services/character_dataset.dart';
 import 'data/services/notification_service.dart';
 import 'data/services/reminder_planner.dart';
 import 'data/services/secure_storage_service.dart';
 import 'features/diary/diary_providers.dart';
+import 'features/memo/memo_providers.dart';
 
 /// 内置数据集在 assets 中的路径。
 const String kDatasetAssetPath = 'assets/data/characters.json';
@@ -90,6 +92,7 @@ Future<void> main() async {
 
   // ── 仓储装配 ──────────────────────────────────────────────
   final personRepository = DriftPersonRepository(database);
+  final memoRepository = DriftMemoRepository(database);
   final diaryRepository = DriftDiaryRepository(database);
   final encryptedDiaryRepository =
       DriftEncryptedDiaryRepository(manager: encryptedManager);
@@ -113,6 +116,7 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         personRepositoryProvider.overrideWithValue(personRepository),
+        memoRepositoryProvider.overrideWithValue(memoRepository),
         characterDatasetFutureProvider.overrideWith((ref) => datasetFuture),
         diaryRepositoryProvider.overrideWithValue(diaryRepository),
         encryptedDiaryRepositoryProvider

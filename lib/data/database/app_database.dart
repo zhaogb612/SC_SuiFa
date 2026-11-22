@@ -27,7 +27,7 @@ part 'app_database.g.dart';
 /// · 1 — 初始结构
 /// · 2 — 新增 `persons.birth_year` 列
 ///       （模型一直有 birthYear，但表里没有列，值被静默丢弃）
-const int kSchemaVersion = 3;
+const int kSchemaVersion = 4;
 
 /// 数据库文件名。
 const String kDatabaseFileName = 'app_data.db';
@@ -44,6 +44,7 @@ const String kDatabaseFileName = 'app_data.db';
     ScheduledNotifications,
     CharacterCaches,
     AppSettings,
+    Memos,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -84,6 +85,11 @@ class AppDatabase extends _$AppDatabase {
           // content_delta 存 Quill Delta（JSON），可空。
           if (from < 3) {
             await m.addColumn(diaryEntries, diaryEntries.contentDelta);
+          }
+
+          // ── v3 → v4：新增备忘录表 ──────────────────────────
+          if (from < 4) {
+            await m.createTable(memos);
           }
         },
         beforeOpen: (details) async {
