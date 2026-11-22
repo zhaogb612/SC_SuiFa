@@ -1,6 +1,21 @@
-/// 日记首页：普通日记列表 + 加密日记入口。
+/// 日记首页。
 ///
-/// 加密日记默认上锁，点击后进入解锁流程。
+/// ═══════════════════════════════════════════════════════════════
+///  设计参考
+/// ═══════════════════════════════════════════════════════════════
+///
+/// 参考用户提供的笔记应用截图，关键特征：
+///
+/// · **顶部大标题 + 条目计数**（不是普通 AppBar 标题）
+/// · **搜索框常驻**（而不是藏在右上角图标里）
+/// · **按时间分组**（今天 / 昨天 / 更早），带日期小标题
+/// · **卡片式条目**，浅色底、圆角、无边框
+/// · 每条显示：标题 + 首行摘要 + 日期
+/// · **右上角更多菜单**（视图切换、批量删除、排序）
+/// · 底部 FAB 写新日记
+///
+/// 与之前的区别：之前是扁平分隔线列表，信息密度低，
+/// 扫一眼看不出「哪天写了几篇」。
 library;
 
 import 'package:flutter/material.dart';
@@ -18,146 +33,500 @@ import 'diary_providers.dart';
 import 'encrypted_diary_page.dart';
 
 /// 日记首页。
-class DiaryPage extends ConsumerWidget {
+class DiaryPage extends ConsumerStatefulWidget {
   /// 创建页面。
   const DiaryPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DiaryPage> createState() => _DiaryPageState();
+}
+
+class _DiaryPageState extends ConsumerState<DiaryPage> {
+  /// 搜索关键词。
+  String _query = '';
+
+  /// 排序：true = 最新在前。
+  bool _newestFirst = true;
+
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final asyncEntries = ref.watch(diaryListProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('日记'),
-        actions: [
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _buildHeader(asyncEntries.asData?.value.length ?? 0),
+            _buildSearchBar(),
+            Expanded(
+              child: asyncEntries.when(
+                data: (entries) => _buildBody(entries),
+                loading: () => const LoadingState(),
+                error: (e, _) => ErrorState(
+                  message: '读取日记失败',
+                  onRetry: () => ref.invalidate(diaryListProvider),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: _buildFab(),
+    );
+  }
+
+  // ── 顶部 ────────────────────────────────────────────────────
+
+  Widget _buildHeader(int total) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text('日记', style: AppTextStyles.h1),
+                    const SizedBox(width: AppSpacing.sm),
+                    // 条目计数，参考截图的「93 条笔记」
+                    if (total > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          '$total 篇',
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _todayLabel(),
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // 加密日记入口
           AppIconButton(
             assetPath: AppIcons.lock,
             semanticLabel: '加密日记',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const EncryptedDiaryPage(),
-              ),
-            ),
+            color: AppColors.textSecondary,
+            onPressed: _openEncrypted,
           ),
+          // 更多菜单
+          _buildMoreMenu(),
         ],
       ),
-      body: asyncEntries.when(
-        data: (entries) => entries.isEmpty
-            ? EmptyState(
-                iconPath: AppIcons.notebook,
-                title: '还没有日记',
-                description: '记录今天发生了什么吧',
-                actionLabel: '写一篇',
-                onAction: () => _openEditor(context, ref),
-              )
-            : _buildList(context, ref, entries),
-        loading: () => const LoadingState(),
-        error: (e, _) => ErrorState(
-          message: '读取日记失败',
-          onRetry: () => ref.invalidate(diaryListProvider),
-        ),
+    );
+  }
+
+  Widget _buildMoreMenu() {
+    return PopupMenuButton<String>(
+      icon: const AppIcon(
+        AppIcons.settings,
+        size: 20,
+        color: AppColors.textSecondary,
+        semanticLabel: '更多',
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _openEditor(context, ref),
-        child: const AppIcon(
-          AppIcons.plus,
-          size: 24,
-          color: AppColors.white,
-          semanticLabel: '写日记',
+      color: AppColors.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: const BorderSide(color: AppColors.hairline),
+      ),
+      onSelected: (value) {
+        switch (value) {
+          case 'sort':
+            setState(() => _newestFirst = !_newestFirst);
+          case 'encrypted':
+            _openEncrypted();
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'sort',
+          child: Text(
+            _newestFirst ? '排序：最新在前' : '排序：最早在前',
+            style: AppTextStyles.body,
+          ),
+        ),
+        PopupMenuItem(
+          value: 'encrypted',
+          child: Text('加密日记', style: AppTextStyles.body),
+        ),
+      ],
+    );
+  }
+
+  static String _todayLabel() {
+    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+    final now = DateTime.now();
+    return '${now.year} 年 ${now.month} 月 ${now.day} 日 · '
+        '周${weekdays[now.weekday - 1]}';
+  }
+
+  // ── 搜索 ────────────────────────────────────────────────────
+
+  Widget _buildSearchBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: TextField(
+        controller: _searchController,
+        style: AppTextStyles.body,
+        onChanged: (v) => setState(() => _query = v.trim()),
+        decoration: InputDecoration(
+          hintText: '搜索日记',
+          prefixIcon: const Padding(
+            padding: EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.xs),
+            child: AppIcon(
+              AppIcons.search,
+              size: 16,
+              color: AppColors.textTertiary,
+            ),
+          ),
+          prefixIconConstraints: const BoxConstraints(),
+          suffixIcon: _query.isEmpty
+              ? null
+              : IconButton(
+                  icon: const AppIcon(
+                    AppIcons.plus,
+                    size: 14,
+                    color: AppColors.textTertiary,
+                    semanticLabel: '清除',
+                  ),
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() => _query = '');
+                  },
+                ),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          fillColor: AppColors.surfaceSunken,
         ),
       ),
     );
   }
 
-  Widget _buildList(
-    BuildContext context,
-    WidgetRef ref,
-    List<DiaryEntry> entries,
-  ) {
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      itemCount: entries.length,
-      separatorBuilder: (_, __) => const Divider(indent: AppSpacing.lg),
+  // ── 列表 ────────────────────────────────────────────────────
+
+  Widget _buildBody(List<DiaryEntry> allEntries) {
+    // 过滤
+    var entries = allEntries;
+    if (_query.isNotEmpty) {
+      final q = _query.toLowerCase();
+      entries = entries.where((e) {
+        return e.content.toLowerCase().contains(q) ||
+            (e.title?.toLowerCase().contains(q) ?? false);
+      }).toList();
+    }
+
+    // 排序
+    entries = [...entries]..sort((a, b) => _newestFirst
+        ? b.entryDate.compareTo(a.entryDate)
+        : a.entryDate.compareTo(b.entryDate));
+
+    if (entries.isEmpty) {
+      return EmptyState(
+        iconPath: AppIcons.notebook,
+        title: _query.isEmpty ? '还没有日记' : '没有匹配的日记',
+        description: _query.isEmpty ? '记录今天发生了什么吧' : '换个关键词试试',
+        actionLabel: _query.isEmpty ? '写一篇' : null,
+        onAction: _query.isEmpty ? _openEditor : null,
+      );
+    }
+
+    // 按日期分组
+    final groups = <String, List<DiaryEntry>>{};
+    for (final e in entries) {
+      final key = _groupKey(e.entryDate);
+      groups.putIfAbsent(key, () => []).add(e);
+    }
+
+    final groupOrder = groups.keys.toList();
+
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: AppSpacing.huge),
+      itemCount: groupOrder.length,
       itemBuilder: (context, index) {
-        final entry = entries[index];
-        return _DiaryTile(
-          entry: entry,
-          onTap: () => _openEditor(context, ref, entry: entry),
-        );
+        final key = groupOrder[index];
+        final items = groups[key]!;
+        return _buildGroup(key, items);
       },
     );
   }
 
-  Future<void> _openEditor(
-    BuildContext context,
-    WidgetRef ref, {
-    DiaryEntry? entry,
-  }) async {
+  Widget _buildGroup(String title, List<DiaryEntry> entries) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xs,
+          ),
+          child: Row(
+            children: [
+              Text(
+                title,
+                style: AppTextStyles.overline.copyWith(
+                  color: AppColors.textTertiary,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                '${entries.length}',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.textDisabled,
+                ),
+              ),
+            ],
+          ),
+        ),
+        for (final entry in entries)
+          _DiaryCard(
+            entry: entry,
+            onTap: () => _openEditor(entry: entry),
+          ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+    );
+  }
+
+  /// 分组标题。
+  ///
+  /// 「今天」「昨天」之后用「M 月 D 日」，
+  /// 超过一年的用「YYYY 年 M 月」。
+  static String _groupKey(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(date.year, date.month, date.day);
+    final diff = today.difference(target).inDays;
+
+    if (diff == 0) return '今天';
+    if (diff == 1) return '昨天';
+    if (diff < 7) return '$diff 天前';
+    if (date.year == now.year) {
+      return DateFormat('M 月 d 日').format(date);
+    }
+    return DateFormat('yyyy 年 M 月').format(date);
+  }
+
+  // ── 操作 ────────────────────────────────────────────────────
+
+  Future<void> _openEditor({DiaryEntry? entry}) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => DiaryEditorPage(entry: entry, encrypted: false),
       ),
     );
   }
+
+  void _openEncrypted() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const EncryptedDiaryPage()),
+    );
+  }
+
+  Widget _buildFab() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Material(
+        color: AppColors.ink,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        elevation: 0,
+        child: InkWell(
+          onTap: _openEditor,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: const SizedBox(
+            width: 52,
+            height: 52,
+            child: Center(
+              child: AppIcon(
+                AppIcons.plus,
+                size: 22,
+                color: AppColors.white,
+                semanticLabel: '写日记',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-/// 日记列表项。
-class _DiaryTile extends StatelessWidget {
-  const _DiaryTile({required this.entry, required this.onTap});
+/// 单篇日记卡片。
+///
+/// 设计要点：
+/// · 左侧大号日期数字，成为视觉重心（参考截图）
+/// · 右侧标题 + 摘要
+/// · 卡片浅色底、圆角、无边框
+class _DiaryCard extends StatelessWidget {
+  const _DiaryCard({required this.entry, required this.onTap});
 
   final DiaryEntry entry;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('M 月 d 日 EEEE', 'zh_CN');
+    final isToday = _isToday(entry.entryDate);
 
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xxs,
+        AppSpacing.lg,
+        AppSpacing.xs,
+      ),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  dateFormat.format(entry.entryDate),
-                  style: AppTextStyles.label,
-                ),
-                if (entry.mood != null) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    entry.mood!.label,
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.primary,
-                    ),
+                // 左侧日期
+                _buildDateBlock(isToday),
+                const SizedBox(width: AppSpacing.md),
+                // 右侧内容
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              entry.displayTitle,
+                              style: AppTextStyles.bodyStrong,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (entry.mood != null) ...[
+                            const SizedBox(width: AppSpacing.xs),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primarySoft,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                              child: Text(
+                                entry.mood!.label,
+                                style: AppTextStyles.label.copyWith(
+                                  color: AppColors.primary,
+                                  fontSize: 9,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (entry.preview.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          entry.preview,
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        _timeLabel(entry.entryDate),
+                        style: AppTextStyles.label.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              entry.displayTitle,
-              style: AppTextStyles.bodyStrong,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (entry.preview.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                entry.preview,
-                style: AppTextStyles.caption,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  /// 左侧日期块：大号日 + 小号月份。
+  Widget _buildDateBlock(bool isToday) {
+    return SizedBox(
+      width: 44,
+      child: Column(
+        children: [
+          Text(
+            '${entry.entryDate.day}',
+            style: AppTextStyles.display.copyWith(
+              fontSize: 24,
+              color: isToday ? AppColors.primary : AppColors.ink,
+            ),
+          ),
+          Text(
+            '${entry.entryDate.month} 月',
+            style: AppTextStyles.label.copyWith(
+              color: AppColors.textTertiary,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static bool _isToday(DateTime date) {
+    final now = DateTime.now();
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
+  }
+
+  static String _timeLabel(DateTime date) {
+    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+    return '周${weekdays[date.weekday - 1]} '
+        '${date.hour.toString().padLeft(2, '0')}:'
+        '${date.minute.toString().padLeft(2, '0')}';
   }
 }

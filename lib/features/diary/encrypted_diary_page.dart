@@ -706,20 +706,78 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage>
           );
         }
 
-        return ListView.separated(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          itemCount: entries.length,
-          separatorBuilder: (_, __) => const Divider(indent: AppSpacing.lg),
+        // 与普通日记页一致的视觉：按日期分组 + 卡片
+        final groups = <String, List<DiaryEntry>>{};
+        for (final e in entries) {
+          final key = _groupKeyOf(e.entryDate);
+          groups.putIfAbsent(key, () => []).add(e);
+        }
+        final order = groups.keys.toList();
+
+        return ListView.builder(
+          padding: const EdgeInsets.only(
+            bottom: AppSpacing.huge + AppSpacing.xxl,
+          ),
+          itemCount: order.length,
           itemBuilder: (context, index) {
-            final entry = entries[index];
-            return _EncryptedTile(
-              entry: entry,
-              onTap: () => _openEditor(entry: entry),
+            final key = order[index];
+            final items = groups[key]!;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    AppSpacing.xs,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        key,
+                        style: AppTextStyles.overline.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        '${items.length}',
+                        style: AppTextStyles.label.copyWith(
+                          color: AppColors.textDisabled,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                for (final entry in items)
+                  _EncryptedTile(
+                    entry: entry,
+                    onTap: () => _openEditor(entry: entry),
+                  ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
             );
           },
         );
       },
     );
+  }
+
+  /// 分组标题（与普通日记页保持一致）。
+  static String _groupKeyOf(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(date.year, date.month, date.day);
+    final diff = today.difference(target).inDays;
+
+    if (diff == 0) return '今天';
+    if (diff == 1) return '昨天';
+    if (diff < 7) return '$diff 天前';
+    if (date.year == now.year) {
+      return '${date.month} 月 ${date.day} 日';
+    }
+    return '${date.year} 年 ${date.month} 月';
   }
 
   Future<void> _openEditor({DiaryEntry? entry}) async {
@@ -756,6 +814,10 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage>
 }
 
 /// 加密日记列表项。
+///
+/// 与普通日记页的卡片保持一致的视觉：
+/// 左侧大号日期、右侧标题与摘要、浅色卡片底。
+/// 但多一个锁图标，提醒用户这是已加密的内容。
 class _EncryptedTile extends StatelessWidget {
   const _EncryptedTile({required this.entry, required this.onTap});
 
@@ -764,49 +826,115 @@ class _EncryptedTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('M 月 d 日 EEEE', 'zh_CN');
+    final isToday = _isToday(entry.entryDate);
 
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            AppIcon(
-              AppIcons.lock,
-              size: 16,
-              color: AppColors.textSecondary,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    dateFormat.format(entry.entryDate),
-                    style: AppTextStyles.label,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xxs,
+        AppSpacing.lg,
+        AppSpacing.xs,
+      ),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 左侧日期
+                SizedBox(
+                  width: 44,
+                  child: Column(
+                    children: [
+                      Text(
+                        '${entry.entryDate.day}',
+                        style: AppTextStyles.display.copyWith(
+                          fontSize: 24,
+                          color: isToday
+                              ? AppColors.primary
+                              : AppColors.ink,
+                        ),
+                      ),
+                      Text(
+                        '${entry.entryDate.month} 月',
+                        style: AppTextStyles.label.copyWith(
+                          color: AppColors.textTertiary,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    entry.displayTitle,
-                    style: AppTextStyles.bodyStrong,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                // 右侧内容
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              entry.displayTitle,
+                              style: AppTextStyles.bodyStrong,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          AppIcon(
+                            AppIcons.lock,
+                            size: 11,
+                            color: AppColors.textTertiary,
+                            semanticLabel: '已加密',
+                          ),
+                        ],
+                      ),
+                      if (entry.preview.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          entry.preview,
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        _timeLabel(entry.entryDate),
+                        style: AppTextStyles.label.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            AppIcon(
-              AppIcons.chevronRight,
-              size: 16,
-              color: AppColors.textSecondary,
-            ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  static bool _isToday(DateTime date) {
+    final now = DateTime.now();
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
+  }
+
+  static String _timeLabel(DateTime date) {
+    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+    return '周${weekdays[date.weekday - 1]} '
+        '${date.hour.toString().padLeft(2, '0')}:'
+        '${date.minute.toString().padLeft(2, '0')}';
   }
 }
