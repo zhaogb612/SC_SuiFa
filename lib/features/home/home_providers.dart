@@ -35,10 +35,18 @@ final personDetailProvider = FutureProvider.family<Person?, int>((ref, id) {
 });
 
 /// 某个人物的提醒规则。
+/// 某人的提醒规则（响应式）。
+///
+/// ⚠️ 曾经用 FutureProvider —— 只在首次读取时查询一次。
+/// 结果：改完提醒时间返回详情页，看到的仍是旧数据，
+/// 必须杀掉应用重进才更新。
+///
+/// 改用 StreamProvider 后，数据库一变 UI 自动刷新。
+/// 这是「改完立刻生效」的关键。
 final personRulesProvider =
-    FutureProvider.family<List<ReminderRule>, int>((ref, personId) {
+    StreamProvider.family<List<ReminderRule>, int>((ref, personId) {
   final repo = ref.watch(personRepositoryProvider);
-  return repo.rulesOf(personId);
+  return repo.watchRules(personId);
 });
 
 /// 把人物与其倒计时组合在一起，方便列表直接渲染。

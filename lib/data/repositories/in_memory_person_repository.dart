@@ -164,6 +164,25 @@ class InMemoryPersonRepository implements PersonRepository {
   // ────────────────────────────────────────────────────────────
 
   @override
+  @override
+  Stream<List<ReminderRule>> watchRules(int personId) {
+    // 内存实现用轮询模拟流。真实实现走 drift 的 .watch()，
+    // 数据库一变立刻推送；这里只是让测试能验证
+    // 「UI 会随规则变化刷新」。
+    return Stream.periodic(
+      const Duration(milliseconds: 50),
+      (_) => personId,
+    ).map((_) {
+      final list = _rules[personId] ?? const <ReminderRule>[];
+      return [...list]..sort((a, b) {
+          final byOffset = b.offsetDays.compareTo(a.offsetDays);
+          if (byOffset != 0) return byOffset;
+          return a.minuteOfDay.compareTo(b.minuteOfDay);
+        });
+    });
+  }
+
+  @override
   Future<List<ReminderRule>> rulesOf(int personId) async {
     final list = _rules[personId] ?? const <ReminderRule>[];
     return [...list]..sort((a, b) {

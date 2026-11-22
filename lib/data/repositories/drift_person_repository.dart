@@ -168,6 +168,25 @@ class DriftPersonRepository implements PersonRepository {
   // ────────────────────────────────────────────────────────────
 
   @override
+  @override
+  Stream<List<ReminderRule>> watchRules(int personId) {
+    // drift 的 .watch() 会在表变化时自动重新查询并推送。
+    // 这是「改完立刻生效」的关键。
+    final query = _db.select(_db.reminderRules)
+      ..where((t) => t.personId.equals(personId));
+
+    return query.watch().map((rows) {
+      final rules = rows.map(_toRuleDomain).toList()
+        ..sort((a, b) {
+          final byOffset = b.offsetDays.compareTo(a.offsetDays);
+          if (byOffset != 0) return byOffset;
+          return a.minuteOfDay.compareTo(b.minuteOfDay);
+        });
+      return rules;
+    });
+  }
+
+  @override
   Future<List<ReminderRule>> rulesOf(int personId) async {
     final rows = await (_db.select(_db.reminderRules)
           ..where((t) => t.personId.equals(personId)))

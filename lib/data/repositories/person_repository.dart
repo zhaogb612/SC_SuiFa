@@ -45,6 +45,13 @@ abstract interface class PersonRepository {
   /// 查询某人物的提醒规则。
   Future<List<ReminderRule>> rulesOf(int personId);
 
+  /// 监听某人的提醒规则变化（响应式）。
+  ///
+  /// 与 [rulesOf] 的区别：这是 Stream，数据库一变就推送新值。
+  /// UI 用它才能做到「改完提醒返回，列表立刻更新」，
+  /// 而不是要杀掉应用重进。
+  Stream<List<ReminderRule>> watchRules(int personId);
+
   /// 新增提醒规则。
   Future<int> addRule(ReminderRule rule);
 
