@@ -43,6 +43,7 @@ class CharacterRecord {
     required this.sourceId,
     required this.month,
     required this.day,
+    this.nameCn,
     this.nameNative,
     this.nameOriginal,
     this.aliases = const [],
@@ -68,6 +69,11 @@ class CharacterRecord {
 
   /// 出生日 1–31。
   final int day;
+
+  /// 简体中文名，如 `雷姆`。来自 Bangumi。
+  ///
+  /// 为 null 表示该角色未收录中文名。
+  final String? nameCn;
 
   /// 日文原名，如 `レム`。
   ///
@@ -98,6 +104,9 @@ class CharacterRecord {
   /// 这是 P0 实测后扩展的——仅靠名称无法满足中文检索需求。
   Iterable<String> get allNames sync* {
     yield name;
+
+    final cn = nameCn;
+    if (cn != null && cn.isNotEmpty) yield cn;
 
     final native = nameNative;
     if (native != null && native.isNotEmpty) yield native;
@@ -153,6 +162,7 @@ class CharacterRecord {
       sourceId: sourceId,
       month: month,
       day: day,
+      nameCn: json['nameCn'] is String ? json['nameCn'] as String : null,
       nameNative: json['nameNative'] is String
           ? json['nameNative'] as String
           : null,

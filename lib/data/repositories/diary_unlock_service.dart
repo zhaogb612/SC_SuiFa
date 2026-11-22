@@ -35,13 +35,42 @@ class DiaryUnlockService {
 
   /// 初始化：判断是否已设置过密码。
   ///
-  /// 必须在 UI 显示「设置密码」还是「解锁」之前调用。
+  /// ═══════════════════════════════════════════════════════════
+  ///  ⚠️ 必须在 UI 决定「设置密码」还是「解锁」之前调用
+  /// ═══════════════════════════════════════════════════════════
+  ///
+  /// 曾经有一个严重 bug：这个方法**从来没有被调用**，
+  /// 而 [DriftEncryptedDiaryRepository.hasPassword] 只是个
+  /// 内存布尔值、初始为 false。结果每次重启应用都以为
+  /// 「还没设过密码」，于是提示用户重新设置；
+  /// 用户设置后，[setupPassword] 用新盐建了一个**全新的加密库**，
+  /// 覆盖掉旧库——旧日记全部丢失，之后还会报「密码损坏」。
+  ///
+  /// 现在除了在加密日记页进入前调用，还加了双重保险：
+  /// [setupPassword] 会检查数据库文件是否已存在，
+  /// 存在则拒绝覆盖（见该方法内的注释）。
   Future<bool> initialize() async {
     final verifier = await _secureStorage.read(SecureKeys.diaryVerifier);
-    if (verifier != null) {
+    if (verifier != null && verifier.isNotEmpty) {
       _repository.markPasswordExists();
       return true;
     }
+
+    // 附加判断：即使 secure storage 里没有 verifier，
+    // 只要磁盘上存在加密库文件，也说明之前设过密码
+    // （可能是 secure storage 被系统清理了）。
+    // 这种情况不能当新用户处理，否则会覆盖数据。
+    if (_manager.fileExists) {
+      debugPrint(
+        '发现已存在的加密库，但缺少 verifier。'
+        '可能是安全存储被清理，不能当作首次设置密码。',
+      );
+      // 标记为「已设密码」，让 UI 走解锁流程。
+      // 解锁会因缺 salt 而失败并提示，但至少不会覆盖数据。
+      _repository.markPasswordExists();
+      return true;
+    }
+
     return false;
   }
 
@@ -56,7 +85,26 @@ class DiaryUnlockService {
   /// ⚠️ 这里**不存主密钥本身**。主密钥由密码派生，
   /// 每次解锁时重新算出来。这样即使 secure storage 被读，
   /// 攻击者也拿不到密钥——只有盐和校验值。
+  ///
+  /// ═══════════════════════════════════════════════════════════
+  ///  ⚠️ 防覆盖保护
+  /// ═══════════════════════════════════════════════════════════
+  ///
+  /// 若磁盘上**已存在**非空的加密库文件，本方法会抛
+  /// [DatabaseAlreadyExistsException]，拒绝覆盖。
+  ///
+  /// 为什么必须有这道防线：曾经因为初始化缺失，App 误判
+  /// 「未设密码」，用户重新设置时这里直接 createSchema 覆盖了
+  /// 旧库，导致历史日记永久丢失。宁可让用户看到错误提示，
+  /// 也不能悄悄毁掉数据。
+  ///
+  /// 真正需要重置时应走 [reset]（会先确认并删除旧文件）。
   Future<void> setupPassword(String password) async {
+    // 防覆盖：文件已存在且有内容 → 拒绝
+    if (_manager.fileExists && _manager.fileSize > 0) {
+      throw const DatabaseAlreadyExistsException();
+    }
+
     final salt = KeyDerivation.generateSalt();
     final key = await KeyDerivation.derive(password: password, salt: salt);
 
@@ -185,4 +233,21 @@ class DiaryUnlockService {
   ///
   /// 返回的是密钥副本，不会泄漏内部引用。
   Uint8List? debugCurrentKey() => null;
+}
+/// 加密库已存在时的异常。
+///
+/// 在 [DiaryUnlockService.setupPassword] 中抛出，
+/// 防止误以为「未设密码」而覆盖用户的历史数据。
+class DatabaseAlreadyExistsException implements Exception {
+  /// 创建异常。
+  const DatabaseAlreadyExistsException();
+
+  /// 给用户看的说明。
+  String get message => '检测到已有的加密日记数据。'
+      '为避免覆盖你的历史记录，无法重新设置密码。'
+      '如果确实忘记密码，可以重置加密日记'
+      '（这会永久删除所有加密日记内容）。';
+
+  @override
+  String toString() => message;
 }

@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
+import '../../core/utils/birthday_calculator.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../domain/models/person.dart';
@@ -50,6 +51,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
 
   int _month = 1;
   int _day = 1;
+  int? _year;
   bool _isAnime = false;
   bool _loading = true;
   Person? _existing;
@@ -80,6 +82,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
         _noteController.text = person.note ?? '';
         _month = person.birthMonth;
         _day = person.birthDay;
+        _year = person.birthYear;
         _isAnime = person.kind == PersonKind.anime;
       }
       _loading = false;
@@ -244,8 +247,83 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
             style: AppTextStyles.label.copyWith(color: AppColors.primary),
           ),
         ],
+        const SizedBox(height: AppSpacing.lg),
+        _buildYearPicker(),
       ],
     );
+  }
+
+  /// 出生年份（可选）。
+  ///
+  /// 为什么可选：
+  /// · 动漫角色的出生年份多为虚构（如 Spike 是 2044 年），
+  ///   如实填写会算出荒谬的年龄
+  /// · 很多角色根本没有设定年份
+  ///
+  /// 填了才显示年龄；不填只显示星座。
+  Widget _buildYearPicker() {
+    final thisYear = DateTime.now().year;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text('出生年份', style: AppTextStyles.caption),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              '可选',
+              style: AppTextStyles.label.copyWith(
+                color: AppColors.textTertiary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        DropdownButtonFormField<int?>(
+          initialValue: _year,
+          decoration: const InputDecoration(labelText: '年'),
+          style: AppTextStyles.body,
+          isExpanded: true,
+          items: [
+            const DropdownMenuItem<int?>(
+              value: null,
+              child: Text('不填（只记生日，不算年龄）'),
+            ),
+            for (var y = thisYear; y >= thisYear - 120; y--)
+              DropdownMenuItem<int?>(
+                value: y,
+                child: Text('$y 年'),
+              ),
+          ],
+          onChanged: (v) => setState(() => _year = v),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          _year == null
+              ? '填写后会显示「将满 N 岁」。动漫角色的年份多为虚构，不填也可以。'
+              : _ageHint(),
+          style: AppTextStyles.label.copyWith(
+            color: _year == null
+                ? AppColors.textTertiary
+                : AppColors.primary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 年龄提示。
+  String _ageHint() {
+    final age = BirthdayCalculator.ageAtNextBirthday(
+      birthYear: _year,
+      birthMonth: _month,
+      birthDay: _day,
+    );
+    if (age == null) return '';
+    if (age < 0) return '算出的年龄为 $age 岁，年份可能填错了';
+    if (age > 150) return '算出的年龄为 $age 岁，年份可能填错了';
+    return '下次生日将满 $age 岁';
   }
 
   Widget _buildNoteField() {
@@ -288,6 +366,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
           note: note.isEmpty ? null : note,
           birthMonth: _month,
           birthDay: _day,
+          birthYear: _year,
           kind: _isAnime ? PersonKind.anime : PersonKind.real,
           updatedAt: now,
         ),
@@ -302,6 +381,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
           note: note.isEmpty ? null : note,
           birthMonth: _month,
           birthDay: _day,
+          birthYear: _year,
           source: PersonSource.manual,
           createdAt: now,
           updatedAt: now,

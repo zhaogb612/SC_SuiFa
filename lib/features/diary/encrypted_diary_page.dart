@@ -17,6 +17,7 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/database/encrypted_database.dart';
 import '../../data/repositories/diary_repository.dart';
+import '../../data/repositories/diary_unlock_service.dart';
 import '../../data/services/biometric_service.dart';
 import '../../data/services/secure_storage_service.dart';
 import '../../domain/models/diary_entry.dart';
@@ -43,6 +44,9 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
   String? _error;
   bool _busy = false;
 
+  /// 初始化中（避免在判断出密码状态前就渲染设置界面）。
+  bool _loading = true;
+
   /// 是否已启用生物识别。
   bool _biometricEnabled = false;
 
@@ -64,10 +68,29 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
   @override
   void initState() {
     super.initState();
+    _initAsync();
+  }
+
+  /// 异步初始化：先确认是否已设过密码，再决定显示哪个界面。
+  ///
+  /// ⚠️ 这里必须 await initialize()。
+  /// 早期版本直接读 repo.hasPassword，而那只是个内存布尔值、
+  /// 初始为 false，导致每次重启都误判为「未设密码」，
+  /// 用户重新设置时把旧加密库覆盖了。
+  Future<void> _initAsync() async {
+    final unlockService = ref.read(diaryUnlockServiceProvider);
     final repo = ref.read(encryptedDiaryRepositoryProvider);
-    _needsSetup = !repo.hasPassword;
-    _unlocked = repo.isUnlocked;
-    _loadBiometricState();
+
+    final hasPassword = await unlockService.initialize();
+
+    if (!mounted) return;
+    setState(() {
+      _needsSetup = !hasPassword;
+      _unlocked = repo.isUnlocked;
+      _loading = false;
+    });
+
+    await _loadBiometricState();
   }
 
   /// 查询生物识别状态。
@@ -149,6 +172,9 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
 
   Widget _buildBody() {
     if (_unlocked) return _buildList();
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (_needsSetup) return _buildSetup();
     return _buildUnlock();
   }
@@ -273,6 +299,15 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
       // 密码创建成功后，询问是否启用指纹解锁。
       // 此时主密钥已在内存中，可以存入 secure storage。
       await _offerEnableBiometric(password);
+    } on DatabaseAlreadyExistsException catch (e) {
+      // ⚠️ 已有加密库：绝不能覆盖。
+      // 切回解锁界面，并提示用户。
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _needsSetup = false;
+        _busy = false;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {

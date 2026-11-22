@@ -128,17 +128,21 @@ class AboutPage extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          // 直接用打包的应用图标，与桌面图标完全一致。
-          // 之前用 AppIcons.cake（SVG 线框），
-          // 与桌面上的图标不一致，会让人怀疑是不是同一个应用。
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            child: Image.asset(
-              'assets/images/app_icon.png',
-              width: 64,
-              height: 64,
-              fit: BoxFit.cover,
-            ),
+          // 黑色线稿版蛋糕图标。
+          //
+          // 为什么用黑色而非蓝色方块：
+          // 关于页是纯文字的信息页，放一块蓝色渐变图标会显得突兀。
+          // 单色线稿与页面其他 SVG 图标风格一致，更像「品牌标识」
+          // 而不是「截图里贴了个 App 图标」。
+          Image.asset(
+            'assets/images/app_icon_black.png',
+            width: 56,
+            height: 56,
+            fit: BoxFit.contain,
+            // 深色模式下把纯黑图标反相成白色，
+            // 否则黑图标在深底上看不见
+            color: AppPalette.of(context).isDark ? Colors.white : null,
+            colorBlendMode: BlendMode.srcIn,
           ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(

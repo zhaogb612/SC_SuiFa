@@ -71,6 +71,19 @@ class EncryptedDatabaseManager {
   /// 数据库是否已打开。
   bool get isOpen => _db != null;
 
+  /// 加密库文件是否已存在于磁盘。
+  ///
+  /// 用于判断「是否曾经设过密码」——即使 secure storage 里的
+  /// verifier 丢失（系统清理、应用数据迁移等），只要文件还在，
+  /// 就说明有历史数据，绝不能当作首次设置密码而覆盖它。
+  bool get fileExists => File(databasePath).existsSync();
+
+  /// 数据库文件的大小（字节）。不存在时返回 0。
+  int get fileSize {
+    final f = File(databasePath);
+    return f.existsSync() ? f.lengthSync() : 0;
+  }
+
   /// 打开数据库并设置密钥。
   ///
   /// [key] 必须是 32 字节（256 位）的原始密钥，

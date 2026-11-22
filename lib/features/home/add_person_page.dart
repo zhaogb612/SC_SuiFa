@@ -7,6 +7,8 @@
 /// 设计依据 `docs/01-产品需求.md` 的场景 A 与 B。
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +16,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../data/services/remote_character_service.dart';
 import '../../domain/models/person.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -31,10 +34,34 @@ class AddPersonPage extends ConsumerStatefulWidget {
 
 class _AddPersonPageState extends ConsumerState<AddPersonPage> {
   final _controller = TextEditingController();
+  /// 输入框的即时内容（每次按键都更新）。
+  String _input = '';
+
+  /// 实际用于搜索的关键词（防抖后更新）。
   String _keyword = '';
+
+  /// 防抖计时器。
+  Timer? _debounce;
+
+  /// 输入变化：防抖 400ms 后才真正发起搜索。
+  ///
+  /// 为什么需要防抖：每输入一个字符就查一次的话，
+  /// 输「灰原哀」会发 3 次请求（灰、灰原、灰原哀），
+  /// 三次并发竞争，反而比查一次更慢，
+  /// 而且会撞上 API 限流。
+  void _onInputChanged(String value) {
+    setState(() => _input = value);
+
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      setState(() => _keyword = value.trim());
+    });
+  }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -105,7 +132,11 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
                   tooltip: '清除',
                   onPressed: () {
                     _controller.clear();
-                    setState(() => _keyword = '');
+                    _debounce?.cancel();
+        setState(() {
+          _input = '';
+          _keyword = '';
+        });
                   },
                 ),
         ),
@@ -131,7 +162,11 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
                 label: kw,
                 onTap: () {
                   _controller.text = kw;
-                  setState(() => _keyword = kw);
+                  _debounce?.cancel();
+        setState(() {
+          _input = kw;
+          _keyword = kw;
+        });
                 },
               ),
           ],
@@ -159,7 +194,11 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
           Text('没有找到「$_keyword」', style: AppTextStyles.bodyStrong),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            outcome.remoteError ?? '本地与线上都没有收录这个角色。',
+            // 优先显示 notice（说明角色存在但缺生日这类情况），
+            // 其次才是 error，最后给通用文案
+            outcome.remoteNotice ??
+                outcome.remoteError ??
+                '本地与线上都没有收录这个角色。',
             style: AppTextStyles.caption,
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -172,15 +211,72 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
       );
     }
 
-    // 本地有结果：直接展示（不混入线上的，避免重复）
-    if (outcome.local.isNotEmpty) {
-      return _buildList(outcome.local, null);
+    // ── 统一展示合并结果 ──────────────────────────────────────
+    //
+    // 之前本地有结果就直接展示、不再显示线上结果，
+    // 导致「双重模式」退化成只剩本地。现在合并展示，
+    // 并在列表里用小标签标明每条来自哪里。
+    final items = outcome.all;
+
+    // 顶部说明：告诉用户线上查了吗、结果来自哪个库
+    String? notice;
+    if (outcome.state == SearchState.remoteOnly) {
+      notice = '本地未收录，以下来自在线数据库';
+    } else if (outcome.state == SearchState.both) {
+      final sourceName = switch (outcome.remoteSource) {
+        RemoteSource.bangumi => 'Bangumi',
+        RemoteSource.anilist => 'AniList',
+        _ => '在线数据库',
+      };
+      notice = '本地 ${outcome.local.length} 条 · '
+          '另从 $sourceName 补充 ${outcome.remote.length} 条';
     }
 
-    // 线上结果：加一行说明，让用户知道这不是本地数据
-    return _buildList(
-      outcome.remote,
-      '本地未收录，以下来自在线数据库',
+    return ListView.builder(
+      itemCount: items.length + (notice == null ? 0 : 1),
+      itemBuilder: (context, index) {
+        if (notice != null && index == 0) {
+          return _buildNotice(notice);
+        }
+        final i = notice == null ? index : index - 1;
+        final item = items[i];
+        // 判断是否来自线上（不在本地列表里就是线上）
+        final isRemote = i >= outcome.local.length;
+        return _ResultTile(
+          item: item,
+          isRemote: isRemote,
+          onTap: () => _addFromDataset(item),
+        );
+      },
+    );
+  }
+
+  Widget _buildNotice(String text) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          AppIcon(
+            AppIcons.search,
+            size: 13,
+            color: AppColors.textTertiary,
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              text,
+              style: AppTextStyles.label.copyWith(
+                color: AppColors.textTertiary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -303,10 +399,17 @@ class _SuggestChip extends StatelessWidget {
 
 /// 搜索结果行。
 class _ResultTile extends StatelessWidget {
-  const _ResultTile({required this.item, required this.onTap});
+  const _ResultTile({
+    required this.item,
+    required this.onTap,
+    this.isRemote = false,
+  });
 
   final CharacterRecordView item;
   final VoidCallback onTap;
+
+  /// 是否来自线上数据库。
+  final bool isRemote;
 
   @override
   Widget build(BuildContext context) {
@@ -331,11 +434,37 @@ class _ResultTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item.name,
-                      style: AppTextStyles.bodyStrong,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            item.name,
+                            style: AppTextStyles.bodyStrong,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (isRemote) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceSunken,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                            child: Text(
+                              '在线',
+                              style: AppTextStyles.label.copyWith(
+                                color: AppColors.textTertiary,
+                                fontSize: 9,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     if (item.originalName != null &&
                         item.originalName != item.name) ...[

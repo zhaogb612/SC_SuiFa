@@ -153,15 +153,26 @@ class LocalBiometricService implements BiometricService {
   @override
   Future<BiometricResult> authenticate({required String reason}) async {
     try {
-      // 注意：local_auth 3.x 移除了 AuthenticationOptions，
-      // 参数直接内联为命名参数。
-      //   biometricOnly: 不允许回退到系统锁屏密码
-      //     —— 我们的回退是应用自己的密码输入，
-      //     与系统锁屏密码无关，混在一起会让用户困惑
-      //   persistAcrossBackgrounding: 切到后台再回来仍继续验证
+      // ═══════════════════════════════════════════════════════
+      //  关于 biometricOnly 的取舍（真机反馈后调整）
+      // ═══════════════════════════════════════════════════════
+      //
+      // 最初设为 true，结果在荣耀等机型上**还没按指纹就报失败**。
+      //
+      // 原因：部分国产 ROM 把「人脸识别」归类为设备凭据而非生物识别，
+      // biometricOnly: true 会把这类设备判为「无可用生物特征」，
+      // 系统弹窗一闪而过直接返回 false，用户看起来就是「没按就失败」。
+      //
+      // 现在改为 false：允许系统用其支持的任何方式验证
+      // （指纹、3D 人脸、2D 人脸）。
+      // 安全性由系统保证——系统只会提供已录入且解锁屏幕可用的方式。
+      //
+      // 代价：某些设备可能回退到锁屏密码。
+      // 这在「本地加密日记」场景下可以接受——
+      // 能解开系统锁屏的人本来就是设备主人。
       final ok = await _auth.authenticate(
         localizedReason: reason,
-        biometricOnly: true,
+        biometricOnly: false,
         persistAcrossBackgrounding: true,
       );
       return ok ? BiometricResult.success : BiometricResult.failed;

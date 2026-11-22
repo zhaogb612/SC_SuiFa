@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+（API 31）的启动屏。
+
+  注意：这里**故意不使用** windowSplashScreenAnimatedIcon 等
+  SplashScreen API 专有属性——它们需要对应的 SDK 平台包完整支持，
+  当前环境的 android-37 平台包存在已知的资源解析问题，
+  引用这些属性会导致 aapt2 链接失败。
+
+  改用最兼容的做法：只设置 windowBackground 为带图标的 layer-list。
+  Android 12+ 会把这张图作为启动屏内容居中显示，
+  虽然会被系统再套一层圆角遮罩，但底色与图标都正确。
+-->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/splash_background</item>
+    </style>
+</resources>

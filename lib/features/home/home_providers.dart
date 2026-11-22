@@ -83,10 +83,10 @@ final personListWithCountdownProvider =
 ///
 /// 策略（按 `remote_character_service.dart` 的设计）：
 /// 1. 先查本地数据集（约 600 条，毫秒级、离线可用）
-/// 2. 本地**完全无结果**且用户输入非空时，才走线上兜底
+/// 2. 本地结果不足 20 条时，**同时**发起线上查询并合并
 /// 3. 线上结果同样做相关性过滤，避免返回无关热门角色
 ///
-/// 返回的是组合结果，UI 可据此显示「本地」/「线上」分区。
+/// 返回的是本地 + 线上合并去重后的结果。
 final characterSearchProvider =
     FutureProvider.family<SearchOutcome, String>((ref, keyword) async {
   final trimmed = keyword.trim();
@@ -100,42 +100,85 @@ final characterSearchProvider =
 
   final dataset = ref.watch(characterDatasetProvider);
 
-  // 本地搜索
+  // ── 本地搜索 ────────────────────────────────────────────────
   final localHits = dataset
       .search(trimmed, limit: 30)
       .map(CharacterRecordView.fromRecord)
       .toList();
 
-  if (localHits.isNotEmpty) {
-    return SearchOutcome(
-      local: localHits,
-      remote: const [],
-      state: SearchState.localOnly,
-    );
+  // ═══════════════════════════════════════════════════════════
+  //  ！关键修复！
+  // ═══════════════════════════════════════════════════════════
+  //
+  // 旧逻辑：本地有结果就 return，**不查线上**。
+  // 这导致「双重模式」实际退化成「只剩本地」——
+  // 用户搜「雷姆」时，本地模糊命中几条无关记录就直接返回，
+  // 线上真正的雷姆根本不会出现。
+  //
+  // 新逻辑：本地与线上**并行**，合并展示。本地优先排序，
+  // 线上结果补充在后（去重）。
+  //
+  // 只有本地结果达到一定数量时才跳过线上，避免无谓请求——
+  // 但这个阈值设得很高（20 条），因为本地数据集只有 669 条，
+  // 能命中 20 条以上说明查询确实很宽泛。
+  final remote = ref.watch(remoteCharacterServiceProvider);
+
+  RemoteSearchResult? remoteResult;
+  String? remoteError;
+
+  final needRemote = localHits.length < 20;
+
+  if (needRemote) {
+    try {
+      remoteResult = await remote.search(trimmed, localDataset: dataset);
+      remoteError = remoteResult.error;
+    } catch (e) {
+      remoteError = '线上搜索失败：$e';
+    }
   }
 
-  // 本地无结果 → 线上兜底
-  final remote = ref.watch(remoteCharacterServiceProvider);
-  try {
-    final result = await remote.search(trimmed, localDataset: dataset);
-    return SearchOutcome(
-      local: const [],
-      remote: result.records
-          .map(CharacterRecordView.fromRecord)
-          .toList(),
-      state: result.records.isEmpty
-          ? SearchState.notFound
-          : SearchState.remoteOnly,
-      remoteError: result.error,
-    );
-  } catch (e) {
-    return SearchOutcome(
-      local: const [],
-      remote: const [],
-      state: SearchState.notFound,
-      remoteError: '线上搜索失败：$e',
-    );
+  // ── 合并去重 ────────────────────────────────────────────────
+  // 依据「显示名 + 月 + 日」判重，避免同名同生日的重复条目
+  final seen = <String>{
+    for (final h in localHits) '${h.name}|${h.month}|${h.day}',
+  };
+
+  final merged = <CharacterRecordView>[...localHits];
+
+  if (remoteResult != null) {
+    for (final rec in remoteResult.records) {
+      final view = CharacterRecordView.fromRecord(rec);
+      final key = '${view.name}|${view.month}|${view.day}';
+      if (seen.contains(key)) continue;
+      seen.add(key);
+      merged.add(view);
+    }
   }
+
+  // ── 判定状态 ────────────────────────────────────────────────
+  final SearchState state;
+  if (merged.isEmpty) {
+    state = SearchState.notFound;
+  } else if (localHits.isNotEmpty && merged.length > localHits.length) {
+    state = SearchState.both;
+  } else if (localHits.isNotEmpty) {
+    state = SearchState.localOnly;
+  } else {
+    state = SearchState.remoteOnly;
+  }
+
+  return SearchOutcome(
+    local: localHits,
+    remote: merged.length > localHits.length
+        ? merged.sublist(localHits.length)
+        : const [],
+    merged: merged,
+    state: state,
+    remoteError: remoteError,
+    remoteSource: remoteResult?.source,
+    remoteSearched: needRemote,
+    remoteNotice: remoteResult?.notice,
+  );
 });
 
 /// 搜索状态的来源。
@@ -145,6 +188,9 @@ enum SearchState {
 
   /// 只命中本地。
   localOnly,
+
+  /// 本地与线上都有命中。
+  both,
 
   /// 本地无，线上命中。
   remoteOnly,
@@ -161,7 +207,11 @@ class SearchOutcome {
     required this.remote,
     required this.state,
     this.remoteError,
-  });
+    this.remoteSource,
+    this.remoteSearched = false,
+    this.remoteNotice,
+    List<CharacterRecordView>? merged,
+  }) : _merged = merged;
 
   /// 本地命中的角色。
   final List<CharacterRecordView> local;
@@ -175,14 +225,28 @@ class SearchOutcome {
   /// 线上搜索的错误信息（若有）。
   final String? remoteError;
 
+  /// 线上结果来自哪个源。
+  final RemoteSource? remoteSource;
+
+  /// 本次是否真的发起了线上查询。
+  final bool remoteSearched;
+
+  /// 线上结果的补充说明（如「角色存在但缺生日」）。
+  final String? remoteNotice;
+
+  final List<CharacterRecordView>? _merged;
+
+  /// 全部结果（本地 + 线上，已去重，本地优先）。
+  List<CharacterRecordView> get all => _merged ?? [...local, ...remote];
+
   /// 是否为空。
-  bool get isEmpty => local.isEmpty && remote.isEmpty;
+  bool get isEmpty => all.isEmpty;
 }
 
 /// 线上角色搜索服务。
 final remoteCharacterServiceProvider =
     Provider<RemoteCharacterService>((ref) {
-  return const AniListSearchService();
+  return const MultiSourceSearchService();
 });
 
 /// 搜索结果中使用的视图对象。
@@ -200,6 +264,7 @@ class CharacterRecordView {
     required this.birthdayLabel,
     required this.month,
     required this.day,
+    this.nameCn,
     this.source,
   });
 
@@ -227,6 +292,9 @@ class CharacterRecordView {
   /// 出生日。
   final int day;
 
+  /// 简体中文名（若有）。
+  final String? nameCn;
+
   /// 数据来源标识（`bgm` / `anilist`）。
   final String? source;
 
@@ -234,13 +302,15 @@ class CharacterRecordView {
   factory CharacterRecordView.fromRecord(CharacterRecord rec) {
     return CharacterRecordView(
       id: rec.id,
-      name: rec.name,
+      // 显示名优先用中文名——中文用户需要看到「雷姆」而不是「Rem」
+      name: rec.nameCn?.isNotEmpty == true ? rec.nameCn! : rec.name,
       originalName: rec.nameOriginal,
       aliases: rec.aliases,
       avatar: rec.avatar,
       birthdayLabel: '${rec.month} 月 ${rec.day} 日',
       month: rec.month,
       day: rec.day,
+      nameCn: rec.nameCn,
       source: rec.source,
     );
   }
