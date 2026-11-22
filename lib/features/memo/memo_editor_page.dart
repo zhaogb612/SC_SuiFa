@@ -264,40 +264,27 @@ class _MemoEditorPageState extends ConsumerState<MemoEditorPage> {
 
   // ── 操作 ────────────────────────────────────────────────────
 
+  /// 选择提醒时间。
+  ///
+  /// 用底部弹窗而非全屏 showDatePicker——
+  /// 后者的日历视图在手机上占满整屏，用户反馈「太大了」。
+  ///
+  /// 新方案：
+  /// · 顶部快捷选项（1 小时后 / 今晚 8 点 / 明早 9 点）
+  /// · 中间紧凑的月历（行高更小）
+  /// · 需要精确时间时再点「自定义时间」打开时间选择器
   Future<void> _pickDateTime() async {
-    final now = DateTime.now();
-    final initial = _remindAt ?? now.add(const Duration(hours: 1));
-
-    final date = await showDatePicker(
+    final picked = await showModalBottomSheet<DateTime>(
       context: context,
-      initialDate: initial,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 5),
-      helpText: '选择提醒日期',
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _ReminderPickerSheet(initial: _remindAt),
     );
 
-    if (date == null || !mounted) return;
-
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initial),
-      helpText: '选择提醒时间',
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
-    );
-
-    if (time == null || !mounted) return;
+    if (picked == null || !mounted) return;
 
     setState(() {
-      _remindAt = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
-      );
+      _remindAt = picked;
       _dirty = true;
     });
   }
@@ -471,6 +458,308 @@ class _ToggleChip extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+/// 提醒时间选择弹窗。
+///
+/// ═══════════════════════════════════════════════════════════════
+///  为什么不用 showDatePicker
+/// ═══════════════════════════════════════════════════════════════
+///
+/// Material 的 showDatePicker 在手机上会**占满整屏**，
+/// 日历格子很大，用户反馈「太大了」。
+///
+/// 这里改用底部弹窗 + 紧凑月历：
+/// · 快捷选项放在最上面，多数场景一键搞定
+/// · 月历行高压缩到 36dp（系统默认约 48dp）
+/// · 选完日期直接出时间选择器
+class _ReminderPickerSheet extends StatefulWidget {
+  const _ReminderPickerSheet({this.initial});
+
+  final DateTime? initial;
+
+  @override
+  State<_ReminderPickerSheet> createState() => _ReminderPickerSheetState();
+}
+
+class _ReminderPickerSheetState extends State<_ReminderPickerSheet> {
+  late DateTime _month;
+  DateTime? _date;
+
+  @override
+  void initState() {
+    super.initState();
+    final base = widget.initial ?? DateTime.now();
+    _month = DateTime(base.year, base.month);
+    _date = base;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xl),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // 拖动条
+            Container(
+              margin: const EdgeInsets.only(top: AppSpacing.sm),
+              width: 32,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.hairline,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            // 标题
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Text('设定提醒时间', style: AppTextStyles.h3),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('取消'),
+                  ),
+                ],
+              ),
+            ),
+
+            // 快捷选项
+            _buildQuickOptions(),
+
+            const SizedBox(height: AppSpacing.sm),
+            Divider(color: AppColors.hairline, height: 1),
+            const SizedBox(height: AppSpacing.sm),
+
+            // 紧凑月历
+            _buildMonthHeader(),
+            _buildWeekdayRow(),
+            _buildCompactGrid(),
+
+            // 确认按钮
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _date == null ? null : _confirmDate,
+                  child: Text(
+                    _date == null
+                        ? '请选择日期'
+                        : '选择 ${_date!.month} 月 ${_date!.day} 日',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 快捷选项。
+  Widget _buildQuickOptions() {
+    final now = DateTime.now();
+    final tonight = DateTime(now.year, now.month, now.day, 20);
+    final tomorrowMorning =
+        DateTime(now.year, now.month, now.day + 1, 9);
+
+    final options = <(String, DateTime)>[
+      ('1 小时后', now.add(const Duration(hours: 1))),
+      if (tonight.isAfter(now)) ('今晚 20:00', tonight),
+      ('明早 09:00', tomorrowMorning),
+      ('明天此时', now.add(const Duration(days: 1))),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
+        children: [
+          for (final (label, time) in options)
+            Material(
+              color: AppColors.surfaceSunken,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: InkWell(
+                onTap: () => Navigator.of(context).pop(time),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 7,
+                  ),
+                  child: Text(
+                    label,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMonthHeader() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Row(
+        children: [
+          Text(
+            '${_month.year} 年 ${_month.month} 月',
+            style: AppTextStyles.bodyStrong,
+          ),
+          const Spacer(),
+          IconButton(
+            icon: const AppIcon(AppIcons.arrowLeft, size: 16),
+            onPressed: () => setState(() {
+              _month = DateTime(_month.year, _month.month - 1);
+            }),
+            visualDensity: VisualDensity.compact,
+          ),
+          IconButton(
+            icon: const AppIcon(AppIcons.chevronRight, size: 16),
+            onPressed: () => setState(() {
+              _month = DateTime(_month.year, _month.month + 1);
+            }),
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWeekdayRow() {
+    const labels = ['一', '二', '三', '四', '五', '六', '日'];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Row(
+        children: [
+          for (final l in labels)
+            Expanded(
+              child: Center(
+                child: Text(
+                  l,
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textTertiary,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// 紧凑月历。
+  ///
+  /// 每格 36dp 高——比 Material 默认的 48dp 小，
+  /// 一屏能放下整月加其他控件。
+  Widget _buildCompactGrid() {
+    final days = DateTime(_month.year, _month.month + 1, 0).day;
+    final firstWeekday = DateTime(_month.year, _month.month, 1).weekday;
+    final leading = firstWeekday - 1;
+
+    final now = DateTime.now();
+
+    final cells = <Widget>[];
+    for (var i = 0; i < leading; i++) {
+      cells.add(const SizedBox.shrink());
+    }
+
+    for (var d = 1; d <= days; d++) {
+      final date = DateTime(_month.year, _month.month, d);
+      final isToday = date.year == now.year &&
+          date.month == now.month &&
+          date.day == now.day;
+      final isSelected = _date != null &&
+          _date!.year == date.year &&
+          _date!.month == date.month &&
+          _date!.day == date.day;
+
+      cells.add(
+        GestureDetector(
+          onTap: () => setState(() => _date = date),
+          child: Container(
+            height: 36,
+            margin: const EdgeInsets.all(1),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? AppColors.primary
+                  : (isToday ? AppColors.primarySoft : Colors.transparent),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Center(
+              child: Text(
+                '$d',
+                style: AppTextStyles.numberSmall.copyWith(
+                  color: isSelected
+                      ? AppColors.white
+                      : (isToday
+                          ? AppColors.primary
+                          : AppColors.textPrimary),
+                  fontWeight: isSelected || isToday
+                      ? FontWeight.w700
+                      : FontWeight.w400,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: GridView.count(
+        crossAxisCount: 7,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        childAspectRatio: 1.1,
+        children: cells,
+      ),
+    );
+  }
+
+  /// 选定日期后，再选时间。
+  Future<void> _confirmDate() async {
+    final base = _date!;
+    final initial = widget.initial ??
+        DateTime(base.year, base.month, base.day, 9);
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+      helpText: '选择提醒时间',
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+
+    if (time == null || !mounted) return;
+
+    Navigator.of(context).pop(
+      DateTime(base.year, base.month, base.day, time.hour, time.minute),
     );
   }
 }

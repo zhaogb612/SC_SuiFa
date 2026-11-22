@@ -22,6 +22,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../domain/models/memo.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/page_widgets.dart';
 import 'memo_editor_page.dart';
 import 'memo_providers.dart';
 
@@ -172,32 +173,11 @@ class MemoPage extends ConsumerWidget {
   }
 
   Widget _buildFab(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Material(
-        color: AppColors.ink,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        elevation: 0,
-        child: InkWell(
-          onTap: () => _openEditor(context),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: const SizedBox(
-            width: 52,
-            height: 52,
-            child: Center(
-              child: AppIcon(
-                AppIcons.plus,
-                size: 22,
-                color: AppColors.white,
-                semanticLabel: '新建备忘录',
-              ),
-            ),
-          ),
-        ),
-      ),
+    return AppFab(
+      onTap: () => _openEditor(context),
+      semanticLabel: '新建备忘录',
     );
   }
-
   static String _todayLabel() {
     const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
     final now = DateTime.now();
@@ -298,11 +278,11 @@ class _MemoCard extends StatelessWidget {
                       ),
                     ),
                     child: memo.isDone
-                        ? const Center(
+                        ? Center(
                             child: AppIcon(
                               AppIcons.shield,
                               size: 11,
-                              color: AppColors.white,
+                              color: AppColors.onAccent,
                               semanticLabel: '已完成',
                             ),
                           )

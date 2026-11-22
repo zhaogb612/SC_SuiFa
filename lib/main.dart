@@ -26,6 +26,7 @@ import 'core/app_preferences.dart';
 import 'core/providers.dart';
 import 'core/theme/theme_settings.dart';
 import 'data/services/data_health_check.dart';
+import 'data/services/background_scheduler.dart';
 import 'data/services/reminder_service.dart';
 import 'data/database/app_database.dart';
 import 'data/database/encrypted_database.dart';
@@ -145,6 +146,16 @@ Future<void> main() async {
   //  本次不会排程——但下次启动会补上。
   // ═══════════════════════════════════════════════════════════
   unawaited(_initReminders(database, personRepository));
+
+  // ═══════════════════════════════════════════════════════════
+  //  注册周期性后台重排
+  // ═══════════════════════════════════════════════════════════
+  //
+  // 解决「应用被关闭后不通知」：
+  // Android 杀掉应用进程时会清除已排程的闹钟。
+  // WorkManager 每 6 小时唤醒一次重新排程，
+  // 即使闹钟被清也能补回来。
+  unawaited(BackgroundScheduler.registerPeriodicReschedule());
 
   // 数据自检：清理历史遗留的非法生日记录。
   // 与提醒初始化一样放在首帧之后，不阻塞启动。

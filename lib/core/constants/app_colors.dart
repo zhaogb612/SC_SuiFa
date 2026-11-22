@@ -42,6 +42,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.dangerSoft,
     required this.success,
     required this.successSoft,
+    required this.accent,
+    required this.onAccent,
     required this.onInk,
     required this.onInkSecondary,
     required this.onInkMuted,
@@ -72,6 +74,19 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color dangerSoft;
   final Color success;
   final Color successSoft;
+
+  /// 强调面（按钮、FAB 的背景）。
+  ///
+  /// 与 [ink] 的区别：
+  /// · ink 是**文字/图形**的重色，深色模式下会变成近白
+  /// · accent 是**面**的颜色，两种模式下都保持深色
+  ///
+  /// 为什么必须分开：早期 FAB 用 ink 作背景，
+  /// 深色模式下 ink 变近白 → 白底白字，完全看不见。
+  final Color accent;
+
+  /// accent 面之上的文字色。
+  final Color onAccent;
 
   // ── 深色面之上 ──────────────────────────────────────────────
   final Color onInk;
@@ -107,6 +122,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     dangerSoft: Color(0xFFFDF1F0),
     success: Color(0xFF2E9E6B),
     successSoft: Color(0xFFEAF7F1),
+    accent: Color(0xFF0F1A2E),
+    onAccent: Color(0xFFFFFFFF),
     onInk: Color(0xFFFFFFFF),
     onInkSecondary: Color(0xB3FFFFFF),
     onInkMuted: Color(0x80FFFFFF),
@@ -133,6 +150,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     dangerSoft: Color(0xFF2D1517),
     success: Color(0xFF3FB950),
     successSoft: Color(0xFF12261A),
+    accent: Color(0xFF30363D),
+    onAccent: Color(0xFFE6EDF3),
     onInk: Color(0xFF0D1117),
     onInkSecondary: Color(0xB3000000),
     onInkMuted: Color(0x80000000),
@@ -167,6 +186,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? dangerSoft,
     Color? success,
     Color? successSoft,
+    Color? accent,
+    Color? onAccent,
     Color? onInk,
     Color? onInkSecondary,
     Color? onInkMuted,
@@ -188,6 +209,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       dangerSoft: dangerSoft ?? this.dangerSoft,
       success: success ?? this.success,
       successSoft: successSoft ?? this.successSoft,
+      accent: accent ?? this.accent,
+      onAccent: onAccent ?? this.onAccent,
       onInk: onInk ?? this.onInk,
       onInkSecondary: onInkSecondary ?? this.onInkSecondary,
       onInkMuted: onInkMuted ?? this.onInkMuted,
@@ -214,6 +237,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       dangerSoft: Color.lerp(dangerSoft, other.dangerSoft, t)!,
       success: Color.lerp(success, other.success, t)!,
       successSoft: Color.lerp(successSoft, other.successSoft, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
       onInk: Color.lerp(onInk, other.onInk, t)!,
       onInkSecondary: Color.lerp(onInkSecondary, other.onInkSecondary, t)!,
       onInkMuted: Color.lerp(onInkMuted, other.onInkMuted, t)!,
@@ -284,6 +309,12 @@ abstract final class AppColors {
   // ── 不随主题变的常量 ────────────────────────────────────────
   static const Color white = Color(0xFFFFFFFF);
   static const Color transparent = Color(0x00000000);
+
+  /// 强调面（按钮/FAB 背景）。深色模式下仍是深色，不会变白。
+  static Color get accent => _active.accent;
+
+  /// accent 面之上的文字色。
+  static Color get onAccent => _active.onAccent;
 
   static Color get onInk => _active.onInk;
   static Color get onInkSecondary => _active.onInkSecondary;

@@ -214,20 +214,20 @@ class HomePage extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Material(
-        color: AppColors.ink,
+        color: AppColors.accent,
         borderRadius: BorderRadius.circular(AppRadius.md),
         elevation: 0,
         child: InkWell(
           onTap: onAddPerson,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          child: const SizedBox(
+          child: SizedBox(
             width: 52,
             height: 52,
             child: Center(
               child: AppIcon(
                 AppIcons.plus,
                 size: 22,
-                color: AppColors.white,
+                color: AppColors.onAccent,
                 semanticLabel: '添加人物',
               ),
             ),

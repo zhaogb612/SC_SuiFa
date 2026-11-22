@@ -171,11 +171,11 @@ abstract final class AppTheme {
       // 工具提示
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: p.isDark ? p.surfaceSunken : p.ink,
+          color: p.isDark ? p.surfaceSunken : p.accent,
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         textStyle: AppTextStyles.caption.copyWith(
-          color: p.isDark ? p.textPrimary : p.onInk,
+          color: p.isDark ? p.textPrimary : p.onAccent,
         ),
       ),
 
@@ -220,8 +220,8 @@ abstract final class AppTheme {
       // 蓝色按钮满屏都是，深墨更沉稳，也更能突出可点击性。
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: p.ink,
-          foregroundColor: p.white,
+          backgroundColor: p.accent,
+          foregroundColor: p.onAccent,
           disabledBackgroundColor: p.hairline,
           disabledForegroundColor: p.textTertiary,
           elevation: 0,
@@ -230,7 +230,7 @@ abstract final class AppTheme {
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           textStyle: AppTextStyles.bodyStrong.copyWith(
-            color: p.white,
+            color: p.onAccent,
           ),
         ),
       ),
@@ -326,16 +326,16 @@ abstract final class AppTheme {
       ),
 
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: p.ink,
-        foregroundColor: p.white,
+        backgroundColor: p.accent,
+        foregroundColor: p.onAccent,
         elevation: 0,
         highlightElevation: 0,
       ),
 
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: p.ink,
+        backgroundColor: p.isDark ? p.surfaceSunken : p.accent,
         contentTextStyle: AppTextStyles.body.copyWith(
-          color: p.white,
+          color: p.isDark ? p.textPrimary : p.onAccent,
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
