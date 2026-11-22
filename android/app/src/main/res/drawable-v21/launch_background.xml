@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="?android:colorBackground" />
+<!--
+  启动屏背景（API 21+ 版本）。
 
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
+  与 drawable/launch_background.xml 内容相同。
+
+  为什么需要单独一份：
+  Android 会优先使用带版本限定的资源。此前这里是
+  `?android:colorBackground`，在深色模式下会解析为黑色，
+  导致「点击图标后先黑屏再出现界面」——这是用户反馈的核心问题。
+
+  现在两处都固定用 @color/splash_background，
+  深色模式下也不会变黑。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+
+    <item>
         <bitmap
             android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+            android:src="@mipmap/ic_launcher" />
+    </item>
 </layer-list>

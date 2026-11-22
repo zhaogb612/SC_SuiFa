@@ -128,19 +128,16 @@ class AboutPage extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.ink,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-            ),
-            child: const Center(
-              child: AppIcon(
-                AppIcons.cake,
-                size: 30,
-                color: AppColors.white,
-              ),
+          // 直接用打包的应用图标，与桌面图标完全一致。
+          // 之前用 AppIcons.cake（SVG 线框），
+          // 与桌面上的图标不一致，会让人怀疑是不是同一个应用。
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: Image.asset(
+              'assets/images/app_icon.png',
+              width: 64,
+              height: 64,
+              fit: BoxFit.cover,
             ),
           ),
           const SizedBox(width: AppSpacing.lg),

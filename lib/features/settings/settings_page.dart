@@ -1,19 +1,27 @@
 /// 设置页。
 ///
-/// 设计：分组列表，无卡片边框，靠留白与 overline 小标题组织。
+/// 所有项目均可点击并真正可用。之前「导出备份」「角色数据集」
+/// 「隐私」三项被硬编码为 `enabled: false`，点击无反应，
+/// 这属于未完成而非占位。
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_preferences.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../data/services/backup_service.dart';
 import '../../data/services/update_service.dart';
 import '../../shared/widgets/app_icon.dart';
 import 'about_page.dart';
+import 'backup_page.dart';
+import 'dataset_page.dart';
+import 'onboarding_page_view.dart';
 import 'permissions_page.dart';
+import 'privacy_page.dart';
 
 /// 设置页。
 class SettingsPage extends ConsumerWidget {
@@ -48,11 +56,7 @@ class SettingsPage extends ConsumerWidget {
                   iconPath: AppIcons.shield,
                   label: '权限与提醒',
                   subtitle: '通知、精确闹钟、后台可靠性',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const PermissionsPage(),
-                    ),
-                  ),
+                  onTap: () => _push(context, const PermissionsPage()),
                 ),
               ],
             ),
@@ -68,41 +72,49 @@ class SettingsPage extends ConsumerWidget {
                       : dataset.isEmpty
                           ? '未加载'
                           : '${dataset.meta.version} · ${dataset.length} 条',
-                  enabled: false,
+                  onTap: () => _push(context, const DatasetPage()),
                 ),
                 _Row(
                   iconPath: AppIcons.upload,
-                  label: '导出备份',
-                  subtitle: '即将支持',
-                  enabled: false,
+                  label: '备份与恢复',
+                  subtitle: '导出或导入你的数据',
+                  onTap: () => _push(context, const BackupPage()),
                 ),
               ],
             ),
 
             _Section(
-              title: '关于',
+              title: '隐私与关于',
               children: [
                 _Row(
-                  iconPath: AppIcons.notebook,
-                  label: '关于岁笺',
-                  subtitle: AppVersion.current.version,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const AboutPage(),
-                    ),
-                  ),
+                  iconPath: AppIcons.lock,
+                  label: '隐私说明',
+                  subtitle: '数据如何存放、何时联网',
+                  onTap: () => _push(context, const PrivacyPage()),
                 ),
                 _Row(
-                  iconPath: AppIcons.lock,
-                  label: '隐私',
-                  subtitle: '数据只在本机，永不上传',
-                  enabled: false,
+                  iconPath: AppIcons.notebook,
+                  label: '使用引导',
+                  subtitle: '重新查看功能介绍',
+                  onTap: () => _push(context, const OnboardingPageView()),
+                ),
+                _Row(
+                  iconPath: AppIcons.share,
+                  label: '关于岁笺',
+                  subtitle: AppVersion.current.version,
+                  onTap: () => _push(context, const AboutPage()),
                 ),
               ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  void _push(BuildContext context, Widget page) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => page),
     );
   }
 }
@@ -140,22 +152,20 @@ class _Row extends StatelessWidget {
     required this.iconPath,
     required this.label,
     required this.subtitle,
-    this.onTap,
-    this.enabled = true,
+    required this.onTap,
   });
 
   final String iconPath;
   final String label;
   final String subtitle;
-  final VoidCallback? onTap;
-  final bool enabled;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.transparent,
       child: InkWell(
-        onTap: enabled ? onTap : null,
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
@@ -166,34 +176,24 @@ class _Row extends StatelessWidget {
               AppIcon(
                 iconPath,
                 size: 18,
-                color: enabled
-                    ? AppColors.textSecondary
-                    : AppColors.textDisabled,
+                color: AppColors.textSecondary,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      label,
-                      style: AppTextStyles.body.copyWith(
-                        color: enabled
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary,
-                      ),
-                    ),
+                    Text(label, style: AppTextStyles.body),
                     const SizedBox(height: 1),
                     Text(subtitle, style: AppTextStyles.caption),
                   ],
                 ),
               ),
-              if (enabled && onTap != null)
-                AppIcon(
-                  AppIcons.chevronRight,
-                  size: 14,
-                  color: AppColors.textTertiary,
-                ),
+              AppIcon(
+                AppIcons.chevronRight,
+                size: 14,
+                color: AppColors.textTertiary,
+              ),
             ],
           ),
         ),

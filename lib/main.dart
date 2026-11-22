@@ -18,9 +18,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import 'app.dart';
+import 'core/app_preferences.dart';
 import 'core/providers.dart';
 import 'data/database/app_database.dart';
 import 'data/database/encrypted_database.dart';
@@ -61,6 +63,15 @@ Future<void> main() async {
   // 用 LazyDatabase 打开，构造时不碰磁盘，首次查询才真正连接。
   final database = AppDatabase();
 
+  // ── 应用设置 ──────────────────────────────────────────────
+  // SharedPreferences 要读一个 XML 文件，有几十毫秒开销，
+  // 但它决定「要不要显示引导页」——没它无法决定首帧画什么，
+  // 所以只能在这里 await。
+  //
+  // 这是首帧前保留的唯一平台通道调用，其他都已改为惰性。
+  final prefs = await SharedPreferences.getInstance();
+  final appPreferences = AppPreferences(prefs);
+
   // 加密日记库：不打开，用户进入加密日记模块时才解锁。
   final docsDir = (await getApplicationDocumentsDirectory()).path;
   final encryptedManager = EncryptedDatabaseManager(
@@ -97,6 +108,7 @@ Future<void> main() async {
         encryptedDiaryRepositoryProvider
             .overrideWithValue(encryptedDiaryRepository),
         secureStorageServiceProvider.overrideWithValue(secureStorage),
+        appPreferencesProvider.overrideWithValue(appPreferences),
         diaryUnlockServiceProvider.overrideWithValue(unlockService),
       ],
       child: const BirthdayBookApp(),

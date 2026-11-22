@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
+<!--
+  启动屏背景。
 
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
+  设计要点：
+  · 背景用 #FBFBFD（与 App 页面背景一致），而非纯白或纯黑
+    —— 用户从启动屏过渡到应用首页时不应感到色差跳变
+  · 居中显示应用图标，让用户立刻知道「应用正在启动」
+    —— 之前这里是空白的，导致点击后 1-2 秒没有任何反馈
+  · 图标用 @mipmap/ic_launcher，与桌面图标完全一致
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 底色：与 Flutter 端 AppColors.background 保持一致 -->
+    <item android:drawable="@color/splash_background" />
+
+    <!-- 居中的应用图标 -->
+    <item>
         <bitmap
             android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+            android:src="@mipmap/ic_launcher" />
+    </item>
 </layer-list>
