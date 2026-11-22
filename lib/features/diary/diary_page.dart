@@ -495,24 +495,49 @@ class _DiaryCard extends StatelessWidget {
     );
   }
 
-  /// 左侧日期块：大号日 + 小号月份。
+  /// 左侧圆形日期头像。
+  ///
+  /// ═══════════════════════════════════════════════════════
+  ///  为什么是圆形
+  /// ═══════════════════════════════════════════════════════
+  ///
+  /// 参考用户提供的笔记应用截图：左侧是一个**实心圆**，
+  /// 圆形里是日期数字。
+  ///
+  /// 相比之前的「大号日 + 小号月」两行文字：
+  /// · 圆形边界形成明确的视觉锚点，列表扫读更快
+  /// · 与头像/图标体系同构（AppAvatar 也是圆形），
+  ///   小白用户一眼就知道「这代表一条记录」
+  /// · 今天是品牌色实心圆，一眼能认出
   Widget _buildDateBlock(bool isToday) {
-    return SizedBox(
+    return Container(
       width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isToday ? AppColors.primary : AppColors.surfaceSunken,
+      ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             '${entry.entryDate.day}',
-            style: AppTextStyles.display.copyWith(
-              fontSize: 24,
-              color: isToday ? AppColors.primary : AppColors.ink,
+            style: AppTextStyles.number.copyWith(
+              fontSize: 17,
+              height: 1.0,
+              color: isToday ? AppColors.white : AppColors.ink,
             ),
           ),
+          const SizedBox(height: 1),
           Text(
             '${entry.entryDate.month} 月',
             style: AppTextStyles.label.copyWith(
-              color: AppColors.textTertiary,
-              fontSize: 10,
+              color: isToday
+                  ? AppColors.white.withValues(alpha: 0.85)
+                  : AppColors.textTertiary,
+              fontSize: 9,
+              height: 1.0,
+              letterSpacing: 0,
             ),
           ),
         ],

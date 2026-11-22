@@ -41,6 +41,25 @@ android {
             // TODO(P6): 配置正式签名。
             // 当前暂用 debug 签名，便于 `flutter run --release` 验证。
             signingConfig = signingConfigs.getByName("debug")
+
+            // ── 代码混淆与资源压缩 ──────────────────────────
+            //
+            // 这两项对 APK 体积影响很大：
+            // · isMinifyEnabled   移除未使用的 Java/Kotlin 代码，
+            //                     并把类名/方法名缩短（R8）
+            // · isShrinkResources 移除未被引用的资源文件
+            //
+            // 实测通常能把 release APK 再压 15–25%。
+            //
+            // ⚠️ 注意：混淆后崩溃堆栈会变成 a.a.a，
+            // 需要在 proguard-rules.pro 里保留关键类，
+            // 并把 mapping.txt 存档，否则线上问题无法定位。
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

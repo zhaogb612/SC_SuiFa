@@ -3,7 +3,7 @@ description: >-
   角色生日簿 — 记录动漫角色与身边人的生日，提供倒计时提醒与可加密的日记。
   一个纯本地、离线优先、蓝白极简风格的 Android 应用。
 publish_to: "none"
-version: 0.33.0+33
+version: 0.35.0+35
 
 environment:
   sdk: ^3.12.0
@@ -63,8 +63,13 @@ dependencies:
   file_picker: ^13.4.1
   dynamic_color: ^2.1.0
   image_picker: ^1.2.4
+
+  # 图片压缩为 WebP。原生实现，比纯 Dart 快得多。
+  flutter_image_compress: ^2.4.0
   flutter_quill: ^11.6.0
   archive: ^4.7.1
+  record: ^7.2.0
+  just_audio: ^0.10.6
 
 dev_dependencies:
   flutter_test:

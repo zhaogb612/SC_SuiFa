@@ -38,6 +38,13 @@
     <!-- 通知震动 -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!--
+      录音权限：日记的语音录入功能需要。
+      用户在编辑日记时点「录音」才会申请，拒绝后只是用不了录音，
+      其他功能不受影响。
+    -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!-- 明确不申请：相机、位置、通讯录、短信、
          存储写入（使用分区存储）、READ_MEDIA_IMAGES（用 Photo Picker） -->
 

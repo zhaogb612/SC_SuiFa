@@ -24,7 +24,9 @@
 /// 这两点都有测试守护（test/features/diary_editor_test.dart）。
 library;
 
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
@@ -34,10 +36,23 @@ import 'package:intl/intl.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../data/services/attachment_service.dart';
+import '../../data/services/diary_image_service.dart';
 import '../../domain/models/diary_entry.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'diary_providers.dart';
+import 'widgets/local_image_embed_builder.dart';
+
+/// 附件服务 Provider。
+final attachmentServiceProvider = Provider<AttachmentService>((ref) {
+  return AttachmentService();
+});
+
+/// 日记图片服务 Provider。
+final diaryImageServiceProvider = Provider<DiaryImageService>((ref) {
+  return DiaryImageService();
+});
 
 /// 日记编辑页。
 class DiaryEditorPage extends ConsumerStatefulWidget {
@@ -214,13 +229,20 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
                   quill.QuillEditor.basic(
                     controller: _quillController,
                     focusNode: _editorFocus,
-                    config: const quill.QuillEditorConfig(
+                    config: quill.QuillEditorConfig(
                       padding: EdgeInsets.zero,
                       placeholder: '今天发生了什么…',
                       // ⚠️ 关键：不创建内部滚动视图，
                       // 否则与外层 SingleChildScrollView 嵌套会红屏
                       scrollable: false,
                       autoFocus: false,
+                      // 自定义图片渲染：本机的 WebP 用 Image.file 显示，
+                      // 缺文件时给一个占位而不是崩溃
+                      embedBuilders: [
+                        LocalImageEmbedBuilder(
+                          onTap: _previewImage,
+                        ),
+                      ],
                     ),
                   ),
 
@@ -233,6 +255,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
           ),
 
           // ── 底部工具栏 ────────────────────────────────────
+          if (_recording) _buildRecordingBanner(),
           if (_showToolbar) _buildFormatToolbar(),
           _buildBottomBar(),
         ],
@@ -361,7 +384,8 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
               _ToolButton(
                 icon: AppIcons.notebook,
                 label: '清单',
-                onTap: () => _insertText('\n- [ ] '),
+                active: _isChecklistActive,
+                onTap: _insertChecklistItem,
               ),
               _ToolButton(
                 icon: AppIcons.edit,
@@ -373,18 +397,168 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
               _ToolButton(
                 icon: AppIcons.image,
                 label: '图片',
-                enabled: false,
-                hint: '暂不支持插入图片',
+                onTap: _insertImage,
+                busy: _insertingImage,
               ),
               _ToolButton(
-                icon: AppIcons.bell,
-                label: '语音',
-                enabled: false,
-                hint: '暂不支持语音录入',
+                icon: AppIcons.camera,
+                label: '录音',
+                active: _recording,
+                onTap: _toggleRecording,
+              ),
+              _ToolButton(
+                icon: AppIcons.upload,
+                label: '导入',
+                onTap: _importDocument,
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// 当前段落是否是未勾选的清单项。
+  bool get _isChecklistActive {
+    final sel = _quillController.selection;
+    if (!sel.isValid) return false;
+    try {
+      final style = _quillController.document
+          .collectStyle(sel.start, 0)
+          .attributes;
+      return style.containsKey(quill.Attribute.unchecked.key) ||
+          style.containsKey(quill.Attribute.checked.key);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// 插入一个**真正可勾选的圆形复选框**。
+  ///
+  /// ═══════════════════════════════════════════════════════════
+  ///  为什么不用 `- [ ] ` markdown 文本
+  /// ═══════════════════════════════════════════════════════════
+  ///
+  /// 之前这个按钮插入的是字面量 `- [ ] `，
+  /// 用户看到的是一串符号，还得自己敲。
+  ///
+  /// 现在改用 Quill 的 [Attribute.unchecked] 块属性：
+  /// 编辑器会直接渲染成**圆形复选框**，点一下就变勾选。
+  /// 用户完全不需要知道背后是什么格式。
+  void _insertChecklistItem() {
+    final sel = _quillController.selection;
+    final doc = _quillController.document;
+
+    // 光标位置：无效时落在文末
+    var index = sel.isValid ? sel.start : doc.length - 1;
+    if (index < 0) index = 0;
+
+    // 若当前行已有内容，先换行再套用清单样式
+    final lineText = _currentLineText(index);
+
+    if (lineText.isNotEmpty) {
+      doc.insert(index + lineText.length, '\n');
+      index = index + lineText.length;
+    }
+
+    // 套用「未勾选」属性到该行
+    _quillController.formatSelection(quill.Attribute.unchecked);
+    _quillController.updateSelection(
+      TextSelection.collapsed(offset: index + 1),
+      quill.ChangeSource.local,
+    );
+
+    // 主动收起键盘区域之外的焦点问题
+    _editorFocus.requestFocus();
+  }
+
+  /// 取光标所在行的文本。
+  String _currentLineText(int index) {
+    try {
+      final node = _quillController.document.queryChild(index).node;
+      return node?.toPlainText().trimRight() ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// 插入纯文本（保留给其他用途）。
+  /// 录音中的提示条。
+  ///
+  /// 显示已录时长与停止/取消按钮，让用户明确知道正在录音。
+  Widget _buildRecordingBanner() {
+    final mm = _recordElapsed.inMinutes.toString().padLeft(2, '0');
+    final ss = (_recordElapsed.inSeconds % 60).toString().padLeft(2, '0');
+    final label = '正在录音 ' + mm + ':' + ss;
+
+    return Container(
+      color: AppColors.dangerSoft,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.danger,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            label,
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.danger,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Spacer(),
+          TextButton(
+            onPressed: () async {
+              await ref.read(attachmentServiceProvider).cancelRecording();
+              if (!mounted) return;
+              _recordTimer?.cancel();
+              setState(() {
+                _recording = false;
+                _recordElapsed = Duration.zero;
+              });
+            },
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+              ),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              '取消',
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.danger,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          TextButton(
+            onPressed: _toggleRecording,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+              ),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              '完成',
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -401,6 +575,232 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
       quill.ChangeSource.local,
     );
     _editorFocus.requestFocus();
+  }
+
+  // ── 图片 ────────────────────────────────────────────────────
+
+  /// 是否正在处理图片（压缩中）。
+  bool _insertingImage = false;
+
+  /// 当前文档引用的所有本地图片路径（保存时用于登记）。
+  final Set<String> _referencedImages = {};
+
+  /// 从相册选图，转 WebP 后插入正文。
+  Future<void> _insertImage() async {
+    if (_insertingImage) return;
+
+    setState(() => _insertingImage = true);
+
+    try {
+      final result = await ref.read(diaryImageServiceProvider).pickAndConvert();
+
+      if (!mounted) return;
+
+      switch (result) {
+        case ImagePickSuccess(:final path):
+          _insertImageEmbed(path);
+          _referencedImages.add(path);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('已插入图片')),
+          );
+
+        case ImagePickFailure(:final message):
+          await showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('插入图片失败'),
+              content: Text(message),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('知道了'),
+                ),
+              ],
+            ),
+          );
+
+        case ImagePickCancelled():
+          // 用户取消，不提示
+          break;
+      }
+    } finally {
+      if (mounted) setState(() => _insertingImage = false);
+    }
+  }
+
+  /// 在光标处插入图片 embed。
+  ///
+  /// Quill 的 [BlockEmbed.image] 需要一个字符串标识。
+  /// 这里存**绝对路径**，配合自定义 EmbedBuilder 用 Image.file 渲染。
+  void _insertImageEmbed(String path) {
+    final sel = _quillController.selection;
+    final doc = _quillController.document;
+    final index = sel.isValid ? sel.start : doc.length - 1;
+
+    doc.insert(index, quill.BlockEmbed.image(path));
+    // 图片是块级元素，后面补一个换行让光标能落到下一行
+    doc.insert(index + 1, '\n');
+
+    _quillController.updateSelection(
+      TextSelection.collapsed(offset: index + 2),
+      quill.ChangeSource.local,
+    );
+    _editorFocus.requestFocus();
+  }
+
+  /// 点图片全屏预览。
+  Future<void> _previewImage(String path) async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(8),
+        child: Stack(
+          children: [
+            Center(
+              child: InteractiveViewer(
+                maxScale: 4,
+                child: Image.file(
+                  File(path),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text(
+                      '图片文件不存在',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 0,
+              top: 0,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  // ── 录音 ────────────────────────────────────────────────────
+
+  /// 录音状态。
+  bool _recording = false;
+  Timer? _recordTimer;
+  Duration _recordElapsed = Duration.zero;
+
+  /// 开始 / 停止录音。
+  Future<void> _toggleRecording() async {
+    final service = ref.read(attachmentServiceProvider);
+
+    if (_recording) {
+      // 停止录音
+      _recordTimer?.cancel();
+      final path = await service.stopRecording();
+
+      if (!mounted) return;
+      setState(() {
+        _recording = false;
+        _recordElapsed = Duration.zero;
+      });
+
+      if (path == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('没有录到有效音频')),
+        );
+        return;
+      }
+
+      // 在正文插入一条录音引用
+      _insertRecordingReference(path);
+      return;
+    }
+
+    // 开始录音
+    final error = await service.startRecording();
+    if (!mounted) return;
+
+    if (error != null) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('无法开始录音'),
+          content: Text(error),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('知道了'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _recording = true;
+      _recordElapsed = Duration.zero;
+    });
+
+    _recordTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _recordElapsed += const Duration(seconds: 1));
+    });
+  }
+
+  /// 把录音路径写入正文。
+  ///
+  /// 写成一行带标记的文本，便于导出后仍能看出这里有一段录音。
+  void _insertRecordingReference(String path) {
+    final name = path.split('/').last.split('\\').last;
+    final seconds = _recordElapsed.inSeconds;
+    final label = seconds > 0 ? '${seconds}s' : '';
+
+    _insertText('\n🎙 录音附件 $name $label\n');
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('已插入录音')),
+    );
+  }
+
+  // ── 文档导入 ────────────────────────────────────────────────
+
+  /// 从手机选一个文本文件，把内容插入正文。
+  Future<void> _importDocument() async {
+    try {
+      final result =
+          await ref.read(attachmentServiceProvider).pickDocument();
+
+      if (!mounted) return;
+      if (result == null) return; // 用户取消
+
+      _insertText('\n${result.content.trimRight()}\n');
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('已导入「${result.fileName}」')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('导入失败'),
+          content: Text('$e'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('知道了'),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   // ── 保存 / 删除 ─────────────────────────────────────────────
@@ -543,6 +943,7 @@ class _ToolButton extends StatelessWidget {
     this.onTap,
     this.enabled = true,
     this.active = false,
+    this.busy = false,
     this.hint,
   });
 
@@ -551,6 +952,9 @@ class _ToolButton extends StatelessWidget {
   final VoidCallback? onTap;
   final bool enabled;
   final bool active;
+
+  /// 是否正在处理（显示加载指示）。
+  final bool busy;
   final String? hint;
 
   @override
@@ -575,7 +979,17 @@ class _ToolButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AppIcon(icon, size: 18, color: color, semanticLabel: label),
+            if (busy)
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
+              )
+            else
+              AppIcon(icon, size: 18, color: color, semanticLabel: label),
             const SizedBox(height: 2),
             Text(
               label,

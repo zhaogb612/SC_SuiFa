@@ -124,11 +124,28 @@ void main() {
       }
     });
 
+    testWidgets('清单按钮存在且不是 markdown 文本', (tester) async {
+      await tester.pumpWidget(buildApp(const DiaryEditorPage()));
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+      // 工具栏有「清单」按钮
+      expect(find.text('清单'), findsOneWidget);
+
+      // 关键：页面上不应出现 markdown 语法符号
+      // （旧实现会插入字面量 '- [ ] '）
+      expect(
+        find.textContaining('- [ ]'),
+        findsNothing,
+        reason: '不应把 markdown 语法暴露给用户',
+      );
+    });
+
     testWidgets('底部工具栏按钮存在', (tester) async {
       await tester.pumpWidget(buildApp(const DiaryEditorPage()));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
-      for (final label in ['清单', '样式', '图片', '语音']) {
+      // 工具栏现在是：清单 / 样式 / 录音 / 导入
+      for (final label in ['清单', '样式', '录音', '导入']) {
         expect(
           find.text(label),
           findsOneWidget,

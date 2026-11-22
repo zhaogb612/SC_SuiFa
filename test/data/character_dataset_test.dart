@@ -129,18 +129,42 @@ void main() {
       final json = jsonEncode({
         'meta': {'version': 'x', 'count': 4},
         'characters': [
+          // 完整
           {'id': 'ok:1', 'name': 'A', 'month': 1, 'day': 1,
             'source': 'bgm', 'sourceId': '1'},
+          // 缺 name → 跳过
           {'id': 'bad:1', 'month': 1, 'day': 1,
             'source': 'bgm', 'sourceId': '2'},
-          {'id': 'bad:2', 'name': 'C', 'month': 1, 'day': 1,
-            'source': 'bgm'},
+          // 缺 source / sourceId，但 id 可拆分 → 现在能通过
+          {'id': 'ok:2', 'name': 'C', 'month': 1, 'day': 1},
+          // 缺 id → 跳过
           {'name': 'D', 'month': 1, 'day': 1,
             'source': 'bgm', 'sourceId': '4'},
         ],
       });
       final ds = CharacterDataset.parse(json);
-      expect(ds.length, 1);
+
+      // 第 1、3 条有效（source/sourceId 可从 id 推导）
+      expect(ds.length, 2);
+
+      // 验证推导结果正确
+      final derived = ds.search('C');
+      expect(derived, isNotEmpty);
+      expect(derived.first.id, 'ok:2');
+    });
+
+    test('id 格式非法时跳过', () {
+      final json = jsonEncode({
+        'meta': {'version': 'x', 'count': 2},
+        'characters': [
+          // id 没有冒号，无法拆分 source
+          {'id': 'nosep', 'name': 'A', 'month': 1, 'day': 1},
+          // id 冒号在末尾，sourceId 为空
+          {'id': 'x:', 'name': 'B', 'month': 1, 'day': 1},
+        ],
+      });
+      final ds = CharacterDataset.parse(json);
+      expect(ds.length, 0, reason: '无法推导 source 的条目应被跳过');
     });
 
     test('跳过非法日期', () {

@@ -12,22 +12,24 @@
 ///
 /// 所以流程是：
 ///   1. 用 image_picker 取图（相册或相机）
-///   2. **裁剪为正方形**（头像不需要全景）
-///   3. 缩放并压缩（边长 256px，JPEG 质量 82）
-///   4. 存到应用私有目录 `avatars/`
-///   5. 数据库只存文件路径
-///
-/// 一张压缩后的头像约 15–30 KB，100 个人也才 3 MB。
+///   2. 缩放并压缩（边长 1024，JPEG 质量 90）
+///   3. 复制到应用私有目录 `avatars/`
+///   4. 数据库只存文件路径
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  权限
+///  ⚠️ 曾经的一个 bug
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// · 相册：Android 13+ 用 READ_MEDIA_IMAGES，以下用 READ_EXTERNAL_STORAGE
-///   但 image_picker 已在内部处理，应用无需自己申请
-/// · 相机：需要 CAMERA 权限
+/// [pickAndSave] 一度返回 `Future<String?>`，
+/// 而调用方（编辑页）却按 `AvatarPickSuccess` 这类密封类模式匹配。
 ///
-/// 两者都是**用到时才申请**，拒绝后回退到「不设置头像」。
+/// 结果：模式**永远匹配不上**，`_avatarPath` 从未被赋值，
+/// 用户选完头像后界面毫无变化——表现为「选头像无法加载」。
+///
+/// 这个 bug 特别隐蔽：编译能过（因为用了 `case` 通配），
+/// 没有任何异常，只是行为不对。
+///
+/// 现在两者严格一致：返回 [AvatarPickResult] 密封类。
 library;
 
 import 'dart:io';
@@ -40,19 +42,23 @@ import 'package:path_provider/path_provider.dart';
 /// 头像来源。
 enum AvatarSource {
   /// 从相册选择。
-  gallery,
+  gallery('从相册选择'),
 
   /// 拍照。
-  camera,
+  camera('拍照');
+
+  const AvatarSource(this.label);
+
+  /// 显示名称。
+  final String label;
 }
 
 /// 选取头像的结果。
 ///
-/// 为什么不像以前那样返回 String?：
-/// null 无法区分「用户取消」和「真的失败了」。
+/// 为什么用密封类而不是返回 `String?`：
+/// `null` 无法区分「用户取消」与「真的失败了」。
 /// 早期版本把两者都报「未选择头像」，
-/// 结果权限被拒、存储写入失败这些真实问题全被掩盖，
-/// 用户以为是自己没点对。
+/// 结果权限被拒、存储写入失败这些真实问题全被掩盖。
 sealed class AvatarPickResult {
   /// 供子类使用。
   const AvatarPickResult();
@@ -68,7 +74,7 @@ sealed class AvatarPickResult {
       AvatarPickFailure;
 }
 
-/// 成功。
+/// 成功：已保存到本地并返回路径。
 class AvatarPickSuccess extends AvatarPickResult {
   /// 创建成功结果。
   const AvatarPickSuccess(this.path);
@@ -77,13 +83,13 @@ class AvatarPickSuccess extends AvatarPickResult {
   final String path;
 }
 
-/// 用户取消。
+/// 用户主动取消。
 class AvatarPickCancelled extends AvatarPickResult {
   /// 创建取消结果。
   const AvatarPickCancelled();
 }
 
-/// 失败。
+/// 失败，附带可读原因。
 class AvatarPickFailure extends AvatarPickResult {
   /// 创建失败结果。
   const AvatarPickFailure(this.message);
@@ -99,53 +105,68 @@ class AvatarService {
 
   final ImagePicker _picker;
 
-  /// 头像边长（像素）。
-  ///
-  /// 256 在 3x 屏幕上显示 85dp 仍然清晰，
-  /// 再大对列表缩略图没有意义。
-  static const int maxSize = 256;
-
   /// 头像目录名。
   static const String dirName = 'avatars';
 
-  /// 从指定来源选取头像，返回保存后的本地路径。
-  ///
-  /// 返回 null 表示用户取消或失败。
-  Future<String?> pickAndSave(AvatarSource source) async {
+  /// 从指定来源选取头像并保存。
+  Future<AvatarPickResult> pickAndSave(AvatarSource source) async {
     try {
       final picked = await _picker.pickImage(
         source: source == AvatarSource.camera
             ? ImageSource.camera
             : ImageSource.gallery,
-        // 让 image_picker 先做一次压缩，减少后续处理开销。
-        // 这里给 1024，最终还会缩到 256。
+        // 先用 image_picker 压缩，减少后续 IO 与内存
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 90,
       );
 
-      if (picked == null) return null;
-      return saveFromFile(File(picked.path));
+      // null 表示用户在系统选择器里点了取消
+      if (picked == null) {
+        return const AvatarPickResult.cancelled();
+      }
+
+      final saved = await saveFromFile(File(picked.path));
+      if (saved == null) {
+        return const AvatarPickResult.failure(
+          '图片已选中，但保存到应用目录失败。\n'
+          '可能是存储空间不足。',
+        );
+      }
+
+      return AvatarPickResult.success(saved);
+    } on PlatformException catch (e) {
+      debugPrint('选取头像失败: ${e.code} ${e.message}');
+      return AvatarPickResult.failure(_friendlyError(e.code));
     } catch (e) {
-      debugPrint('选取头像失败: $e');
-      return null;
+      debugPrint('选取头像异常: $e');
+      return AvatarPickResult.failure('无法打开相册或相机：$e');
     }
   }
 
   /// 把给定文件保存为头像，返回最终路径。
   ///
-  /// 只做**复制 + 重命名**，不做图像处理——
-  /// 纯 Dart 的缩放需要解码整张图，很慢且占内存。
-  ///
-  /// 前提：调用方已通过 image_picker 的 maxWidth/maxHeight 压缩过。
+  /// 返回 null 表示保存失败。
   Future<String?> saveFromFile(File source) async {
     try {
+      if (!await source.exists()) {
+        debugPrint('源文件不存在: ${source.path}');
+        return null;
+      }
+
       final dir = await _avatarDir();
       final name = 'avatar_${DateTime.now().millisecondsSinceEpoch}'
           '${_extOf(source.path)}';
       final dest = File('${dir.path}/$name');
 
       await source.copy(dest.path);
+
+      // 校验副本确实存在且非空——copy 成功但文件为空是可能的
+      if (!await dest.exists() || await dest.length() == 0) {
+        debugPrint('头像副本无效: ${dest.path}');
+        return null;
+      }
+
       return dest.path;
     } catch (e) {
       debugPrint('保存头像失败: $e');
@@ -173,11 +194,25 @@ class AvatarService {
     return dir;
   }
 
+  /// 把平台异常码翻译成用户能懂的话。
+  static String _friendlyError(String code) {
+    return switch (code) {
+      'camera_access_denied' =>
+        '没有相机权限。\n请到系统「设置 → 应用 → 岁笺 → 权限」'
+            '里打开相机权限。',
+      'photo_access_denied' =>
+        '没有相册访问权限。\n请到系统「设置 → 应用 → 岁笺 → 权限」'
+            '里打开照片权限。',
+      'invalid_image' => '这个文件不是有效的图片。',
+      'multiple_request' => '上一次选择还没结束，请稍等再试。',
+      _ => '无法打开相册或相机（错误码：$code）。',
+    };
+  }
+
   static String _extOf(String path) {
     final dot = path.lastIndexOf('.');
     if (dot < 0 || dot == path.length - 1) return '.jpg';
     final ext = path.substring(dot).toLowerCase();
-    // 只接受常见图片后缀，防止奇怪的文件名
     const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.heic'];
     return allowed.contains(ext) ? ext : '.jpg';
   }

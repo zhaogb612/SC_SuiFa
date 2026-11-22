@@ -186,13 +186,73 @@ class BackupService {
       if (!await file.exists()) continue;
 
       try {
-        avatars[_avatarKey(path)] = await file.readAsBytes();
+        avatars[_attachmentKey(path)] = await file.readAsBytes();
       } catch (e) {
         debugPrint('读取头像失败 $path: $e');
       }
     }
 
-    // 3. 组装 JSON
+    // 3. 收集日记图片与录音
+    //
+    // 日记正文里以 Quill 的 image embed 引用本地 WebP 路径。
+    // 这些文件必须一起打包，否则换手机后图片全丢。
+    //
+    // 收哪些：
+    // · 正文里引用的 WebP 图片
+    // · 录音附件（正文里以「🎙 录音附件 xxx.m4a」形式引用）
+    final diaryImages = <String, Uint8List>{};
+    final recordings = <String, Uint8List>{};
+
+    for (final d in diaries) {
+      // 从 Delta 里抽 image embed
+      final deltaRaw = d.contentDelta;
+      final imagePaths = <String>{};
+
+      if (deltaRaw != null && deltaRaw.isNotEmpty) {
+        try {
+          final delta = jsonDecode(deltaRaw) as List;
+          for (final op in delta) {
+            if (op is! Map) continue;
+            final insert = op['insert'];
+            if (insert is Map && insert.containsKey('image')) {
+              final v = insert['image'];
+              if (v is String && v.isNotEmpty) imagePaths.add(v);
+            }
+          }
+        } catch (e) {
+          debugPrint('解析日记 Delta 失败: $e');
+        }
+      }
+
+      for (final path in imagePaths) {
+        final file = File(path);
+        if (!await file.exists()) continue;
+        try {
+          diaryImages[_attachmentKey(path)] = await file.readAsBytes();
+        } catch (e) {
+          debugPrint('读取日记图片失败 $path: $e');
+        }
+      }
+
+      // 从纯文本里抽录音文件名
+      final recPattern = RegExp(r'🎙 录音附件 (\S+?\.m4a)');
+      for (final m in recPattern.allMatches(d.content)) {
+        final name = m.group(1);
+        if (name == null || name.isEmpty) continue;
+
+        // 录音都放在固定目录，按文件名拼路径
+        final path = await _findRecording(name);
+        if (path == null) continue;
+
+        try {
+          recordings[name] = await File(path).readAsBytes();
+        } catch (e) {
+          debugPrint('读取录音失败 $path: $e');
+        }
+      }
+    }
+
+    // 4. 组装 JSON
     final now = DateTime.now();
     final payload = {
       'magic': kBackupMagic,
@@ -203,6 +263,8 @@ class BackupService {
         'persons': persons.length,
         'diaries': diaries.length,
         'avatars': avatars.length,
+        'images': diaryImages.length,
+        'recordings': recordings.length,
       },
       'persons': persons.map(_personToJson).toList(),
       'reminderRules': {
@@ -212,7 +274,7 @@ class BackupService {
       'diaries': diaries.map(_diaryToJson).toList(),
     };
 
-    // 4. 打包成 ZIP
+    // 5. 打包成 ZIP
     final archive = Archive();
 
     final jsonBytes = utf8.encode(
@@ -222,15 +284,22 @@ class BackupService {
       ArchiveFile('data.json', jsonBytes.length, jsonBytes),
     );
 
-    for (final entry in avatars.entries) {
-      archive.addFile(
-        ArchiveFile(
-          'avatars/${entry.key}',
-          entry.value.length,
-          entry.value,
-        ),
-      );
+    void addFiles(String prefix, Map<String, Uint8List> files) {
+      for (final entry in files.entries) {
+        archive.addFile(
+          ArchiveFile(
+            '$prefix/${entry.key}',
+            entry.value.length,
+            entry.value,
+          ),
+        );
+      }
     }
+
+    addFiles('avatars', avatars);
+    addFiles('diary_images', diaryImages);
+    addFiles('recordings', recordings);
+
 
     final zipBytes = ZipEncoder().encode(archive);
     if (zipBytes.isEmpty) {
@@ -340,8 +409,31 @@ class BackupService {
       throw const BackupException('备份来自更新版本的应用，请先升级');
     }
 
-    // 5. 还原头像到本地目录
-    final avatarMap = await _restoreAvatars(archive);
+    // 5. 还原三类附件到本地目录
+    //
+    // 头像、日记图片、录音都要落盘，否则正文里的引用会失效。
+    final avatarMap = await _restoreFiles(
+      archive,
+      zipPrefix: 'avatars',
+      localDirName: 'avatars',
+      allowedExtensions: const [
+        '.jpg', '.jpeg', '.png', '.webp', '.heic', '.gif',
+      ],
+    );
+
+    final imageMap = await _restoreFiles(
+      archive,
+      zipPrefix: 'diary_images',
+      localDirName: 'diary_images',
+      allowedExtensions: const ['.webp', '.jpg', '.jpeg', '.png'],
+    );
+
+    final recordingMap = await _restoreFiles(
+      archive,
+      zipPrefix: 'recordings',
+      localDirName: 'recordings',
+      allowedExtensions: const ['.m4a', '.aac', '.mp3', '.wav'],
+    );
 
     // 6. 还原数据
     final personsJson = json['persons'] as List? ?? [];
@@ -408,7 +500,16 @@ class BackupService {
 
     var importedDiaries = 0;
     for (final dj in diariesJson) {
-      final d = _diaryFromJson(dj as Map<String, dynamic>);
+      var d = _diaryFromJson(dj as Map<String, dynamic>);
+
+      // 重写 Delta 里的图片路径：
+      // 还原后文件名带了时间戳前缀，旧路径已失效。
+      // 不重写的话图片会显示「文件不存在」。
+      final rewritten = _rewriteDeltaPaths(d.contentDelta, imageMap);
+      if (rewritten != d.contentDelta) {
+        d = d.copyWith(contentDelta: rewritten);
+      }
+
       final key = '${d.entryDate.toIso8601String()}|${d.content}';
       if (diaryKeys.contains(key)) continue;
 
@@ -469,22 +570,36 @@ class BackupService {
   }
 
   /// 把备份里的头像还原到本地目录。
-  Future<Map<String, String>> _restoreAvatars(Archive archive) async {
+  /// 还原 ZIP 里某一类附件到本地目录。
+  ///
+  /// 返回「备份内文件名 → 本地新路径」的映射。
+  Future<Map<String, String>> _restoreFiles(
+    Archive archive, {
+    required String zipPrefix,
+    required String localDirName,
+    required List<String> allowedExtensions,
+  }) async {
     final docs = await getApplicationDocumentsDirectory();
-    final dir = Directory('${docs.path}/avatars');
+    final dir = Directory('${docs.path}/$localDirName');
     if (!dir.existsSync()) dir.createSync(recursive: true);
 
-    // 备份内的文件名 → 本地新路径
+    final prefix = '$zipPrefix/';
     final map = <String, String>{};
 
     for (final file in archive.files) {
-      if (!file.name.startsWith('avatars/')) continue;
+      if (!file.name.startsWith(prefix)) continue;
       if (file.isFile == false) continue;
 
-      final name = file.name.substring('avatars/'.length);
+      final name = file.name.substring(prefix.length);
       if (name.isEmpty) continue;
 
-      // 加序号避免与现有文件重名覆盖
+      // 只接受预期扩展名，防止解出奇怪文件
+      final dot = name.lastIndexOf('.');
+      if (dot < 0) continue;
+      final ext = name.substring(dot).toLowerCase();
+      if (!allowedExtensions.contains(ext)) continue;
+
+      // 加时间戳前缀避免与现有文件重名
       final target = File(
         '${dir.path}/${DateTime.now().millisecondsSinceEpoch}_$name',
       );
@@ -493,12 +608,51 @@ class BackupService {
         await target.writeAsBytes(file.content as List<int>);
         map[name] = target.path;
       } catch (e) {
-        debugPrint('写入头像失败 $name: $e');
+        debugPrint('写入附件失败 $name: $e');
       }
     }
 
     return map;
   }
+
+  /// 把日记 Delta 里的旧图片路径替换为还原后的新路径。
+  ///
+  /// 因为本地目录文件名会被加上时间戳前缀，
+  /// 原始路径在还原后已失效，不改的话图片显示不出来。
+  static String _rewriteDeltaPaths(
+    String? deltaRaw,
+    Map<String, String> imageMap,
+  ) {
+    if (deltaRaw == null || deltaRaw.isEmpty) return deltaRaw ?? '';
+
+    try {
+      final delta = jsonDecode(deltaRaw) as List;
+      var changed = false;
+
+      for (final op in delta) {
+        if (op is! Map) continue;
+        final insert = op['insert'];
+        if (insert is Map && insert.containsKey('image')) {
+          final oldPath = insert['image'];
+          if (oldPath is! String || oldPath.isEmpty) continue;
+
+          final key = _attachmentKey(oldPath);
+          final newPath = imageMap[key];
+          if (newPath != null && newPath != oldPath) {
+            insert['image'] = newPath;
+            changed = true;
+          }
+        }
+      }
+
+      if (!changed) return deltaRaw;
+      return jsonEncode(delta);
+    } catch (e) {
+      debugPrint('重写 Delta 图片路径失败: $e');
+      return deltaRaw;
+    }
+  }
+
 
   // ═══════════════════════════════════════════════════════════
   //  工具
@@ -523,8 +677,19 @@ class BackupService {
         '${two(t.hour)}${two(t.minute)}';
   }
 
+  /// 在录音目录里按文件名查找。
+  ///
+  /// 录音统一放在 documents/recordings/ 下，
+  /// 备份里只记文件名，还原时按同样规则拼回路径。
+  Future<String?> _findRecording(String name) async {
+    final docs = await getApplicationDocumentsDirectory();
+    final file = File('/recordings/');
+    if (await file.exists()) return file.path;
+    return null;
+  }
+
   /// 头像在备份内的文件名。
-  static String _avatarKey(String path) => path.split('/').last.split('\\').last;
+  static String _attachmentKey(String path) => path.split('/').last.split('\\').last;
 
   static String? _buildWarning(int version, int skipped) {
     final parts = <String>[];
@@ -546,7 +711,7 @@ class BackupService {
         'originalName': p.originalName,
         'aliases': p.aliases,
         'avatarKey':
-            p.avatarPath == null ? null : _avatarKey(p.avatarPath!),
+            p.avatarPath == null ? null : _attachmentKey(p.avatarPath!),
         'avatarUrl': p.avatarUrl,
         'source': p.source.name,
         'sourceId': p.sourceId,

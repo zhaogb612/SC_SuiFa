@@ -132,16 +132,39 @@ class CharacterRecord {
 
     final id = json['id'];
     final name = json['name'];
-    final source = json['source'];
-    final sourceId = json['sourceId'];
     final month = json['month'];
     final day = json['day'];
 
     if (id is! String || id.isEmpty) return null;
     if (name is! String || name.isEmpty) return null;
-    if (source is! String || source.isEmpty) return null;
-    if (sourceId is! String) return null;
     if (month is! int || day is! int) return null;
+
+    // ── source / sourceId 从 id 推导 ────────────────────────
+    //
+    // id 的格式是 `<source>:<sourceId>`，例如 `anilist:908`。
+    // 数据集里不再重复存这两个字段（省下约 40% 体积），
+    // 解析时按冒号拆分即可。
+    //
+    // 兼容旧格式：如果 json 里显式给了 source，仍优先用它。
+    final explicitSource = json['source'];
+    final explicitSourceId = json['sourceId'];
+
+    String source;
+    String sourceId;
+
+    if (explicitSource is String && explicitSource.isNotEmpty &&
+        explicitSourceId is String) {
+      // 旧格式：字段齐全
+      source = explicitSource;
+      sourceId = explicitSourceId;
+    } else {
+      // 新格式：从 id 拆分
+      final sep = id.indexOf(':');
+      if (sep <= 0 || sep == id.length - 1) return null;
+      source = id.substring(0, sep);
+      sourceId = id.substring(sep + 1);
+      if (source.isEmpty || sourceId.isEmpty) return null;
+    }
 
     // 日期合法性校验：防御上游数据错误
     if (month < 1 || month > 12) return null;
