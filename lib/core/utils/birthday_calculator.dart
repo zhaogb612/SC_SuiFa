@@ -127,10 +127,64 @@ abstract final class BirthdayCalculator {
   /// 所有天数计算都必须先归一化到零点，否则「今天 14:00 查生日」
   /// 会因为时间差而少算一天。
   static DateTime dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
+  /// 计算下次生日时的年龄（「将满多少岁」）。
+  ///
+  /// [birthYear] 为 null 时返回 null。
+  static int? ageAtNextBirthday({
+    int? birthYear,
+    required int birthMonth,
+    required int birthDay,
+    DateTime? now,
+  }) {
+    if (birthYear == null) return null;
+    return ageInYear(
+          birthYear: birthYear,
+          birthMonth: birthMonth,
+          birthDay: birthDay,
+          now: now,
+        )! +
+        1;
+  }
+
+  /// 计算上次生日时的年龄。
+  ///
+  /// 用于「已过生日」分组，显示「刚过 28 岁生日」。
+  static int? ageAtLastBirthday({
+    int? birthYear,
+    required int birthMonth,
+    required int birthDay,
+    DateTime? now,
+  }) {
+    if (birthYear == null) return null;
+
+    final today = dateOnly(now ?? DateTime.now());
+    final thisYearBirthday = resolveBirthday(today.year, birthMonth, birthDay);
+
+    if (!thisYearBirthday.isAfter(today)) {
+      return today.year - birthYear;
+    }
+    return today.year - birthYear - 1;
+  }
+
+  /// 计算距离上次生日过了多少天。
+  ///
+  /// 用于「已过」分组。今天就是生日时返回 0。
+  static int daysSince({
+    required int month,
+    required int day,
+    DateTime? now,
+  }) {
+    final today = dateOnly(now ?? DateTime.now());
+    var last = resolveBirthday(today.year, month, day);
+
+    if (last.isAfter(today)) {
+      last = resolveBirthday(today.year - 1, month, day);
+    }
+
+    return today.difference(last).inDays;
+  }
 
   /// 根据月日推导星座名称（中文）。
-  ///
-  /// 星座边界按通行标准划分。每个星座从「起始日」开始，
   /// 到下一个星座起始日的前一天结束。
   ///
   /// 边界表（月 → 该月内星座切换的分界日）：

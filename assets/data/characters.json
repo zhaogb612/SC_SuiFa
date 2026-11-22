@@ -1,7 +1,7 @@
 {
  "meta": {
   "version": "2026.11",
-  "generatedAt": "2026-11-21T18:53:20.989694Z",
+  "generatedAt": "2026-11-22T04:16:34.869594Z",
   "count": 669,
   "sources": [
    "anilist"
@@ -10,7 +10,7 @@
  "characters": [
   {
    "id": "anilist:908",
-   "name": "Yoruichi Shihouin",
+   "name": "四枫院夜一",
    "nameNative": "四楓院夜一",
    "nameOriginal": "Yoruichi Shihouin",
    "aliases": [],
@@ -18,7 +18,9 @@
    "day": 1,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b908-JSYUkJLCw1f0.png",
    "source": "anilist",
-   "sourceId": "908"
+   "sourceId": "908",
+   "nameCn": "四枫院夜一",
+   "bgmId": 7815
   },
   {
    "id": "anilist:67333",
@@ -46,7 +48,7 @@
   },
   {
    "id": "anilist:120649",
-   "name": "Kaguya Shinomiya",
+   "name": "四宫辉夜",
    "nameNative": "四宮かぐや",
    "nameOriginal": "Kaguya Shinomiya",
    "aliases": [],
@@ -54,7 +56,9 @@
    "day": 1,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b120649-NPaWaIpWy60E.png",
    "source": "anilist",
-   "sourceId": "120649"
+   "sourceId": "120649",
+   "nameCn": "四宫辉夜",
+   "bgmId": 66899
   },
   {
    "id": "anilist:134328",
@@ -70,7 +74,7 @@
   },
   {
    "id": "anilist:2072",
-   "name": "Ace Portgas",
+   "name": "波特卡斯·D·艾斯",
    "nameNative": "ポートガス・D・エース",
    "nameOriginal": "Ace Portgas",
    "aliases": [],
@@ -78,7 +82,9 @@
    "day": 1,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2072-Lc6jEdsueJUK.jpg",
    "source": "anilist",
-   "sourceId": "2072"
+   "sourceId": "2072",
+   "nameCn": "波特卡斯·D·艾斯",
+   "bgmId": 3311
   },
   {
    "id": "anilist:74832",
@@ -94,7 +100,7 @@
   },
   {
    "id": "anilist:16",
-   "name": "Edward Wong Hau Pepelu Tivrusky IV",
+   "name": "艾德",
    "nameNative": "エドワード・ウォン・ハウ・ペペル・チブルスキー4世",
    "nameOriginal": "Edward Wong Hau Pepelu Tivrusky IV",
    "aliases": [],
@@ -102,11 +108,13 @@
    "day": 1,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b16-80wd87nl1Rue.png",
    "source": "anilist",
-   "sourceId": "16"
+   "sourceId": "16",
+   "nameCn": "艾德",
+   "bgmId": 80
   },
   {
    "id": "anilist:307",
-   "name": "Guy Might",
+   "name": "迈特凯",
    "nameNative": "マイト・ガイ",
    "nameOriginal": "Guy Might",
    "aliases": [],
@@ -114,7 +122,9 @@
    "day": 1,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b307-xieUEdhdTVwQ.png",
    "source": "anilist",
-   "sourceId": "307"
+   "sourceId": "307",
+   "nameCn": "迈特凯",
+   "bgmId": 7370
   },
   {
    "id": "anilist:129761",
@@ -190,7 +200,7 @@
   },
   {
    "id": "anilist:38984",
-   "name": "Konekomaru Miwa",
+   "name": "三轮子猫丸",
    "nameNative": "三輪子猫丸",
    "nameOriginal": "Konekomaru Miwa",
    "aliases": [],
@@ -198,7 +208,9 @@
    "day": 7,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b38984-nTBWABvnb24V.png",
    "source": "anilist",
-   "sourceId": "38984"
+   "sourceId": "38984",
+   "nameCn": "三轮子猫丸",
+   "bgmId": 13467
   },
   {
    "id": "anilist:198999",
@@ -250,7 +262,7 @@
   },
   {
    "id": "anilist:2039",
-   "name": "Haku",
+   "name": "白",
    "nameNative": "白",
    "nameOriginal": "Haku",
    "aliases": [],
@@ -258,7 +270,9 @@
    "day": 9,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2039-9NXBvh6H15LD.png",
    "source": "anilist",
-   "sourceId": "2039"
+   "sourceId": "2039",
+   "nameCn": "白",
+   "bgmId": 8857
   },
   {
    "id": "anilist:89196",
@@ -310,7 +324,7 @@
   },
   {
    "id": "anilist:797",
-   "name": "Cornelia li Britannia",
+   "name": "柯内莉亚·Li·布里塔尼亚",
    "nameNative": "コーネリア・リ・ブリタニア",
    "nameOriginal": "Cornelia li Britannia",
    "aliases": [],
@@ -318,11 +332,13 @@
    "day": 13,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b797-lrtrQEESbWVa.jpg",
    "source": "anilist",
-   "sourceId": "797"
+   "sourceId": "797",
+   "nameCn": "柯内莉亚·Li·布里塔尼亚",
+   "bgmId": 22862
   },
   {
    "id": "anilist:6",
-   "name": "Rukia Kuchiki",
+   "name": "朽木露琪亚",
    "nameNative": "朽木ルキア",
    "nameOriginal": "Rukia Kuchiki",
    "aliases": [],
@@ -330,11 +346,13 @@
    "day": 14,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b6-25WoBeWMZXBc.png",
    "source": "anilist",
-   "sourceId": "6"
+   "sourceId": "6",
+   "nameCn": "朽木露琪亚",
+   "bgmId": 4363
   },
   {
    "id": "anilist:62481",
-   "name": "Krista Lenz",
+   "name": "克里斯塔·连兹",
    "nameNative": "クリスタ・レンズ",
    "nameOriginal": "Krista Lenz",
    "aliases": [],
@@ -342,7 +360,9 @@
    "day": 15,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b62481-ZZDa7vn17lMU.png",
    "source": "anilist",
-   "sourceId": "62481"
+   "sourceId": "62481",
+   "nameCn": "克里斯塔·连兹",
+   "bgmId": 19620
   },
   {
    "id": "anilist:121724",
@@ -394,7 +414,7 @@
   },
   {
    "id": "anilist:1662",
-   "name": "Gaara",
+   "name": "我爱罗",
    "nameNative": "我愛羅",
    "nameOriginal": "Gaara",
    "aliases": [],
@@ -402,11 +422,13 @@
    "day": 19,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b1662-4E5J0LX9jZKZ.png",
    "source": "anilist",
-   "sourceId": "1662"
+   "sourceId": "1662",
+   "nameCn": "我爱罗",
+   "bgmId": 6543
   },
   {
    "id": "anilist:18062",
-   "name": "Will A. Zeppeli",
+   "name": "威廉·A·齐佩利",
    "nameNative": "ウィル・A・ツェペリ",
    "nameOriginal": "Will A. Zeppeli",
    "aliases": [],
@@ -414,7 +436,9 @@
    "day": 19,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/18062-FjIMwcBJra9L.jpg",
    "source": "anilist",
-   "sourceId": "18062"
+   "sourceId": "18062",
+   "nameCn": "威廉·A·齐佩利",
+   "bgmId": 17780
   },
   {
    "id": "anilist:72449",
@@ -562,7 +586,7 @@
   },
   {
    "id": "anilist:907",
-   "name": "Byakuya Kuchiki",
+   "name": "朽木白哉",
    "nameNative": "朽木白哉",
    "nameOriginal": "Byakuya Kuchiki",
    "aliases": [],
@@ -570,11 +594,13 @@
    "day": 31,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b907-kgnDKeMtEN5y.png",
    "source": "anilist",
-   "sourceId": "907"
+   "sourceId": "907",
+   "nameCn": "朽木白哉",
+   "bgmId": 6789
   },
   {
    "id": "anilist:35253",
-   "name": "Mayuri Shiina",
+   "name": "椎名真由理",
    "nameNative": "椎名まゆり",
    "nameOriginal": "Mayuri Shiina",
    "aliases": [],
@@ -582,7 +608,9 @@
    "day": 1,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b35253-u6QVgLLyHq2W.png",
    "source": "anilist",
-   "sourceId": "35253"
+   "sourceId": "35253",
+   "nameCn": "椎名真由理",
+   "bgmId": 12381
   },
   {
    "id": "anilist:89901",
@@ -646,7 +674,7 @@
   },
   {
    "id": "anilist:88576",
-   "name": "Ram",
+   "name": "拉姆",
    "nameNative": "ラム",
    "nameOriginal": "Ram",
    "aliases": [],
@@ -654,7 +682,9 @@
    "day": 2,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b88576-NWkotUiJ3mK3.png",
    "source": "anilist",
-   "sourceId": "88576"
+   "sourceId": "88576",
+   "nameCn": "拉姆",
+   "bgmId": 35614
   },
   {
    "id": "anilist:88575",
@@ -670,7 +700,7 @@
   },
   {
    "id": "anilist:726",
-   "name": "Vivi Nefertari",
+   "name": "娜菲鲁塔利·薇薇",
    "nameNative": "ネフェルタリ・ビビ",
    "nameOriginal": "Vivi Nefertari",
    "aliases": [],
@@ -678,7 +708,9 @@
    "day": 2,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b726-DqAIpscMuYYx.png",
    "source": "anilist",
-   "sourceId": "726"
+   "sourceId": "726",
+   "nameCn": "娜菲鲁塔利·薇薇",
+   "bgmId": 3847
   },
   {
    "id": "anilist:10138",
@@ -862,7 +894,7 @@
   },
   {
    "id": "anilist:40881",
-   "name": "Mikasa Ackerman",
+   "name": "三笠·阿克曼",
    "nameNative": "ミカサ・アッカーマン",
    "nameOriginal": "Mikasa Ackerman",
    "aliases": [],
@@ -870,11 +902,13 @@
    "day": 10,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b40881-F3gr1PkreDvj.png",
    "source": "anilist",
-   "sourceId": "40881"
+   "sourceId": "40881",
+   "nameCn": "三笠·阿克曼",
+   "bgmId": 18102
   },
   {
    "id": "anilist:905",
-   "name": "Soi Fon",
+   "name": "碎蜂",
    "nameNative": "砕蜂",
    "nameOriginal": "Soi Fon",
    "aliases": [],
@@ -882,7 +916,9 @@
    "day": 11,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b905-zKwCoIRiYJSr.png",
    "source": "anilist",
-   "sourceId": "905"
+   "sourceId": "905",
+   "nameCn": "碎蜂",
+   "bgmId": 7813
   },
   {
    "id": "anilist:4959",
@@ -1018,7 +1054,7 @@
   },
   {
    "id": "anilist:71479",
-   "name": "Ymir",
+   "name": "尤弥尔",
    "nameNative": "ユミル",
    "nameOriginal": "Ymir",
    "aliases": [],
@@ -1026,7 +1062,9 @@
    "day": 17,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b71479-huCD908XIdqv.png",
    "source": "anilist",
-   "sourceId": "71479"
+   "sourceId": "71479",
+   "nameCn": "尤弥尔",
+   "bgmId": 19625
   },
   {
    "id": "anilist:89854",
@@ -1066,7 +1104,7 @@
   },
   {
    "id": "anilist:1903",
-   "name": "Suigetsu Houzuki",
+   "name": "鬼灯水月",
    "nameNative": "鬼灯水月",
    "nameOriginal": "Suigetsu Houzuki",
    "aliases": [],
@@ -1074,7 +1112,9 @@
    "day": 18,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/1903.jpg",
    "source": "anilist",
-   "sourceId": "1903"
+   "sourceId": "1903",
+   "nameCn": "鬼灯水月",
+   "bgmId": 8044
   },
   {
    "id": "anilist:3769",
@@ -1246,7 +1286,7 @@
   },
   {
    "id": "anilist:80",
-   "name": "Light Yagami",
+   "name": "夜神月",
    "nameNative": "夜神月",
    "nameOriginal": "Light Yagami",
    "aliases": [],
@@ -1254,11 +1294,13 @@
    "day": 28,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png",
    "source": "anilist",
-   "sourceId": "80"
+   "sourceId": "80",
+   "nameCn": "夜神月",
+   "bgmId": 2215
   },
   {
    "id": "anilist:2405",
-   "name": "Kabuto Yakushi",
+   "name": "药师兜",
    "nameNative": "薬師カブト",
    "nameOriginal": "Kabuto Yakushi",
    "aliases": [],
@@ -1266,7 +1308,9 @@
    "day": 29,
    "avatar": "https://s4.anilist.co/file/anilistcdn/character/large/b2405-CqbcGW2tfaMV.png",
    "source": "anilist",
-   "sourceId": "2405"
+   "sourceId": "2405",
+   "nameCn": "药师兜",
+   "bgmId": 7356
   },
   {
    "id": "anilist:120652",

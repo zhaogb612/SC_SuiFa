@@ -1,178 +1,270 @@
-/// 设计令牌：颜色。
+/// 应用配色。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  设计理念
+///  两套并存的机制
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 这份配色刻意**偏离**「到处蓝渐变 + 圆角卡片」的常见 AI 风格。
-/// 参考的是 Notion、Linear、Apple 备忘录这类产品的做法：
+/// 1. **[AppPalette]**（新）：通过 `ThemeExtension` 挂载，
+///    支持浅色/深色/动态取色。新代码应使用它。
 ///
-/// 1. **主色克制**：蓝色只用于「需要被注意到的东西」——当前 Tab、
-///    关键数字、可点击行动。其余一律用中性色。
-/// 2. **靠明度分层，不靠边框**：用三级背景色（纸白 / 浅灰 / 更浅）
-///    区分区块，而不是给每个卡片画 1px 边框。边框越少越不廉价。
-/// 3. **文字三级就够**：主文字、次级、弱化。不要四五种灰。
-/// 4. **保留一个「重色」**：深墨蓝用于标题与关键信息，
-///    制造对比度锚点，避免整屏都是浅色发飘。
+/// 2. **[AppColors]**（旧）：静态常量，即浅色模式的值。
+///    尚未迁移的页面继续用它——**在深色模式下会显示浅色配色**，
+///    但至少不会编译失败。
 ///
-/// 设计依据见 `docs/07-UI设计规范.md`。
+/// 迁移策略：逐页把 `AppColors.xxx` 换成
+/// `AppPalette.of(context).xxx`，全部完成后删除 AppColors。
+///
+/// 之所以不做一次性批量替换：第一次尝试用脚本自动改，
+/// 结果把 `const` 上下文（如 app_router 的 NavigationDestination）
+/// 和嵌套 Widget 的 build 方法改坏了，产生 116 个错误。
+/// 颜色迁移必须逐文件人工确认 `const` 位置。
 library;
 
 import 'package:flutter/material.dart';
 
-/// 应用全局颜色令牌。
-abstract final class AppColors {
-  // ────────────────────────────────────────────────────────────
-  //  背景层级（靠明度分层，不靠边框）
-  // ────────────────────────────────────────────────────────────
+/// 一套完整的配色，支持深色模式与动态取色。
+@immutable
+class AppPalette extends ThemeExtension<AppPalette> {
+  /// 创建配色。
+  const AppPalette({
+    required this.background,
+    required this.surface,
+    required this.surfaceSunken,
+    required this.primary,
+    required this.primarySoft,
+    required this.ink,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textTertiary,
+    required this.textDisabled,
+    required this.hairline,
+    required this.danger,
+    required this.dangerSoft,
+    required this.success,
+    required this.successSoft,
+    required this.onInk,
+    required this.onInkSecondary,
+    required this.onInkMuted,
+    required this.isDark,
+  });
 
-  /// 页面背景。不是纯白——纯白在 OLED 上刺眼且缺乏质感。
-  /// 取一点极淡的暖灰，观感更接近纸质。
-  static const Color background = Color(0xFFFBFBFD);
+  // ── 背景层级 ────────────────────────────────────────────────
+  final Color background;
+  final Color surface;
+  final Color surfaceSunken;
 
-  /// 卡片/承载面。比背景略亮，形成「浮起」的层次。
-  static const Color surface = Color(0xFFFFFFFF);
+  // ── 品牌色 ──────────────────────────────────────────────────
+  final Color primary;
+  final Color primarySoft;
+  final Color ink;
 
-  /// 次级承载面（用于分组、内嵌块）。比背景略深。
-  static const Color surfaceSunken = Color(0xFFF2F4F8);
+  // ── 文字 ────────────────────────────────────────────────────
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textTertiary;
+  final Color textDisabled;
 
-  // ────────────────────────────────────────────────────────────
-  //  品牌色（克制使用）
-  // ────────────────────────────────────────────────────────────
+  // ── 分隔 ────────────────────────────────────────────────────
+  final Color hairline;
 
-  /// 品牌蓝。仅用于：选中态、关键数字、主按钮、可点击强调。
-  static const Color primary = Color(0xFF2B62D9);
+  // ── 语义 ────────────────────────────────────────────────────
+  final Color danger;
+  final Color dangerSoft;
+  final Color success;
+  final Color successSoft;
 
-  /// 品牌蓝的浅调。用于选中背景、标签底。
-  static const Color primarySoft = Color(0xFFEAF0FE);
+  // ── 深色面之上 ──────────────────────────────────────────────
+  final Color onInk;
+  final Color onInkSecondary;
+  final Color onInkMuted;
 
-  /// 深墨蓝。用于大标题与倒计时数字，制造视觉锚点。
+  /// 白与透明（便于统一取用）。
+  Color get white => const Color(0xFFFFFFFF);
+  Color get transparent => const Color(0x00000000);
+
+  /// 是否为深色配色。
+  final bool isDark;
+
+  /// 从上下文取当前配色。
+  static AppPalette of(BuildContext context) {
+    return Theme.of(context).extension<AppPalette>() ?? light;
+  }
+
+  /// 浅色配色。
+  static const AppPalette light = AppPalette(
+    background: Color(0xFFFBFBFD),
+    surface: Color(0xFFFFFFFF),
+    surfaceSunken: Color(0xFFF2F4F8),
+    primary: Color(0xFF2B62D9),
+    primarySoft: Color(0xFFEAF0FE),
+    ink: Color(0xFF0F1A2E),
+    textPrimary: Color(0xFF1A2233),
+    textSecondary: Color(0xFF6B7789),
+    textTertiary: Color(0xFF9AA4B2),
+    textDisabled: Color(0xFFBFC6D0),
+    hairline: Color(0xFFE8ECF2),
+    danger: Color(0xFFD6423E),
+    dangerSoft: Color(0xFFFDF1F0),
+    success: Color(0xFF2E9E6B),
+    successSoft: Color(0xFFEAF7F1),
+    onInk: Color(0xFFFFFFFF),
+    onInkSecondary: Color(0xB3FFFFFF),
+    onInkMuted: Color(0x80FFFFFF),
+    isDark: false,
+  );
+
+  /// 深色配色。
   ///
-  /// 这是整套配色里最深的值，不要用于正文。
-  static const Color ink = Color(0xFF0F1A2E);
+  /// 不是简单反色：背景用近黑而非纯黑，
+  /// 主色提亮以免在深底上发闷。
+  static const AppPalette dark = AppPalette(
+    background: Color(0xFF0D1117),
+    surface: Color(0xFF161B22),
+    surfaceSunken: Color(0xFF1C2128),
+    primary: Color(0xFF5B8DEF),
+    primarySoft: Color(0xFF1A2740),
+    ink: Color(0xFFE6EDF3),
+    textPrimary: Color(0xFFE6EDF3),
+    textSecondary: Color(0xFF8B949E),
+    textTertiary: Color(0xFF6E7681),
+    textDisabled: Color(0xFF484F58),
+    hairline: Color(0xFF21262D),
+    danger: Color(0xFFF85149),
+    dangerSoft: Color(0xFF2D1517),
+    success: Color(0xFF3FB950),
+    successSoft: Color(0xFF12261A),
+    onInk: Color(0xFF0D1117),
+    onInkSecondary: Color(0xB3000000),
+    onInkMuted: Color(0x80000000),
+    isDark: true,
+  );
 
-  // ────────────────────────────────────────────────────────────
-  //  文字（三级足够）
-  // ────────────────────────────────────────────────────────────
+  /// 用给定主色替换（用于动态取色）。
+  AppPalette withPrimary(Color newPrimary) {
+    return copyWith(
+      primary: newPrimary,
+      primarySoft: Color.alphaBlend(
+        newPrimary.withValues(alpha: isDark ? 0.18 : 0.10),
+        background,
+      ),
+    );
+  }
 
-  /// 主文字。
-  static const Color textPrimary = Color(0xFF1A2233);
+  @override
+  AppPalette copyWith({
+    Color? background,
+    Color? surface,
+    Color? surfaceSunken,
+    Color? primary,
+    Color? primarySoft,
+    Color? ink,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textTertiary,
+    Color? textDisabled,
+    Color? hairline,
+    Color? danger,
+    Color? dangerSoft,
+    Color? success,
+    Color? successSoft,
+    Color? onInk,
+    Color? onInkSecondary,
+    Color? onInkMuted,
+    bool? isDark,
+  }) {
+    return AppPalette(
+      background: background ?? this.background,
+      surface: surface ?? this.surface,
+      surfaceSunken: surfaceSunken ?? this.surfaceSunken,
+      primary: primary ?? this.primary,
+      primarySoft: primarySoft ?? this.primarySoft,
+      ink: ink ?? this.ink,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textTertiary: textTertiary ?? this.textTertiary,
+      textDisabled: textDisabled ?? this.textDisabled,
+      hairline: hairline ?? this.hairline,
+      danger: danger ?? this.danger,
+      dangerSoft: dangerSoft ?? this.dangerSoft,
+      success: success ?? this.success,
+      successSoft: successSoft ?? this.successSoft,
+      onInk: onInk ?? this.onInk,
+      onInkSecondary: onInkSecondary ?? this.onInkSecondary,
+      onInkMuted: onInkMuted ?? this.onInkMuted,
+      isDark: isDark ?? this.isDark,
+    );
+  }
 
-  /// 次级文字（说明、时间、辅助）。
-  static const Color textSecondary = Color(0xFF6B7789);
-
-  /// 弱化文字（占位、禁用）。对比度仍满足 3:1。
-  static const Color textTertiary = Color(0xFF9AA4B2);
-
-  /// 禁用态。
-  static const Color textDisabled = Color(0xFFBFC6D0);
-
-  // ────────────────────────────────────────────────────────────
-  //  分隔
-  // ────────────────────────────────────────────────────────────
-
-  /// 极浅分隔线。只在确实需要时用——大多数场景用间距代替。
-  static const Color hairline = Color(0xFFE8ECF2);
-
-  // ────────────────────────────────────────────────────────────
-  //  语义色
-  // ────────────────────────────────────────────────────────────
-
-  /// 危险操作。
-  static const Color danger = Color(0xFFD6423E);
-
-  /// 危险底色。
-  static const Color dangerSoft = Color(0xFFFDF1F0);
-
-  /// 成功/已完成。
-  static const Color success = Color(0xFF2E9E6B);
-
-  /// 成功底色。
-  static const Color successSoft = Color(0xFFEAF7F1);
-
-  // ────────────────────────────────────────────────────────────
-  //  反色（用于深色承载面之上）
-  // ────────────────────────────────────────────────────────────
-
-  /// 白。
-  static const Color white = Color(0xFFFFFFFF);
-
-  /// 完全透明。
-  static const Color transparent = Color(0x00000000);
-
-  /// 深色面上的主文字。
-  static const Color onInk = Color(0xFFFFFFFF);
-
-  /// 深色面上的次级文字。
-  static const Color onInkSecondary = Color(0xB3FFFFFF);
-
-  /// 深色面上的弱化文字。
-  static const Color onInkMuted = Color(0x80FFFFFF);
-
-  // ────────────────────────────────────────────────────────────
-  //  兼容别名（旧代码引用，逐步迁移）
-  // ────────────────────────────────────────────────────────────
-
-  /// @Deprecated 用 [background]
-  static const Color scaffold = background;
-
-  /// @Deprecated 用 [primarySoft]
-  static const Color primaryLight = primarySoft;
-
-  /// @Deprecated 用 [hairline]
-  static const Color divider = hairline;
-
-  /// @Deprecated 用 [onInk]
-  static const Color onPrimary = onInk;
-
-  /// @Deprecated 用 [onInkSecondary]
-  static const Color onPrimarySecondary = onInkSecondary;
-
-  /// @Deprecated 用 [onInkMuted]
-  static const Color onPrimaryMuted = onInkMuted;
-
-  /// @Deprecated 用 [white]
-  static const Color onPrimaryFill = Color(0x2EFFFFFF);
-
-  /// @Deprecated 用 [dangerSoft]
-  static const Color dangerLight = dangerSoft;
+  @override
+  AppPalette lerp(ThemeExtension<AppPalette>? other, double t) {
+    if (other is! AppPalette) return this;
+    return AppPalette(
+      background: Color.lerp(background, other.background, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      surfaceSunken: Color.lerp(surfaceSunken, other.surfaceSunken, t)!,
+      primary: Color.lerp(primary, other.primary, t)!,
+      primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
+      ink: Color.lerp(ink, other.ink, t)!,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      textTertiary: Color.lerp(textTertiary, other.textTertiary, t)!,
+      textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
+      hairline: Color.lerp(hairline, other.hairline, t)!,
+      danger: Color.lerp(danger, other.danger, t)!,
+      dangerSoft: Color.lerp(dangerSoft, other.dangerSoft, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      successSoft: Color.lerp(successSoft, other.successSoft, t)!,
+      onInk: Color.lerp(onInk, other.onInk, t)!,
+      onInkSecondary: Color.lerp(onInkSecondary, other.onInkSecondary, t)!,
+      onInkMuted: Color.lerp(onInkMuted, other.onInkMuted, t)!,
+      isDark: t < 0.5 ? isDark : other.isDark,
+    );
+  }
 }
 
-/// 品牌渐变。
+/// 旧版静态颜色令牌（浅色模式的值）。
 ///
-/// **只在「今日寿星」卡片与倒计时进度环使用**。
-/// 不再用于按钮、导航栏等大面积区域——
-/// 满屏渐变是最典型的「AI 感」来源。
+/// **迁移中**：新代码请用 `AppPalette.of(context)`。
+/// 本类保留是为了让尚未迁移的页面继续工作。
+abstract final class AppColors {
+  static const Color background = Color(0xFFFBFBFD);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceSunken = Color(0xFFF2F4F8);
+  static const Color primary = Color(0xFF2B62D9);
+  static const Color primarySoft = Color(0xFFEAF0FE);
+  static const Color ink = Color(0xFF0F1A2E);
+  static const Color textPrimary = Color(0xFF1A2233);
+  static const Color textSecondary = Color(0xFF6B7789);
+  static const Color textTertiary = Color(0xFF9AA4B2);
+  static const Color textDisabled = Color(0xFFBFC6D0);
+  static const Color hairline = Color(0xFFE8ECF2);
+  static const Color danger = Color(0xFFD6423E);
+  static const Color dangerSoft = Color(0xFFFDF1F0);
+  static const Color success = Color(0xFF2E9E6B);
+  static const Color successSoft = Color(0xFFEAF7F1);
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color transparent = Color(0x00000000);
+  static const Color onInk = Color(0xFFFFFFFF);
+  static const Color onInkSecondary = Color(0xB3FFFFFF);
+  static const Color onInkMuted = Color(0x80FFFFFF);
+
+  // 兼容别名
+  static const Color scaffold = background;
+  static const Color primaryLight = primarySoft;
+  static const Color divider = hairline;
+  static const Color onPrimary = onInk;
+  static const Color onPrimarySecondary = onInkSecondary;
+  static const Color onPrimaryMuted = onInkMuted;
+  static const Color onPrimaryFill = Color(0x2EFFFFFF);
+  static const Color dangerLight = dangerSoft;
+
+  /// 取当前主题配色。
+  static AppPalette of(BuildContext context) => AppPalette.of(context);
+}
+
+/// 品牌渐变（浅色）。
 const LinearGradient kBrandGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
   colors: [Color(0xFF2B62D9), Color(0xFF4E8BF5)],
 );
-
-/// 深墨渐变。用于需要强对比的承载面（如今日寿星卡片的备选方案）。
-const LinearGradient kInkGradient = LinearGradient(
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-  colors: [Color(0xFF0F1A2E), Color(0xFF20304F)],
-);
-
-/// 柔和阴影。
-///
-/// 极简风格中阴影几乎不可见，只提供微弱的层次提示。
-/// 优先用背景色分层，而不是靠阴影堆叠。
-const List<BoxShadow> kShadowSoft = [
-  BoxShadow(
-    color: Color(0x080F1A2E),
-    blurRadius: 16,
-    offset: Offset(0, 4),
-  ),
-];
-
-/// 卡片阴影（比 [kShadowSoft] 稍强，用于浮层）。
-const List<BoxShadow> kShadowCard = [
-  BoxShadow(
-    color: Color(0x0A0F1A2E),
-    blurRadius: 24,
-    offset: Offset(0, 8),
-  ),
-];

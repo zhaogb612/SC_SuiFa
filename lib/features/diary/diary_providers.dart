@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../data/repositories/diary_repository.dart';
 import '../../data/repositories/diary_unlock_service.dart';
+import '../../data/services/biometric_service.dart';
 import '../../data/services/secure_storage_service.dart';
 import '../../domain/models/diary_entry.dart';
 
@@ -28,6 +29,13 @@ final encryptedDiaryRepositoryProvider =
 final secureStorageServiceProvider = Provider<SecureStorageService>((ref) {
   throw UnimplementedError(
     'secureStorageServiceProvider 必须在 main() 中注入。',
+  );
+});
+
+/// 生物识别服务。
+final biometricServiceProvider = Provider<BiometricService>((ref) {
+  return LocalBiometricService(
+    secureStorage: ref.watch(secureStorageServiceProvider),
   );
 });
 

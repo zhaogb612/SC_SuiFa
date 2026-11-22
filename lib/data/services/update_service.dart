@@ -33,7 +33,7 @@ class AppVersion {
   String get full => '$version ($buildNumber)';
 
   /// 当前版本。
-  static const current = AppVersion(version: '0.13.0', buildNumber: 13);
+  static const current = AppVersion(version: '0.14.0', buildNumber: 14);
 }
 
 /// 检查更新的结果。

@@ -15,7 +15,10 @@ import 'package:intl/intl.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../data/database/encrypted_database.dart';
 import '../../data/repositories/diary_repository.dart';
+import '../../data/services/biometric_service.dart';
+import '../../data/services/secure_storage_service.dart';
 import '../../domain/models/diary_entry.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -40,6 +43,22 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
   String? _error;
   bool _busy = false;
 
+  /// 是否已启用生物识别。
+  bool _biometricEnabled = false;
+
+  /// 生物识别是否可用。
+  bool _biometricAvailable = false;
+
+  /// 本次已尝试过自动指纹解锁（避免反复弹窗）。
+  bool _autoAttempted = false;
+
+  /// 当前会话的主密钥（Base64）。
+  ///
+  /// **只在已解锁期间存在于内存**，用于「解锁后开启指纹」这个动作——
+  /// 因为那时用户不再需要输入密码，无法重新派生密钥。
+  /// 上锁时立即清空。
+  String? _sessionKeyB64;
+
   final _lockController = DiaryLockController();
 
   @override
@@ -48,6 +67,28 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
     final repo = ref.read(encryptedDiaryRepositoryProvider);
     _needsSetup = !repo.hasPassword;
     _unlocked = repo.isUnlocked;
+    _loadBiometricState();
+  }
+
+  /// 查询生物识别状态。
+  Future<void> _loadBiometricState() async {
+    final service = ref.read(biometricServiceProvider);
+    final unlock = ref.read(diaryUnlockServiceProvider);
+
+    final availability = await service.checkAvailability();
+    final enabled = await unlock.isBiometricEnabled();
+
+    if (!mounted) return;
+    setState(() {
+      _biometricAvailable = availability.isAvailable;
+      _biometricEnabled = enabled && availability.isAvailable;
+    });
+
+    // 已启用且当前处于锁定状态 → 自动弹一次指纹
+    if (_biometricEnabled && !_unlocked && !_autoAttempted) {
+      _autoAttempted = true;
+      await _unlockWithBiometric();
+    }
   }
 
   @override
@@ -74,6 +115,15 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
         ),
         title: const Text('加密日记'),
         actions: [
+          if (_unlocked && _biometricAvailable)
+            AppIconButton(
+              assetPath: AppIcons.fingerprint,
+              semanticLabel: _biometricEnabled ? '关闭指纹解锁' : '开启指纹解锁',
+              color: _biometricEnabled ? AppColors.primary : null,
+              onPressed: _biometricEnabled
+                  ? _disableBiometric
+                  : _enableBiometricNow,
+            ),
           if (_unlocked)
             AppIconButton(
               assetPath: AppIcons.lock,
@@ -219,6 +269,10 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
         _needsSetup = false;
         _busy = false;
       });
+
+      // 密码创建成功后，询问是否启用指纹解锁。
+      // 此时主密钥已在内存中，可以存入 secure storage。
+      await _offerEnableBiometric(password);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -272,6 +326,26 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
           onPressed: (remaining > 0 || _busy) ? null : _unlock,
           child: Text(_busy ? '解锁中' : '解锁'),
         ),
+        // 已启用指纹时，提供一键指纹解锁
+        if (_biometricEnabled) ...[
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: (remaining > 0 || _busy) ? null : _unlockWithBiometric,
+              icon: const AppIcon(AppIcons.fingerprint, size: 18),
+              label: const Text('用指纹解锁'),
+            ),
+          ),
+        ] else if (_biometricAvailable) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            '可在解锁后于右上角开启指纹解锁',
+            style: AppTextStyles.label.copyWith(
+              color: AppColors.textDisabled,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -291,6 +365,10 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
     try {
       await ref.read(diaryUnlockServiceProvider).unlock(password);
       _lockController.recordSuccess();
+
+      // 缓存主密钥，供「本次会话内开启指纹」使用
+      await _cacheSessionKey(password);
+
       if (!mounted) return;
       _passwordController.clear();
       setState(() {
@@ -315,14 +393,159 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage> {
     }
   }
 
+  // ── 生物识别 ────────────────────────────────────────────────
+
+  /// 用指纹/面容解锁。
+  Future<void> _unlockWithBiometric() async {
+    final service = ref.read(biometricServiceProvider);
+    final unlock = ref.read(diaryUnlockServiceProvider);
+
+    setState(() => _busy = true);
+
+    final result = await service.authenticate(
+      reason: '验证身份以打开加密日记',
+    );
+
+    if (!mounted) return;
+
+    if (result == BiometricResult.success) {
+      final ok = await unlock.unlockWithSavedKey();
+      if (!mounted) return;
+      if (ok) {
+        _lockController.recordSuccess();
+        setState(() {
+          _unlocked = true;
+          _busy = false;
+          _error = null;
+        });
+        return;
+      }
+      // 密钥失效（比如改过密码），关闭生物识别并提示
+      await unlock.disableBiometric();
+      if (!mounted) return;
+      setState(() {
+        _biometricEnabled = false;
+        _busy = false;
+        _error = '指纹数据已失效，请用密码解锁';
+      });
+      return;
+    }
+
+    setState(() {
+      _busy = false;
+      _error = switch (result) {
+        BiometricResult.cancelled => null,
+        BiometricResult.lockedOut => '指纹尝试次数过多，请用密码',
+        BiometricResult.unavailable => '此设备暂不可用指纹',
+        _ => '指纹验证失败，请用密码',
+      };
+    });
+  }
+
+  /// 密码创建成功后，询问是否启用指纹。
+  Future<void> _offerEnableBiometric(String password) async {
+    final service = ref.read(biometricServiceProvider);
+    final availability = await service.checkAvailability();
+
+    if (!mounted || !availability.isAvailable) return;
+
+    final enable = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('启用指纹解锁？'),
+        content: Text(
+          '开启后可用指纹快速打开加密日记，不用每次输密码。\n\n'
+          '${availability.message}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('暂不开启'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('启用'),
+          ),
+        ],
+      ),
+    );
+
+    if (enable != true || !mounted) return;
+
+    // 用当前密码重新派生一次主密钥，存到 secure storage。
+    // 这是唯一会把密钥落盘的时机，且由用户显式同意。
+    final unlock = ref.read(diaryUnlockServiceProvider);
+    final saltB64 = await ref
+        .read(secureStorageServiceProvider)
+        .read(SecureKeys.diarySalt);
+    if (saltB64 == null) return;
+
+    final salt = KeyDerivation.decodeKey(saltB64);
+    final key = await KeyDerivation.derive(password: password, salt: salt);
+    await unlock.enableBiometric(KeyDerivation.encodeKey(key));
+
+    if (!mounted) return;
+    setState(() => _biometricEnabled = true);
+  }
+
+  /// 关闭指纹解锁。
+  Future<void> _disableBiometric() async {
+    await ref.read(diaryUnlockServiceProvider).disableBiometric();
+    if (!mounted) return;
+    setState(() => _biometricEnabled = false);
+  }
   Future<void> _lockNow() async {
     await ref.read(diaryUnlockServiceProvider).lock();
+    _sessionKeyB64 = null; // 上锁即丢弃
     if (!mounted) return;
     _passwordController.clear();
     setState(() {
       _unlocked = false;
       _error = null;
     });
+  }
+
+  /// 由密码派生主密钥并缓存到内存。
+  Future<void> _cacheSessionKey(String password) async {
+    try {
+      final saltB64 = await ref
+          .read(secureStorageServiceProvider)
+          .read(SecureKeys.diarySalt);
+      if (saltB64 == null) return;
+      final salt = KeyDerivation.decodeKey(saltB64);
+      final key = await KeyDerivation.derive(password: password, salt: salt);
+      _sessionKeyB64 = KeyDerivation.encodeKey(key);
+    } catch (_) {
+      // 缓存失败不影响解锁本身
+    }
+  }
+
+  /// 解锁后开启指纹。
+  ///
+  /// 用已缓存的主密钥写入 secure storage，无需用户再输密码。
+  Future<void> _enableBiometricNow() async {
+    final keyB64 = _sessionKeyB64;
+    if (keyB64 == null) {
+      setState(() => _error = '请重新解锁后再开启指纹');
+      return;
+    }
+
+    final service = ref.read(biometricServiceProvider);
+    final availability = await service.checkAvailability();
+    if (!mounted) return;
+
+    if (!availability.isAvailable) {
+      setState(() => _error = availability.message);
+      return;
+    }
+
+    await ref.read(diaryUnlockServiceProvider).enableBiometric(keyB64);
+    if (!mounted) return;
+    setState(() => _biometricEnabled = true);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('已开启指纹解锁')),
+    );
   }
 
   // ── 已解锁：列表 ────────────────────────────────────────────

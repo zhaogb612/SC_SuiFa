@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 品牌蓝。与 lib/core/constants/app_colors.dart 的 primary 一致 -->
-    <color name="ic_launcher_background">#2E6BE6</color>
+    <color name="ic_launcher_background">#2B62D9</color>
 </resources>

@@ -20,6 +20,9 @@ enum BirthdayProximity {
 
   /// 距离较远（默认 > 30 天），UI 可弱化展示。
   distant,
+
+  /// 已过（今年已过，仍在可回顾范围内）。
+  passed,
 }
 
 /// 生日倒计时的语义化描述。

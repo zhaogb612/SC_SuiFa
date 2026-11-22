@@ -23,6 +23,12 @@ abstract final class SecureKeys {
 
   /// 备份文件的密码哈希。
   static const String backupVerifier = 'backup_verifier';
+
+  /// 生物识别解锁用的主密钥（Base64）。
+  ///
+  /// **仅当用户主动启用指纹解锁时才写入。**
+  /// 未启用时不存任何形式的密钥，密码派生是唯一路径。
+  static const String diaryBiometricKey = 'diary_biometric_key';
 }
 
 /// 安全存储服务接口。

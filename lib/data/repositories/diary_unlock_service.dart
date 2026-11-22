@@ -11,6 +11,8 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+
 import '../database/encrypted_database.dart';
 import '../services/secure_storage_service.dart';
 import 'diary_repository.dart';
@@ -73,6 +75,12 @@ class DiaryUnlockService {
     );
 
     _repository.markPasswordExists();
+
+    // 若此前已启用生物识别，密码变更后要把新密钥同步过去，
+    // 否则旧密钥解不开新库。
+    if (await isBiometricEnabled()) {
+      await enableBiometric(KeyDerivation.encodeKey(key));
+    }
   }
 
   /// 用密码解锁。
@@ -102,6 +110,60 @@ class DiaryUnlockService {
   /// 上锁：关闭数据库并丢弃密钥。
   Future<void> lock() async {
     _manager.close();
+  }
+
+  /// 用已保存的生物识别密钥解锁。
+  ///
+  /// 前置条件：用户已启用指纹解锁，且系统验证已通过。
+  /// 本方法只负责取出密钥并打开数据库，不发起验证。
+  ///
+  /// 返回是否成功。若未启用或密钥无效，返回 false，
+  /// 调用方应回退到密码输入。
+  Future<bool> unlockWithSavedKey() async {
+    final keyB64 =
+        await _secureStorage.read(SecureKeys.diaryBiometricKey);
+    if (keyB64 == null || keyB64.isEmpty) return false;
+
+    try {
+      final key = KeyDerivation.decodeKey(keyB64);
+
+      // 校验密钥是否仍能解开这个库。
+      // 若用户改过密码（导致库被重新加密），旧密钥会失效。
+      final verifier = await _secureStorage.read(SecureKeys.diaryVerifier);
+      if (verifier != null && !KeyDerivation.verify(key, verifier)) {
+        // 密钥与当前库不匹配，清理掉避免反复失败
+        await _secureStorage.delete(SecureKeys.diaryBiometricKey);
+        return false;
+      }
+
+      _manager.open(key);
+      return true;
+    } catch (e) {
+      debugPrint('用已保存密钥解锁失败: $e');
+      return false;
+    }
+  }
+
+  /// 启用生物识别解锁。
+  ///
+  /// 需要先解锁（此时主密钥在内存中），把密钥存入 secure storage。
+  /// [masterKeyBase64] 由调用方在解锁成功后从会话中取得。
+  Future<void> enableBiometric(String masterKeyBase64) async {
+    await _secureStorage.write(
+      SecureKeys.diaryBiometricKey,
+      masterKeyBase64,
+    );
+  }
+
+  /// 关闭生物识别解锁，删除已保存的密钥。
+  Future<void> disableBiometric() async {
+    await _secureStorage.delete(SecureKeys.diaryBiometricKey);
+  }
+
+  /// 是否已启用生物识别解锁。
+  Future<bool> isBiometricEnabled() async {
+    final key = await _secureStorage.read(SecureKeys.diaryBiometricKey);
+    return key != null && key.isNotEmpty;
   }
 
   /// 是否已解锁。
