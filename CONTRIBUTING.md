@@ -78,7 +78,7 @@
 
 ```bash
 # Fork 本仓库后
-git clone https://github.com/<your-name>/birthday-book.git
+git clone https://github.com/zhaogb612/SC_SuiFa.git
 cd birthday-book
 
 # 需要 Flutter 3.44.0+

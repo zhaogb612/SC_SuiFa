@@ -24,7 +24,7 @@ class AboutPage extends ConsumerWidget {
   const AboutPage({super.key});
 
   /// 仓库地址（开源后填写真实地址）。
-  static const String repoUrl = 'https://github.com/your-name/sui-jian';
+  static const String repoUrl = 'https://github.com/zhaogb612/SC_SuiFa';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

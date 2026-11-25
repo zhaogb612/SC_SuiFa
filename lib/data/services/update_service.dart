@@ -103,8 +103,8 @@ abstract interface class UpdateService {
 class GitHubUpdateService implements UpdateService {
   /// 创建服务。
   const GitHubUpdateService({
-    this.repositoryOwner = 'your-name',
-    this.repositoryName = 'sui-jian',
+    this.repositoryOwner = 'zhaogb612',
+    this.repositoryName = 'SC_SuiFa',
     HttpClient? client,
   }) : _client = client;
 

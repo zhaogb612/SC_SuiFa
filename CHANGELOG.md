@@ -710,5 +710,5 @@ Bangumi 的诊断证据链：本地 DNS 返回虚假 IP → DoH 拿到真实 IP�
 
 ---
 
-[Unreleased]: https://github.com/<your-name>/birthday-book/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/<your-name>/birthday-book/releases/tag/v0.1.0
+[Unreleased]: https://github.com/zhaogb612/SC_SuiFa/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/zhaogb612/SC_SuiFa/releases/tag/v0.1.0

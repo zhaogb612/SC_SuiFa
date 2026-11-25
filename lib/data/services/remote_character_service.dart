@@ -200,7 +200,7 @@ class MultiSourceSearchService implements RemoteCharacterService {
           .postUrl(Uri.parse('$_bgmApi/v0/search/characters'))
           .timeout(_timeout);
       req.headers
-        ..set('User-Agent', 'sui-jian/1.0 (https://github.com/sui-jian)')
+        ..set('User-Agent', 'sui-jian/1.0 (https://github.com/zhaogb612/SC_SuiFa)')
         ..set('Accept', 'application/json');
       req.headers.contentType =
           ContentType('application', 'json', charset: 'utf-8');

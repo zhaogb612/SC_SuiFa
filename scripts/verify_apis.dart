@@ -95,7 +95,7 @@ Future<List<ProbeResult>> _probeBangumi() async {
         ..set(
           'User-Agent',
           'birthday-book-verify/0.1.0 '
-              '(https://github.com/your-name/birthday-book)',
+              '(https://github.com/zhaogb612/SC_SuiFa)',
         );
       req.write(jsonEncode({'keyword': kw}));
 

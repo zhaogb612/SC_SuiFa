@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
     加载「角色生日簿」的开发环境，并做完整性自检。
@@ -36,7 +36,7 @@ param(
 # 优先读取 setup-env.ps1 生成的环境文件
 
 $candidates = @(
-    "D:\bbwork\.env.ps1",
+    (Join-Path $env:USERPROFILE "sui-jian-env\.env.ps1"),
     (Join-Path (Split-Path $PSScriptRoot -Parent) "..\.env.ps1")
 )
 

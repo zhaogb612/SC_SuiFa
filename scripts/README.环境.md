@@ -21,7 +21,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-. D:\bbwork\.env.ps1        # 加载环境变量
+. $env:USERPROFILE\sui-jian-env\.env.ps1        # 加载环境变量
 ```
 
 或者直接用自检脚本（推荐，会同时报告环境状态）：
@@ -48,7 +48,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 | 参数 | 默认值 | 说明 |
 |---|---|---|
-| `-InstallRoot` | `D:\bbwork` | 安装根目录。**必须纯 ASCII** |
+| `-InstallRoot` | `$env:USERPROFILE\sui-jian-env` | 安装根目录。**必须纯 ASCII** |
 | `-SourceRoot` | 空 | 项目路径。若含中文会自动建联接 |
 | `-FlutterVersion` | `3.50.1` | 已验证通过的版本 |
 | `-NoMirror` | 关 | 不使用国内镜像 |
@@ -80,7 +80,7 @@ Included build 'D:\æ²å°612\work\flutter-sdk\...' does not exist
 中文路径的 UTF-8 字节被按 Latin-1 解码（`沙尘` → `æ²å°`）。
 
 **对策**：`setup-env.ps1` 检测到非 ASCII 路径时，
-自动创建目录联接 `D:\bbwork\src-link`，让 Gradle 走 ASCII 路径。
+自动创建目录联接 `$env:USERPROFILE\sui-jian-env\src-link`，让 Gradle 走 ASCII 路径。
 
 ### 2. PowerShell 5.1 读取无 BOM 脚本变乱码
 
@@ -174,8 +174,8 @@ flutter test --no-test-assets
 ### 构建 APK
 
 ```powershell
-. D:\bbwork\.env.ps1
-cd D:\bbwork\src-link
+. $env:USERPROFILE\sui-jian-env\.env.ps1
+cd $env:USERPROFILE\sui-jian-env\src-link
 
 # 调试版（约 173 MB，含全架构与调试符号）
 flutter build apk --debug
@@ -210,7 +210,7 @@ dart run build_runner build --force-jit
 
 环境变量未加载。执行：
 ```powershell
-. D:\bbwork\.env.ps1
+. $env:USERPROFILE\sui-jian-env\.env.ps1
 ```
 
 ### 提示「未对文件进行数字签名」
@@ -234,7 +234,7 @@ Gradle 的下载日志在 `.dart_tool/` 或
 ### 想彻底重来
 
 ```powershell
-Remove-Item D:\bbwork -Recurse -Force
+Remove-Item $env:USERPROFILE\sui-jian-env -Recurse -Force
 .\scripts\setup-env.ps1 -SourceRoot "你的项目路径"
 ```
 
@@ -249,13 +249,13 @@ Remove-Item D:\bbwork -Recurse -Force
 ### 环境变量
 
 ```powershell
-$env:FLUTTER_ROOT = "D:\bbwork\flutter-sdk\flutter"
-$env:ANDROID_HOME = "D:\bbwork\android-sdk"
+$env:FLUTTER_ROOT = "$env:USERPROFILE\sui-jian-env\flutter-sdk\flutter"
+$env:ANDROID_HOME = "$env:USERPROFILE\sui-jian-env\android-sdk"
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.11"  # 需 JDK 17+
-$env:ANDROID_USER_HOME = "D:\bbwork\flutter-home\.android"
+$env:ANDROID_USER_HOME = "$env:USERPROFILE\sui-jian-env\flutter-home\.android"
 $env:PUB_HOSTED_URL = "https://pub.flutter-io.cn"
 $env:FLUTTER_STORAGE_BASE_URL = "https://storage.flutter-io.cn"
-$env:GRADLE_USER_HOME = "D:\bbwork\flutter-home\gradle"
+$env:GRADLE_USER_HOME = "$env:USERPROFILE\sui-jian-env\flutter-home\gradle"
 $env:PATH = "$env:FLUTTER_ROOT\bin;$env:ANDROID_HOME\platform-tools;$env:PATH"
 ```
 

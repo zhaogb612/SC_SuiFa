@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
     为「角色生日簿」项目一键搭建 Flutter + Android 开发环境。
@@ -16,7 +16,7 @@
       5. 生成 .env.ps1（供每次开发时加载环境变量）
 
 .PARAMETER InstallRoot
-    安装根目录，必须位于不含非 ASCII 字符的路径下。默认 D:\bbwork
+    安装根目录，必须位于不含非 ASCII 字符的路径下。默认 $env:USERPROFILE\sui-jian-env
 
 .PARAMETER SourceRoot
     源码目录（含 pubspec.yaml）。若含中文，脚本会自动建立 ASCII 联接。
@@ -33,7 +33,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$InstallRoot = "D:\bbwork",
+    [string]$InstallRoot = "$env:USERPROFILE\sui-jian-env",
     [string]$SourceRoot = "",
     [string]$FlutterVersion = "3.50.1",
     [switch]$NoMirror
@@ -125,7 +125,7 @@ Write-Step "check paths"
 if (-not (Test-AsciiPath $InstallRoot)) {
     Write-Err2 "InstallRoot contains non-ASCII characters: $InstallRoot"
     Write-Host "   Gradle cannot handle Chinese paths (gets garbled)." -ForegroundColor Yellow
-    Write-Host "   Use a pure-English path such as D:\bbwork" -ForegroundColor Yellow
+    Write-Host "   Use a pure-English path such as C:\sui-jian-env" -ForegroundColor Yellow
     exit 1
 }
 Write-Ok "InstallRoot: $InstallRoot"
