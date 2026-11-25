@@ -87,6 +87,10 @@ class DriftDiaryRepository implements DiaryRepository {
         entryDate: Value(DateCodec.toDateString(entry.entryDate)),
         title: Value(entry.title),
         content: Value(entry.content),
+        // ⚠️ 必须写 contentDelta，否则富文本样式与附件 embed 全部丢失。
+        // 曾经漏掉这一行，导致「编辑保存后重开变成乱码」：
+        // 纯文本里 embed 只是 U+FFFC 占位符。
+        contentDelta: Value(entry.contentDelta),
         mood: Value(EnumCodec.diaryMoodToDb(entry.mood)),
         updatedAt: Value(DateCodec.toEpochMs(_clock())),
       ),
@@ -125,6 +129,16 @@ class DriftDiaryRepository implements DiaryRepository {
       entryDate: DateCodec.fromDateString(row.entryDate),
       title: row.title,
       content: row.content,
+      // ⚠️ 必须映射 contentDelta。
+      //
+      // 这里曾经漏掉，是「保存后重开变乱码」的**直接原因**：
+      // 列里有值，但映射时丢弃 → 读回来永远是 null →
+      // 编辑器回退到纯文本 → 纯文本里附件只是 U+FFFC 占位符 →
+      // 用户看到的就是乱码。
+      //
+      // 注意：写入端（create/update）也有过漏写，
+      // 两端都必须正确，链路才能通。
+      contentDelta: row.contentDelta,
       mood: EnumCodec.diaryMoodFromDb(row.mood),
       encrypted: false,
       createdAt: DateCodec.fromEpochMs(row.createdAt),
@@ -233,12 +247,15 @@ class DriftEncryptedDiaryRepository implements EncryptedDiaryRepository {
 
     db.execute(
       'INSERT INTO encrypted_entries '
-      '(entry_date, title, content, mood, created_at, updated_at) '
-      'VALUES (?, ?, ?, ?, ?, ?)',
+      '(entry_date, title, content, content_delta, mood, created_at, updated_at) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?)',
       [
         DateCodec.toDateString(entry.entryDate),
         entry.title,
         entry.content,
+        // 必须存 Delta：纯文本无法表达附件 embed，
+        // 只会留下一串 U+FFFC 占位符
+        entry.contentDelta,
         EnumCodec.diaryMoodToDb(entry.mood),
         DateCodec.toEpochMs(now),
         DateCodec.toEpochMs(now),
@@ -253,11 +270,13 @@ class DriftEncryptedDiaryRepository implements EncryptedDiaryRepository {
     _requireUnlocked();
     _manager.database.execute(
       'UPDATE encrypted_entries SET entry_date = ?, title = ?, '
-      'content = ?, mood = ?, updated_at = ? WHERE id = ?',
+      'content = ?, content_delta = ?, mood = ?, updated_at = ? '
+      'WHERE id = ?',
       [
         DateCodec.toDateString(entry.entryDate),
         entry.title,
         entry.content,
+        entry.contentDelta,
         EnumCodec.diaryMoodToDb(entry.mood),
         DateCodec.toEpochMs(_clock()),
         entry.id,
@@ -285,7 +304,8 @@ class DriftEncryptedDiaryRepository implements EncryptedDiaryRepository {
 
   List<DiaryEntry> _queryAll() {
     final rows = _manager.database.select(
-      'SELECT id, entry_date, title, content, mood, created_at, updated_at '
+      'SELECT id, entry_date, title, content, content_delta, mood, '
+      'created_at, updated_at '
       'FROM encrypted_entries ORDER BY entry_date DESC, updated_at DESC',
     );
 
@@ -295,7 +315,7 @@ class DriftEncryptedDiaryRepository implements EncryptedDiaryRepository {
         entryDate: DateCodec.fromDateString(row['entry_date'] as String),
         title: row['title'] as String?,
         content: row['content'] as String,
-      contentDelta: row['content_delta'] as String?,
+        contentDelta: row['content_delta'] as String?,
         mood: EnumCodec.diaryMoodFromDb(row['mood'] as String?),
         encrypted: true,
         createdAt: DateCodec.fromEpochMs(row['created_at'] as int),

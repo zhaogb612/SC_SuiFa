@@ -18,6 +18,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as sha_lib;
 import 'package:cryptography/cryptography.dart';
 import 'package:path/path.dart' as p;
+import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// 加密数据库的文件名。
@@ -158,19 +159,54 @@ class EncryptedDatabaseManager {
 
     db.execute('''
       CREATE TABLE IF NOT EXISTS encrypted_entries (
-        id          INTEGER PRIMARY KEY AUTOINCREMENT,
-        entry_date  TEXT    NOT NULL,
-        title       TEXT,
-        content     TEXT    NOT NULL,
-        mood        TEXT,
-        created_at  INTEGER NOT NULL,
-        updated_at  INTEGER NOT NULL
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        entry_date    TEXT    NOT NULL,
+        title         TEXT,
+        content       TEXT    NOT NULL,
+        content_delta TEXT,
+        mood          TEXT,
+        created_at    INTEGER NOT NULL,
+        updated_at    INTEGER NOT NULL
       );
     ''');
     db.execute('''
       CREATE INDEX IF NOT EXISTS idx_enc_date
         ON encrypted_entries(entry_date DESC);
     ''');
+
+    _migrateAddContentDelta(db);
+  }
+
+  /// 为已存在的库补上 content_delta 列。
+  ///
+  /// ═══════════════════════════════════════════════════════
+  ///  为什么需要迁移
+  /// ═══════════════════════════════════════════════════════
+  ///
+  /// 早期版本的加密日记表没有 content_delta 列，
+  /// 只能存纯文本——于是附件（录音卡片、文件卡片）
+  /// 和富文本样式在加密日记里完全丢失，
+  /// 重新打开只剩 U+FFFC 乱码。
+  ///
+  /// 老用户的库已经建好了，CREATE TABLE IF NOT EXISTS
+  /// 不会补列，所以必须显式 ALTER TABLE。
+  void _migrateAddContentDelta(Database db) {
+    try {
+      // 先查现有列
+      final columns = db.select('PRAGMA table_info(encrypted_entries)');
+      final hasColumn = columns.any(
+        (row) => row['name'] == 'content_delta',
+      );
+
+      if (!hasColumn) {
+        db.execute(
+          'ALTER TABLE encrypted_entries ADD COLUMN content_delta TEXT',
+        );
+        debugPrint('[EncryptedDatabase] 已补 content_delta 列');
+      }
+    } catch (e) {
+      debugPrint('[EncryptedDatabase] 迁移 content_delta 失败: $e');
+    }
   }
 
   /// 获取底层数据库句柄。调用前必须已 [open]。

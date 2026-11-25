@@ -102,7 +102,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
 
   /// 载入文档。
   ///
-  /// 优先用 Delta（保留样式）；没有则把纯文本作为普通段落载入。
+  /// 优先用 Delta（保留样式与附件卡片）；没有则把纯文本作为普通段落载入。
   /// **不做任何 Markdown 解析**——用户当初打的是什么就是什么。
   quill.Document _loadDocument() {
     final entry = widget.entry;
@@ -112,13 +112,22 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
     if (raw != null && raw.isNotEmpty) {
       try {
         return quill.Document.fromJson(jsonDecode(raw) as List);
-      } catch (_) {
-        // Delta 损坏 → 回退到纯文本，不让用户丢内容
+      } catch (e, st) {
+        // Delta 损坏 → 回退到纯文本，不让用户丢内容。
+        // 以前这里是静默 catch，出了问题完全看不出来。
+        debugPrint('载入 Delta 失败，回退纯文本: $e');
+        debugPrintStack(stackTrace: st);
       }
     }
 
     final doc = quill.Document();
-    if (entry.content.isNotEmpty) doc.insert(0, entry.content);
+    if (entry.content.isNotEmpty) {
+      // ⚠️ 纯文本里的 U+FFFC 是附件 embed 留下的占位符。
+      // 直接插进去用户看到的就是「乱码」——
+      // 所以在回退时把它替换成可读的提示文字。
+      final cleaned = entry.content.replaceAll('\uFFFC', '［附件］');
+      doc.insert(0, cleaned);
+    }
     return doc;
   }
 
