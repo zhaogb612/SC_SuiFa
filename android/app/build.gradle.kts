@@ -1,7 +1,27 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  正式签名配置
+// ═══════════════════════════════════════════════════════════════
+//
+// 密码与密钥路径放在 android/key.properties，该文件**不进版本控制**
+// （已在 .gitignore 中排除）。仓库里不会出现私钥或密码。
+//
+// 没有这个文件时（例如别人 clone 后直接构建），
+// 回退到 debug 签名，保证 `flutter build apk` 仍能跑通，
+// 只是产物不能用于正式发布。
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 android {
@@ -36,11 +56,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO(P6): 配置正式签名。
-            // 当前暂用 debug 签名，便于 `flutter run --release` 验证。
-            signingConfig = signingConfigs.getByName("debug")
+            // 有正式密钥则用它，否则回退 debug 签名
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
 
             // ── 代码混淆与资源压缩 ──────────────────────────
             //

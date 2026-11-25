@@ -17,6 +17,7 @@ import '../../data/services/backup_service.dart';
 import '../../data/services/update_service.dart';
 import '../../shared/widgets/app_icon.dart';
 import 'about_page.dart';
+import 'tutorial_page.dart';
 import 'appearance_page.dart';
 import 'backup_page.dart';
 import 'dataset_page.dart';
@@ -111,9 +112,15 @@ class SettingsPage extends ConsumerWidget {
                   onTap: () => _push(context, const PrivacyPage()),
                 ),
                 _Row(
+                  iconPath: AppIcons.edit,
+                  label: '使用说明',
+                  subtitle: '分步教你用每个功能',
+                  onTap: () => _push(context, const TutorialPage()),
+                ),
+                _Row(
                   iconPath: AppIcons.notebook,
-                  label: '使用引导',
-                  subtitle: '重新查看功能介绍',
+                  label: '应用介绍',
+                  subtitle: '重新查看首次启动的介绍',
                   onTap: () => _push(context, const OnboardingPageView()),
                 ),
                 _Row(

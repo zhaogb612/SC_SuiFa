@@ -38,6 +38,18 @@ class _BirthdayBookAppState extends ConsumerState<BirthdayBookApp> {
     _onboarded = !prefs.needsOnboarding;
   }
 
+  /// 缓存的主题，避免每次 build 重建几十个子主题对象。
+  static ThemeData? _lightTheme;
+  static ThemeData? _darkTheme;
+
+  /// 取（并缓存）指定亮度的主题。
+  static ThemeData _cachedTheme(bool dark) {
+    if (dark) {
+      return _darkTheme ??= AppTheme.darkTheme();
+    }
+    return _lightTheme ??= AppTheme.lightTheme();
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeSettings = ref.watch(themeSettingsProvider);
@@ -68,8 +80,17 @@ class _BirthdayBookAppState extends ConsumerState<BirthdayBookApp> {
       debugShowCheckedModeBanner: false,
 
       // ── 主题 ────────────────────────────────────────────
-      theme: AppTheme.lightTheme(),
-      darkTheme: AppTheme.darkTheme(),
+      //
+      // 用缓存的 ThemeData，而不是每次 build 都新建。
+      //
+      // 为什么：AppTheme.lightTheme() 内部会构造几十个
+      // 子主题对象（AppBarTheme、TextTheme、IconTheme……），
+      // 每次 build 都跑一遍是纯浪费——这些对象在配色不变时
+      // 是完全相同的。
+      //
+      // 主题只随 isDark 变化，所以按 bool 缓存两份即可。
+      theme: _cachedTheme(false),
+      darkTheme: _cachedTheme(true),
       themeMode: themeSettings.mode.themeMode,
 
       routerConfig: _router,

@@ -101,6 +101,39 @@ class AboutPage extends ConsumerWidget {
               ),
             ),
           ]),
+          _buildSection('数据来源', [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '内置角色数据来自 Bangumi 与 AniList，'
+                    '以 Bangumi 的中文名为主。\n\n'
+                    '在线搜索会实时请求这两个站点的公开接口。'
+                    '未联网时仍可使用内置的 829 个角色。',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.textSecondary,
+                      height: 1.6,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    '角色及相关作品版权归原作者与版权方所有，'
+                    '本应用仅作个人记录与展示之用。',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.textTertiary,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ]),
+
           _buildSection('致谢', [
             Padding(
               padding: const EdgeInsets.symmetric(
@@ -108,10 +141,15 @@ class AboutPage extends ConsumerWidget {
                 vertical: AppSpacing.sm,
               ),
               child: Text(
-                '角色数据来自 AniList。\n'
-                '图标为项目自绘。\n'
-                '基于 Flutter 构建。',
-                style: AppTextStyles.caption,
+                '· Bangumi 番组计划 — 角色数据\n'
+                '· AniList — 补充数据\n'
+                '· lunar — 农历与黄历推算\n'
+                '· Flutter — 应用框架\n\n'
+                '全部界面图标为项目自绘 SVG，未使用图标字体或表情符号。',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.textSecondary,
+                  height: 1.7,
+                ),
               ),
             ),
           ]),
