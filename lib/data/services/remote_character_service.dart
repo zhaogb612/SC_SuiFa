@@ -530,15 +530,24 @@ class MultiSourceSearchService implements RemoteCharacterService {
         day >= 1 &&
         day <= _daysInMonth(month);
 
-    // 没有合法生日 → 无法加入生日簿，返回 null。
-    // 调用方据此提示「角色存在但缺生日」。
-    if (!validDate) return null;
-
     final nameNative = detail['name'] as String? ?? '';
     final nameCn = _extractChineseName(detail);
     final images = detail['images'];
     final avatar = images is Map ? images['large'] as String? : null;
 
+    // ═══════════════════════════════════════════════════════
+    //  即使没有生日，也要返回记录（带头像）
+    // ═══════════════════════════════════════════════════════
+    //
+    // 用户反馈：「搜灰原哀，返回灰色头像、生日 0-0」。
+    //
+    // 旧实现这里直接 `return null`，把**头像也一起丢了**。
+    // 结果用户看到一个灰头像的空壳，还以为是应用坏了。
+    //
+    // 现在改为：没有生日时 month/day 保持 0，
+    // 但名字和头像照常返回。
+    // UI 会根据 month == 0 显示「数据源未记录生日」，
+    // 同时正常显示头像——用户至少知道「找到了这个人」。
     return CharacterRecord(
       id: 'bgm:$id',
       source: 'bgm',
@@ -547,8 +556,8 @@ class MultiSourceSearchService implements RemoteCharacterService {
       nameCn: nameCn,
       nameNative: nameNative,
       nameOriginal: null,
-      month: month,
-      day: day,
+      month: validDate ? month : 0,
+      day: validDate ? day : 0,
       avatar: avatar,
     );
   }

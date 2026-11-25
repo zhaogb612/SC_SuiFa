@@ -51,10 +51,12 @@ import 'data/database/encrypted_database.dart';
 import 'data/repositories/diary_unlock_service.dart';
 import 'data/repositories/drift_diary_repository.dart';
 import 'data/repositories/drift_memo_repository.dart';
+import 'data/repositories/character_cache_repository.dart';
 import 'data/repositories/drift_person_repository.dart';
 import 'data/services/character_dataset.dart';
 import 'data/services/secure_storage_service.dart';
 import 'features/diary/diary_providers.dart';
+import 'features/home/home_providers.dart';
 import 'features/memo/memo_providers.dart';
 import 'features/splash/splash_page.dart';
 
@@ -106,6 +108,7 @@ class _AppDeps {
     required this.secureStorage,
     required this.unlockService,
     required this.datasetFuture,
+    required this.characterCache,
   });
 
   final SharedPreferences prefs;
@@ -117,6 +120,7 @@ class _AppDeps {
   final FlutterSecureStorageService secureStorage;
   final DiaryUnlockService unlockService;
   final Future<CharacterDataset> datasetFuture;
+  final CharacterCacheRepository characterCache;
 }
 
 /// 初始化完成后的依赖（null 表示还在加载）。
@@ -184,6 +188,7 @@ Future<_AppDeps> _bootstrap(AppDatabase database) async {
     secureStorage: secureStorage,
     unlockService: unlockService,
     datasetFuture: datasetFuture,
+    characterCache: CharacterCacheRepository(database),
   );
 }
 
@@ -255,6 +260,8 @@ class _BootstrapAppState extends State<_BootstrapApp> {
         appPreferencesProvider.overrideWithValue(deps.appPreferences),
         sharedPreferencesProvider.overrideWithValue(deps.prefs),
         diaryUnlockServiceProvider.overrideWithValue(deps.unlockService),
+        characterCacheProvider
+            .overrideWithValue(deps.characterCache),
       ],
       child: const BirthdayBookApp(),
     );

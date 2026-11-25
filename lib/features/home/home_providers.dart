@@ -12,6 +12,7 @@ import '../../core/utils/birthday_calculator.dart';
 import '../../data/services/character_dataset.dart';
 import '../../data/services/remote_character_service.dart';
 import '../../domain/models/birthday_countdown.dart';
+import '../../data/repositories/character_cache_repository.dart';
 import '../../domain/models/person.dart';
 import '../../domain/models/reminder_rule.dart';
 
@@ -131,6 +132,7 @@ final characterSearchProvider =
   // 但这个阈值设得很高（20 条），因为本地数据集只有 669 条，
   // 能命中 20 条以上说明查询确实很宽泛。
   final remote = ref.watch(remoteCharacterServiceProvider);
+  final cache = ref.watch(characterCacheProvider);
 
   RemoteSearchResult? remoteResult;
   String? remoteError;
@@ -146,6 +148,24 @@ final characterSearchProvider =
     }
   }
 
+  // ═══════════════════════════════════════════════════════════
+  //  先用缓存填一遍，命中缓存的条目立刻有头像和生日
+  // ═══════════════════════════════════════════════════════════
+  //
+  // 用户反馈：「每次打开都一条条加载，应该做本地缓存」。
+  //
+  // 这里在补齐网络请求之前先查本地缓存：
+  // · 命中 → 直接用缓存的头像和生日，UI 立刻完整
+  // · 未命中 → 保持占位，下面再走网络补齐
+  //
+  // 效果：同一个角色第二次搜到就是瞬间完整显示。
+  Map<String, CharacterRecord> cachedMap = const {};
+  if (cache != null && remoteResult != null && remoteResult.records.isNotEmpty) {
+    cachedMap = await cache.getMany(
+      remoteResult.records.map((r) => r.id).toList(),
+    );
+  }
+
   // ── 合并去重 ────────────────────────────────────────────────
   // 依据「显示名 + 月 + 日」判重，避免同名同生日的重复条目
   final seen = <String>{
@@ -156,7 +176,10 @@ final characterSearchProvider =
 
   if (remoteResult != null) {
     for (final rec in remoteResult.records) {
-      final view = CharacterRecordView.fromRecord(rec);
+      // 缓存优先：命中则直接用缓存里的头像和生日，
+      // 列表一出现就是完整的，不用等网络
+      final effective = cachedMap[rec.id] ?? rec;
+      final view = CharacterRecordView.fromRecord(effective);
       final key = '${view.name}|${view.month}|${view.day}';
       if (seen.contains(key)) continue;
       seen.add(key);
@@ -164,48 +187,51 @@ final characterSearchProvider =
     }
   }
 
-  // ── 后台补齐线上结果的详情 ──────────────────────────────────
+  // ── 补齐剩余未命中缓存的条目 ────────────────────────────────
   //
   // ═══════════════════════════════════════════════════════════
-  //  为什么需要这一步
+  //  两层策略
   // ═══════════════════════════════════════════════════════════
   //
-  // 用户反馈：「搜出来的角色很多没有生日、没有头像」。
+  // 1. 本地缓存（上面已做）——零延迟
+  // 2. 网络补齐（这里）——只处理缓存没有的
   //
-  // 根因：为了让搜索在 1.4 秒内返回（而不是 10 秒），
-  // 线上结果的 month/day 用了 0 占位，头像也是 null，
-  // 详情要等用户点某一条才加载。
+  // 这样同一角色第二次搜到就是瞬间完整，
+  // 只有真正新的角色才走网络。
   //
-  // 但用户看到列表时并不知道哪些只是「还没加载」，
-  // 只感觉这个应用搜出来的东西是空壳。
-  //
-  // 这里做渐进补齐：
-  // · 先返回列表（不阻塞首屏）
-  // · 后台逐条取详情，每拿到一条就替换掉占位项
-  // · 用户会看到「生日待加载」一个个变成真实日期
-  //
-  // 只补前 12 条——补太多请求会拖垮反代，
-  // 而且用户通常只看前几屏。
+  // 网络补齐限 12 条：每条约 600ms，
+  // 补太多会拖垮 Bangumi 反代。
   if (remoteResult != null && remoteResult.needsDetail) {
     final stale = merged
-        .where((v) => v.month == 0 || v.avatar == null)
+        .where((v) =>
+            (v.month == 0 || v.avatar == null) &&
+            !cachedMap.containsKey(v.id))
         .take(12)
         .toList();
+
+    final fetched = <CharacterRecord>[];
 
     for (final view in stale) {
       try {
         final detail = await remote.loadDetail(view.id);
-        if (detail == null || detail.month == 0) continue;
+        if (detail == null) continue;
 
-        // 就地替换
+        // 即使 detail.month == 0（数据源确实没生日）也要用它的头像，
+        // 否则用户看到的永远是灰色占位
         final idx = merged.indexWhere((m) => m.id == view.id);
-        if (idx < 0) continue;
-
-        merged[idx] = CharacterRecordView.fromRecord(detail);
+        if (idx >= 0) {
+          merged[idx] = CharacterRecordView.fromRecord(detail);
+        }
+        fetched.add(detail);
       } catch (e) {
         // 单条失败不影响其他条目
         debugPrint('补齐详情失败 ${view.id}: $e');
       }
+    }
+
+    // 批量写回缓存，下次搜同一个词就瞬间完整
+    if (cache != null && fetched.isNotEmpty) {
+      await cache.putMany(fetched);
     }
   }
 
@@ -301,6 +327,14 @@ class SearchOutcome {
 final remoteCharacterServiceProvider =
     Provider<RemoteCharacterService>((ref) {
   return const MultiSourceSearchService();
+});
+
+/// 角色缓存仓储。
+///
+/// 在 main() 中通过 override 注入。
+/// 未注入时为 null，搜索退化为「无缓存」但功能正常。
+final characterCacheProvider = Provider<CharacterCacheRepository?>((ref) {
+  return null;
 });
 
 /// 搜索结果中使用的视图对象。

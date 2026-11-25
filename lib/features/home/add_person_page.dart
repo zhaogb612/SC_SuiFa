@@ -344,16 +344,17 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
       if (!mounted) return;
       setState(() => _loadingDetailId = null);
 
-      if (full == null) {
+      if (full == null || full.month == 0) {
         // 没有生日 → 明确告知，而不是静默失败
         await showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('无法添加'),
+            title: const Text('数据源没有 TA 的生日'),
             content: Text(
-              '「${item.name}」在数据源里没有记录生日，'
-              '因此无法计算倒计时。\n\n'
-              '你可以手动为 TA 录入生日。',
+              '「${item.name}」在 Bangumi 和 AniList 里都没有生日记录。\n\n'
+              '这不是应用的问题——很多角色本来就没有官方生日设定'
+              '（灰原哀、绫波丽都属于这类）。\n\n'
+              '如果你知道 TA 的生日，可以手动录入。',
             ),
             actions: [
               TextButton(
@@ -567,7 +568,10 @@ class _ResultTile extends StatelessWidget {
                     if (item.month == 0) ...[
                       const SizedBox(height: 1),
                       Text(
-                        '生日待加载',
+                        // 「待加载」会让人以为等一下就有，
+                        // 但如果数据源本来就没记录，会一直等不到。
+                        // 用「源无记录」更准确。
+                        '数据源无生日记录',
                         style: AppTextStyles.label.copyWith(
                           color: AppColors.textDisabled,
                         ),

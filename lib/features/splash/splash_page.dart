@@ -1,34 +1,32 @@
-/// 应用启动加载页。
+/// 应用启动页。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  为什么需要这一页
+///  设计要点
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 用户反馈：「点击应用后要在桌面等待 3 秒才进入，没有启动图」。
+/// 用户要求：
+/// · 随主题变动（深色 / 浅色都要适配）
+/// · 中间显示应用图标
+/// · 图标是**不带背景的纯 SVG**，黑色
 ///
-/// 原因是 main() 里有**两个平台通道 await 在 runApp 之前**：
-///
-///   1. SharedPreferences.getInstance()  读 XML，平台通道往返
-///   2. getApplicationDocumentsDirectory()  又一次平台通道往返
-///
-/// 低端机上这两个合计 1–3 秒。这期间：
-/// · Android 已经撤掉原生启动图（进程已启动）
-/// · Flutter 还没画出第一帧
-/// → 屏幕上什么都没有，用户以为卡死了。
+/// 这里用 [AppIcons.cake]——与桌面图标同一个蛋糕造型，
+/// 单色线性 SVG，无任何底色方块。
+/// 颜色跟随主题：浅色模式近黑，深色模式近白（否则看不见）。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  解决思路
+///  为什么要先 runApp 再初始化
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 改成**先 runApp，再初始化**：
+/// 旧实现在 runApp 之前有两个平台通道 await：
+///   SharedPreferences.getInstance()  与
+///   getApplicationDocumentsDirectory()
 ///
-///   1. 立即画出这一页（纯 Flutter，无需任何平台通道）
-///   2. 后台异步加载依赖
-///   3. 加载完成后切换到真正的应用
+/// 低端机上合计 1–3 秒。这期间：
+/// · Android 已撤掉原生启动图（进程起来了）
+/// · Flutter 还没画第一帧（还在等 await）
+/// → 屏幕上什么都没有，用户以为卡死。
 ///
-/// 视觉上与原生启动图完全一致（同底色、同图标、同位置），
-/// 用户感觉是「启动图停留了一会儿然后进入应用」，
-/// 而不是「黑屏 3 秒」。
+/// 本页是纯 Flutter 组件，不碰任何平台通道，几毫秒就能出帧。
 library;
 
 import 'package:flutter/material.dart';
@@ -37,7 +35,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../shared/widgets/app_icon.dart';
 
-/// 启动加载页。
+/// 启动页。
 class SplashPage extends StatefulWidget {
   /// 创建页面。
   const SplashPage({super.key});
@@ -55,7 +53,7 @@ class _SplashPageState extends State<SplashPage>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 1100),
     )..repeat(reverse: true);
   }
 
@@ -67,8 +65,27 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
-    // 与原生启动图同色，切换时没有色差
-    const bg = Color(0xFFFBFBFD);
+    // ═══════════════════════════════════════════════════════
+    //  跟随系统主题
+    // ═══════════════════════════════════════════════════════
+    //
+    // 启动页在 ProviderScope 之外，读不到 AppColors 的同步值，
+    // 所以直接用 MediaQuery 的平台亮度判断。
+    //
+    // 这也符合直觉：用户手机是深色模式，启动图就该是深色。
+    final isDark =
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+
+    // 背景：与主题背景同色，避免进入应用时色差跳变
+    final bg = isDark ? const Color(0xFF0D1117) : const Color(0xFFFBFBFD);
+
+    // 图标颜色：浅色模式用近黑，深色模式用近白
+    // （纯黑图标在深色背景上完全看不见）
+    final fg = isDark ? const Color(0xFFE6EDF3) : const Color(0xFF0F1A2E);
+
+    // 副标题与加载条用弱化色
+    final muted = isDark ? const Color(0xFF7D8590) : const Color(0xFF8A94A6);
+    final accent = isDark ? const Color(0xFF6E9BFF) : const Color(0xFF2F6BFF);
 
     return Scaffold(
       backgroundColor: bg,
@@ -76,52 +93,63 @@ class _SplashPageState extends State<SplashPage>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // 应用图标（与桌面图标同一份 SVG 语义）
-            const AppIcon(AppIcons.cake, size: 72, color: Color(0xFF0F1A2E)),
+            // ── 应用图标（纯 SVG，无背景）──────────────────
+            //
+            // 与桌面图标同一造型的蛋糕线稿。
+            // AppIcon 内部用 SvgPicture 渲染，天然支持着色。
+            AppIcon(
+              AppIcons.cake,
+              size: 76,
+              color: fg,
+              semanticLabel: '岁笺',
+            ),
+
             const SizedBox(height: AppSpacing.xl),
 
-            // 应用名
+            // ── 应用名 ────────────────────────────────────
             Text(
               '岁笺',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 21,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF0F1A2E),
-                letterSpacing: 4,
+                color: fg,
+                letterSpacing: 5,
                 decoration: TextDecoration.none,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
 
-            // 副标题
+            const SizedBox(height: AppSpacing.xs),
+
+            // ── 副标题 ────────────────────────────────────
             Text(
               '记录重要的日子',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF8A94A6),
-                letterSpacing: 1,
+                color: muted,
+                letterSpacing: 1.5,
                 decoration: TextDecoration.none,
               ),
             ),
+
             const SizedBox(height: AppSpacing.xxl),
 
-            // 加载指示：细线，克制
+            // ── 加载指示 ──────────────────────────────────
+            //
+            // 一条呼吸式细线，比转圈更克制，也不抢图标注意力。
             FadeTransition(
-              opacity: Tween<double>(begin: 0.25, end: 1.0).animate(
+              opacity: Tween<double>(begin: 0.2, end: 1).animate(
                 CurvedAnimation(
                   parent: _controller,
                   curve: Curves.easeInOut,
                 ),
               ),
-              child: const SizedBox(
-                width: 20,
+              child: Container(
+                width: 24,
                 height: 2,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Color(0xFF2F6BFF),
-                    borderRadius: BorderRadius.all(Radius.circular(1)),
-                  ),
+                decoration: BoxDecoration(
+                  color: accent,
+                  borderRadius: BorderRadius.circular(1),
                 ),
               ),
             ),

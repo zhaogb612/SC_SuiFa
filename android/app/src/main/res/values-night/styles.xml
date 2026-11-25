@@ -3,10 +3,12 @@
     <!--
       深色模式下的启动主题。
 
-      注意：**故意使用 Theme.Light.NoTitleBar 而不是 Theme.Black**。
-      本应用只提供亮色主题（见 docs/07-UI设计规范.md），
-      若系统处于深色模式而启动屏用黑色，
-      会出现「黑屏 → 白底界面」的突兀跳变。
+      背景指向 @color/splash_background，而 values-night/colors.xml
+      把这个颜色覆盖成 #0D1117（深色）。
+
+      父主题仍用 Theme.Light.NoTitleBar 而非 Theme.Black：
+      我们只需要控制 windowBackground，不需要系统再叠加一层黑色，
+      否则部分 ROM 上会出现双重变暗。
     -->
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>

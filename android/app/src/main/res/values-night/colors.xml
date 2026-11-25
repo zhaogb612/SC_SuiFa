@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ═══════════════════════════════════════════════════════
+         深色模式下的启动屏底色
+         ═══════════════════════════════════════════════════════
+         与 lib/core/constants/app_colors.dart 的
+         AppPalette.dark.background (#0D1117) 保持一致。
+
+         为什么必须单独一份：
+         旧版本的 values-night/styles.xml 里虽然写着「深色模式」，
+         但 windowBackground 仍指向 @color/splash_background
+         （#FBFBFD，白色），于是深色模式用户点击图标后
+         会先闪一下白屏，再进入深色界面。
+
+         这个文件会被系统在深色模式下自动选中，
+         覆盖 values/colors.xml 里的同名颜色。
+    -->
+    <color name="splash_background">#0D1117</color>
+</resources>
