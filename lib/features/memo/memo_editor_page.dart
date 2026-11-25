@@ -10,6 +10,7 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../domain/models/memo.dart';
 import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_toast.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'memo_providers.dart';
 
@@ -324,9 +325,7 @@ class _MemoEditorPageState extends ConsumerState<MemoEditorPage> {
     final title = _titleController.text.trim();
 
     if (content.isEmpty && title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('内容不能为空')),
-      );
+      AppToast.show(context, '内容不能为空');
       return;
     }
 
@@ -366,15 +365,11 @@ class _MemoEditorPageState extends ConsumerState<MemoEditorPage> {
       if (!mounted) return;
       Navigator.of(context).pop();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('已保存')),
-      );
+      AppToast.show(context, '已保存');
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('保存失败：$e')),
-      );
+      AppToast.show(context, '保存失败：$e');
     }
   }
 
@@ -406,9 +401,7 @@ class _MemoEditorPageState extends ConsumerState<MemoEditorPage> {
       Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('删除失败：$e')),
-      );
+      AppToast.show(context, '删除失败：$e');
     }
   }
 }

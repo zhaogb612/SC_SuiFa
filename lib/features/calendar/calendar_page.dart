@@ -28,6 +28,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../data/services/calendar_info_service.dart';
 import '../../domain/models/person.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
@@ -163,6 +164,139 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     });
   }
 
+  /// 选中日期的农历与宜忌信息卡。
+  ///
+  /// 展示客观的历法信息（农历、干支、星座、节气、宜忌、冲煞），
+  /// 不编造「今日运势好/差」这类没有依据的结论。
+  Widget _buildDayInfoCard() {
+    final selected = _selected;
+    if (selected == null) return const SizedBox.shrink();
+
+    final info = const CalendarInfoService().infoOf(selected);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 第一行：农历日期 + 星座
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      info.lunarText,
+                      style: AppTextStyles.bodyStrong,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  _tag(info.constellation, AppColors.primary),
+                  if (info.jieQi.isNotEmpty) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    _tag(info.jieQi, AppColors.danger),
+                  ],
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+
+              // 第二行：干支 + 生肖 + 星期
+              Text(
+                '年 月 '
+                '日 · 年 · ',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.textTertiary,
+                ),
+              ),
+
+              // 宜忌
+              if (info.yi.isNotEmpty || info.ji.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                if (info.yi.isNotEmpty)
+                  _buildYiJi('宜', info.yi, AppColors.primary),
+                if (info.ji.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  _buildYiJi('忌', info.ji, AppColors.danger),
+                ],
+              ],
+
+              // 冲煞
+              if (info.chong.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '冲煞：',
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tag(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(
+        text,
+        style: AppTextStyles.label.copyWith(color: color, fontSize: 10),
+      ),
+    );
+  }
+
+  Widget _buildYiJi(String label, List<String> items, Color color) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: AppTextStyles.label.copyWith(
+                color: color,
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            items.take(6).join(' · '),
+            style: AppTextStyles.label.copyWith(
+              color: AppColors.textSecondary,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+
   // ── 星期标题 ────────────────────────────────────────────────
 
   Widget _buildWeekdayRow() {
@@ -228,6 +362,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           isToday: isToday,
           isSelected: isSelected,
           birthdayCount: byDay[d]?.length ?? 0,
+          lunarLabel: const CalendarInfoService().shortLabel(date),
           onTap: () => setState(() => _selected = date),
         ),
       );
@@ -397,6 +532,7 @@ class _DayCell extends StatelessWidget {
     required this.isToday,
     required this.isSelected,
     required this.birthdayCount,
+    required this.lunarLabel,
     required this.onTap,
   });
 
@@ -404,6 +540,10 @@ class _DayCell extends StatelessWidget {
   final bool isToday;
   final bool isSelected;
   final int birthdayCount;
+
+  /// 农历或节气的短标签（如「廿二」「立冬」）。
+  final String lunarLabel;
+
   final VoidCallback onTap;
 
   @override
@@ -411,7 +551,7 @@ class _DayCell extends StatelessWidget {
     // 订阅主题变化，避免切换后仍显示旧配色
     AppColors.watch(context);
     // 选中态：品牌色实心
-    // 今天：品牌色描边
+    // 今天：品牌色浅底
     // 有生日：下方小圆点
     final bgColor = isSelected
         ? AppColors.primary
@@ -421,8 +561,13 @@ class _DayCell extends StatelessWidget {
         ? AppColors.white
         : (isToday ? AppColors.primary : AppColors.textPrimary);
 
+    // 农历小字：选中时用白色半透明，否则用弱化色
+    final lunarColor = isSelected
+        ? AppColors.white.withValues(alpha: 0.75)
+        : AppColors.textTertiary;
+
     return Padding(
-      padding: const EdgeInsets.all(2),
+      padding: const EdgeInsets.all(1),
       child: Material(
         color: bgColor,
         borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -436,12 +581,27 @@ class _DayCell extends StatelessWidget {
                 '$day',
                 style: AppTextStyles.numberSmall.copyWith(
                   color: textColor,
+                  fontSize: 14,
+                  height: 1.1,
                   fontWeight:
                       isToday || isSelected ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
+              // 农历 / 节气
+              if (lunarLabel.isNotEmpty)
+                Text(
+                  lunarLabel,
+                  style: AppTextStyles.label.copyWith(
+                    color: lunarColor,
+                    fontSize: 8,
+                    height: 1.1,
+                    letterSpacing: 0,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                ),
               if (birthdayCount > 0) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

@@ -45,6 +45,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_icon.dart';
+import '../../../shared/widgets/app_toast.dart';
 
 /// 附件 embed 的类型标识。
 abstract final class AttachmentEmbedType {
@@ -205,9 +206,7 @@ class _AudioAttachmentCardState extends State<AudioAttachmentCard> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _available = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('无法播放这段录音')),
-      );
+      AppToast.show(context, '无法播放这段录音');
     }
   }
 
@@ -309,21 +308,15 @@ class FileAttachmentCard extends StatelessWidget {
     final file = File(meta.path);
     if (!await file.exists()) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('文件已不存在')),
-      );
+      AppToast.show(context, '文件已不存在');
       return;
     }
 
     final result = await OpenFilex.open(meta.path);
     if (result.type != ResultType.done && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
+      AppToast.show(context, 
             '没有能打开 .${_extOf(meta.name)} 的应用',
-          ),
-        ),
-      );
+          );
     }
   }
 
@@ -368,7 +361,20 @@ class _AttachmentShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    // ═══════════════════════════════════════════════════════
+    //  拦截点击，避免触发 Quill 的选区工具栏
+    // ═══════════════════════════════════════════════════════
+    //
+    // 用户反馈：「点击卡片背后会出现『编辑』」。
+    //
+    // 那是 Quill 的 showToolbar——点击卡片时触摸穿透到编辑器，
+    // 光标落到相邻行，于是浮出复制/粘贴/编辑菜单。
+    //
+    // Listener 在这里吞掉 pointer 事件，
+    // 卡片内部的按钮仍能正常工作，但不会传到下面的编辑器。
+    return Listener(
+      onPointerDown: (_) {},
+      child: Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Material(
         color: AppColors.surfaceSunken,
@@ -440,6 +446,7 @@ class _AttachmentShell extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

@@ -19,6 +19,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../data/services/remote_character_service.dart';
 import '../../domain/models/person.dart';
 import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_toast.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'home_providers.dart';
 import 'person_edit_page.dart';
@@ -435,9 +436,7 @@ class _AddPersonPageState extends ConsumerState<AddPersonPage> {
     if (!mounted) return;
     Navigator.of(context).pop();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('已添加「${record.name}」')),
-    );
+    AppToast.show(context, '已添加「${record.name}」');
   }
 
   Future<void> _openManualEntry({String? name}) async {

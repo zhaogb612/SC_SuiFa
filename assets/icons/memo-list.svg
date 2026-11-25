@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.5"
+     stroke-linecap="round" stroke-linejoin="round">
+  <!-- 备忘录：带勾选框的清单 -->
+  <rect x="3" y="4" width="5" height="5" rx="1.2"/>
+  <path d="M4.4 6.5 5.6 7.7 7.4 5.6"/>
+  <path d="M11 6h9"/>
+  <rect x="3" y="15" width="5" height="5" rx="1.2"/>
+  <path d="M11 17h9"/>
+  <path d="M11 20h5"/>
+</svg>

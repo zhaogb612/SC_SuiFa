@@ -21,6 +21,7 @@ import '../../data/services/avatar_service.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../domain/models/person.dart';
 import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_toast.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'home_providers.dart';
 
@@ -316,9 +317,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
         // 看起来像「换了没生效」
         _avatarUrl = null;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('已设置头像，记得点保存')),
-      );
+      AppToast.show(context, '已设置头像，记得点保存');
     } else if (result case AvatarPickFailure(:final message)) {
       await showDialog<void>(
         context: context,
@@ -543,9 +542,7 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
   Future<void> _save() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请填写名字')),
-      );
+      AppToast.show(context, '请填写名字');
       return;
     }
 

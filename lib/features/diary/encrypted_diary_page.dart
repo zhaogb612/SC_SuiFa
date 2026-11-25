@@ -23,6 +23,7 @@ import '../../data/services/biometric_service.dart';
 import '../../data/services/secure_storage_service.dart';
 import '../../domain/models/diary_entry.dart';
 import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_toast.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'diary_editor_page.dart';
 import 'diary_providers.dart';
@@ -639,9 +640,7 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage>
     });
 
     if (!silent) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('已锁定')),
-      );
+      AppToast.show(context, '已锁定');
     }
   }
 
@@ -683,9 +682,7 @@ class _EncryptedDiaryPageState extends ConsumerState<EncryptedDiaryPage>
     if (!mounted) return;
     setState(() => _biometricEnabled = true);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('已开启指纹解锁')),
-    );
+    AppToast.show(context, '已开启指纹解锁');
   }
 
   // ── 已解锁：列表 ────────────────────────────────────────────

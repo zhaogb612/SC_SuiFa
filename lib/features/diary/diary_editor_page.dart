@@ -40,6 +40,7 @@ import '../../data/services/attachment_service.dart';
 import '../../data/services/diary_image_service.dart';
 import '../../domain/models/diary_entry.dart';
 import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_toast.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'diary_providers.dart';
 import 'widgets/attachment_cards.dart';
@@ -650,9 +651,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
         case ImagePickSuccess(:final path):
           _insertImageEmbed(path);
           _referencedImages.add(path);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('已插入图片')),
-          );
+          AppToast.show(context, '已插入图片');
 
         case ImagePickFailure(:final message):
           await showDialog<void>(
@@ -759,9 +758,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
       });
 
       if (path == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('没有录到有效音频')),
-        );
+        AppToast.show(context, '没有录到有效音频');
         return;
       }
 
@@ -827,9 +824,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
     _insertEmbed(embed);
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('已插入录音')),
-    );
+    AppToast.show(context, '已插入录音');
   }
 
   // ── 文档导入 ────────────────────────────────────────────────
@@ -862,9 +857,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
       _insertEmbed(embed);
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('已添加「${result.fileName}」')),
-      );
+      AppToast.show(context, '已添加「${result.fileName}」');
     } catch (e) {
       if (!mounted) return;
       await showDialog<void>(
@@ -916,9 +909,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
   Future<void> _save() async {
     final plain = _quillController.document.toPlainText().trim();
     if (plain.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('内容不能为空')),
-      );
+      AppToast.show(context, '内容不能为空');
       return;
     }
 
@@ -965,15 +956,11 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
       if (!mounted) return;
       Navigator.of(context).pop();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('已保存')),
-      );
+      AppToast.show(context, '已保存');
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('保存失败：$e')),
-      );
+      AppToast.show(context, '保存失败：$e');
     }
   }
 
@@ -1008,9 +995,7 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
       Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('删除失败：$e')),
-      );
+      AppToast.show(context, '删除失败：$e');
     }
   }
 }
@@ -1051,9 +1036,7 @@ class _ToolButton extends StatelessWidget {
             ? onTap
             : () {
                 if (hint != null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(hint!)),
-                  );
+                  AppToast.show(context, hint!);
                 }
               },
         child: Column(

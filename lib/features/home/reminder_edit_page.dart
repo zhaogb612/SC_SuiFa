@@ -26,6 +26,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../domain/models/person.dart';
 import '../../domain/models/reminder_rule.dart';
 import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_toast.dart';
 import '../../shared/widgets/app_widgets.dart';
 
 /// 提醒编辑页。
@@ -184,9 +185,7 @@ class _ReminderEditPageState extends ConsumerState<ReminderEditPage> {
     if (!mounted) return;
 
     if (!result.success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('提醒排程失败：${result.error}')),
-      );
+      AppToast.show(context, '提醒排程失败：${result.error}');
     }
   }
 

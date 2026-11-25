@@ -222,18 +222,18 @@ class AppShell extends StatelessWidget {
             label: '生日簿',
           ),
           NavigationDestination(
-            icon: AppIcon(AppIcons.notebook, size: 24),
+            icon: AppIcon(AppIcons.diaryBook, size: 24),
             selectedIcon: AppIcon(
-              AppIcons.notebook,
+              AppIcons.diaryBook,
               size: 24,
               color: AppColors.primary,
             ),
             label: '日记',
           ),
           NavigationDestination(
-            icon: AppIcon(AppIcons.notebook, size: 24),
+            icon: AppIcon(AppIcons.memoList, size: 24),
             selectedIcon: AppIcon(
-              AppIcons.notebook,
+              AppIcons.memoList,
               size: 24,
               color: AppColors.primary,
             ),

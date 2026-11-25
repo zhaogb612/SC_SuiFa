@@ -93,6 +93,18 @@ abstract final class AppIcons {
   /// 相机（拍照设置头像）。
   static const String camera = '$_base/camera.svg';
 
+  /// 关闭（叉号）。
+  static const String close = '$_base/close.svg';
+
+  /// 日记：摊开的书。
+  ///
+  /// 与 [memoList] 区分——之前两者都用 notebook，
+  /// 底部导航第 2、3 个图标长得一样，用户根本分不清。
+  static const String diaryBook = '$_base/diary-book.svg';
+
+  /// 备忘录：带勾选框的清单。
+  static const String memoList = '$_base/memo-list.svg';
+
   /// 导入文件（带折角的文档 + 下箭头）。
   ///
   /// 比原来单纯的「向上箭头」更能表达「往日记里加一个文件」。
