@@ -163,24 +163,30 @@ class HomePage extends ConsumerWidget {
     }
 
     // ═══════════════════════════════════════════════════════════
-    //  按「最近 7 天」分组
+    //  三段式分组
     // ═══════════════════════════════════════════════════════════
     //
-    // 用户要求：「生日在最近 7 天内就单独分一组，
-    //          用横线隔出来，让它突出一点」。
+    // 用户要求：
+    //   · 「直接显示最近生日、全部生日」
+    //   · 「还有个当日生日」
+    //   · 「分组标不要那么显眼，别丧失美观」
     //
-    // 分组依据是 countdown.days（距下次生日的天数）：
-    //   upcoming  1–7 天  → 单独一组，顶部加醒目标记
-    //   later     8 天以上
+    // 分成三段，标题一律用最克制的小号灰字：
+    //   当日生日   今天（0 天）
+    //   最近生日   1–7 天
+    //   全部生日   8 天以上
     //
-    // 为什么不含 0 天：今天的寿星已经由上面的
-    // TodayStarCard 单独展示，再列一次是重复。
+    // 标题组件见 widgets/upcoming_header.dart——
+    // 上一版用了竖条+色标+横线，视觉噪音太大，已全部去掉。
+    final todayList = <PersonWithCountdown>[];
     final upcoming = <PersonWithCountdown>[];
     final later = <PersonWithCountdown>[];
 
     for (final item in items) {
       final d = item.countdown.days;
-      if (d >= 1 && d <= 7) {
+      if (d == 0) {
+        todayList.add(item);
+      } else if (d >= 1 && d <= 7) {
         upcoming.add(item);
       } else {
         later.add(item);
@@ -188,27 +194,53 @@ class HomePage extends ConsumerWidget {
     }
 
     return [
-      if (today.isNotEmpty) ...[
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.lg,
-            ),
-            child: TodayStarCard(
-              persons: today.cast(),
-              onTap: onOpenToday,
-            ),
-          ),
+      // ── 当日生日 ───────────────────────────────────────────
+      //
+      // 优先用 today（来自 todayPersonsProvider，含完整 Person），
+      // 没有则用 items 里 days == 0 的条目兜底。
+      if (todayList.isNotEmpty || today.isNotEmpty) ...[
+        const SliverToBoxAdapter(
+          child: SectionHeader('当日生日'),
         ),
+        if (today.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.xxs,
+                AppSpacing.lg,
+                AppSpacing.md,
+              ),
+              child: TodayStarCard(
+                persons: today.cast(),
+                onTap: onOpenToday,
+              ),
+            ),
+          )
+        else
+          SliverList.builder(
+            itemCount: todayList.length,
+            itemBuilder: (context, index) {
+              final item = todayList[index];
+              return BirthdayTile(
+                item: item,
+                showDivider: false,
+                onTap: () => onOpenPerson?.call(item.person.id),
+              );
+            },
+          ),
       ],
 
-      // ── 最近 7 天 ──────────────────────────────────────────
+      // ── 最近生日（7 天内）──────────────────────────────────
       if (upcoming.isNotEmpty) ...[
         SliverToBoxAdapter(
-          child: UpcomingHeader(count: upcoming.length),
+          child: SectionHeader(
+            '最近生日',
+            trailing: Text(
+              '${upcoming.length} 位',
+              style: HomeSectionStyle.normal,
+            ),
+          ),
         ),
         SliverList.builder(
           itemCount: upcoming.length,
@@ -223,40 +255,14 @@ class HomePage extends ConsumerWidget {
         ),
       ],
 
-      // ── 更远的日子 ─────────────────────────────────────────
+      // ── 全部生日 ───────────────────────────────────────────
       if (later.isNotEmpty) ...[
         SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              // 上面有「最近 7 天」组时留更多空隙，
-              // 用视觉间距把这组和上一组分开
-              upcoming.isNotEmpty ? AppSpacing.xl : AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                Text(
-                  '全部',
-                  style: AppTextStyles.overline,
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  '${later.length} 位',
-                  style: AppTextStyles.label.copyWith(
-                    color: AppColors.textDisabled,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                // 右侧细横线，把分组标题「顶」起来
-                Expanded(
-                  child: Container(
-                    height: 0.5,
-                    color: AppColors.hairline,
-                  ),
-                ),
-              ],
+          child: SectionHeader(
+            '全部生日',
+            trailing: Text(
+              '${later.length} 位',
+              style: HomeSectionStyle.normal,
             ),
           ),
         ),
