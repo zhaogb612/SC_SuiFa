@@ -30,6 +30,7 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/services/calendar_info_service.dart';
 import '../../domain/models/person.dart';
+import 'widgets/birthday_row.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
 import '../home/home_providers.dart';
@@ -66,25 +67,143 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     // 订阅主题变化，避免切换后仍显示旧配色
     AppColors.watch(context);
     final asyncPersons = ref.watch(personListProvider);
+    final persons = asyncPersons.asData?.value ?? const <Person>[];
 
+    // ═══════════════════════════════════════════════════════════
+    //  整页可滚动，而不是只让底部列表滚
+    // ═══════════════════════════════════════════════════════════
+    //
+    // 用户反馈：「角色生日区域太小，显示不完全」。
+    //
+    // 旧布局是 Column + Expanded：
+    //   头部/月历/信息卡占固定高度，只剩底部一点空间给生日列表。
+    //   当天如果有 5 个人过生日，只能看到 2-3 个，要滚动还得
+    //   在很小的区域里操作，很难用。
+    //
+    // 新布局：整个页面放进 CustomScrollView。
+    //   月历、信息卡、生日列表连成一个整体，
+    //   用户上下滑动就能看到全部内容，不再有「区域太小」。
+    //
+    // 另外用 SliverAppBar 让头部随滚动收起，
+    // 看完月历往下翻时，日期标题自动缩小让位——
+    // 这是 iOS / Harmony OS 原生应用常见的手法。
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            _buildHeader(),
-            _buildWeekdayRow(),
-            _buildMonthGrid(asyncPersons.asData?.value ?? const []),
-            const SizedBox(height: AppSpacing.lg),
-            Expanded(
-              child: _buildSelectedDayList(
-                asyncPersons.asData?.value ?? const [],
-              ),
+        child: CustomScrollView(
+          slivers: [
+            // 收起式头部
+            SliverToBoxAdapter(child: _buildHeader()),
+
+            // 星期标题
+            SliverToBoxAdapter(child: _buildWeekdayRow()),
+
+            // 月网格
+            SliverToBoxAdapter(child: _buildMonthGrid(persons)),
+
+            // 农历/星座/宜忌信息卡
+            SliverToBoxAdapter(child: _buildDayInfoCard()),
+
+            // 当天生日列表
+            _buildBirthdaySliver(persons),
+
+            // 底部留白，避免最后一项被手势条遮挡
+            const SliverToBoxAdapter(
+              child: SizedBox(height: AppSpacing.huge),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// 当天生日列表（sliver 版本，随整页一起滚动）。
+  Widget _buildBirthdaySliver(List<Person> persons) {
+    final selected = _selected;
+    if (selected == null) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
+
+    final birthdayPeople = persons
+        .where((p) =>
+            p.birthMonth == selected.month && p.birthDay == selected.day)
+        .toList();
+
+    return SliverMainAxisGroup(
+      slivers: [
+        // 分组标题
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                Text(
+                  '${selected.month} 月 ${selected.day} 日过生日',
+                  style: AppTextStyles.overline.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+                if (birthdayPeople.isNotEmpty) ...[
+                  const SizedBox(width: AppSpacing.xs),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: Text(
+                      '${birthdayPeople.length} 位',
+                      style: AppTextStyles.label.copyWith(
+                        color: AppColors.primary,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+
+        // 空状态 或 列表
+        if (birthdayPeople.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.xl,
+              ),
+              child: Center(
+                child: Text(
+                  '这天没有人生日',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.textDisabled,
+                  ),
+                ),
+              ),
+            ),
+          )
+        else
+          SliverList.builder(
+            itemCount: birthdayPeople.length,
+            itemBuilder: (context, index) {
+              final p = birthdayPeople[index];
+              return BirthdayRow(
+                person: p,
+                onTap: () => widget.onOpenPerson?.call(p.id),
+              );
+            },
+          ),
+      ],
     );
   }
 

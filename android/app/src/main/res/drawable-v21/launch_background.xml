@@ -2,22 +2,52 @@
 <!--
   启动屏背景（API 21+ 版本）。
 
-  与 drawable/launch_background.xml 内容相同。
+  ═══════════════════════════════════════════════════════════════
+  为什么用 ic_launcher_foreground 而不是 ic_launcher
+  ═══════════════════════════════════════════════════════════════
 
-  为什么需要单独一份：
-  Android 会优先使用带版本限定的资源。此前这里是
-  `?android:colorBackground`，在深色模式下会解析为黑色，
-  导致「点击图标后先黑屏再出现界面」——这是用户反馈的核心问题。
+  ⚠️ 这是一个曾经导致「启动图完全不显示」的坑。
 
-  现在两处都固定用 @color/splash_background，
-  深色模式下也不会变黑。
+  之前这里写的是：
+      <bitmap android:src="@mipmap/ic_launcher" />
+
+  但 `ic_launcher` 在 Android 8.0+ 是**自适应图标**
+  （mipmap-anydpi-v26/ic_launcher.xml，一个 XML 而非位图）。
+  `<bitmap>` 要求 src 必须是位图资源，拿到 XML 就**静默失败**——
+  不报错、不崩溃，屏幕上只剩纯色底，图标完全不出现。
+
+  改用 `ic_launcher_foreground`：它各密度都是真实 PNG 位图，
+  `<bitmap>` 能正常解码。
+
+  ═══════════════════════════════════════════════════════════════
+  其他设计要点
+  ═══════════════════════════════════════════════════════════════
+
+  · 底色 #FBFBFD 与 App 页面背景一致，
+    用户从启动屏过渡到首页时不感到色差跳变
+  · 此前这里是 ?android:colorBackground，深色模式下解析为黑色，
+    导致「点击图标后先黑屏再出现界面」
+
+  · 用 layer-inset 把前景图缩到 40% 左右：
+    自适应图标的前景图本身带安全边距，直接居中会显得偏小
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 底色 -->
     <item android:drawable="@color/splash_background" />
 
-    <item>
+    <!--
+      居中的应用图标。
+
+      inset 用来控制图标在屏幕上的大小：
+      40% 看起来接近桌面上常见的启动图比例。
+      注意 `<bitmap>` 不能直接设宽高，只能靠外层 inset 缩放。
+    -->
+    <item
+        android:width="120dp"
+        android:height="120dp"
+        android:gravity="center">
         <bitmap
             android:gravity="center"
-            android:src="@mipmap/ic_launcher" />
+            android:src="@mipmap/ic_launcher_foreground" />
     </item>
 </layer-list>

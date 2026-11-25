@@ -1,7 +1,15 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 启动屏底色。与 lib/core/constants/app_colors.dart 的
+    <!-- ═══════════════════════════════════════════════════════
+         启动屏底色
+         ═══════════════════════════════════════════════════════
+         与 lib/core/constants/app_colors.dart 的
          AppColors.background (#FBFBFD) 保持一致，
-         避免从启动屏过渡到首页时出现色差跳变。 -->
+         避免从启动屏过渡到首页时出现色差跳变。
+
+         注意：ic_launcher_background 定义在独立的
+         values/ic_launcher_background.xml 里，不要放到这里——
+         两个文件定义同名资源会导致 aapt2 报 Duplicate resources。
+    -->
     <color name="splash_background">#FBFBFD</color>
 </resources>

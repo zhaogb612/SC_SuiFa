@@ -25,6 +25,8 @@
 library;
 
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 
 import 'character_dataset.dart';
@@ -92,6 +94,35 @@ abstract interface class RemoteCharacterService {
   /// 返回 null 表示该角色没有生日数据，无法加入生日簿。
   /// 这是「按需加载」的入口：用户点击某条结果时才调用。
   Future<CharacterRecord?> loadDetail(String sourceId);
+
+  /// 后台渐进补齐一批结果的详情（生日、头像）。
+  ///
+  /// ═══════════════════════════════════════════════════════
+  ///  为什么需要
+  /// ═══════════════════════════════════════════════════════
+  ///
+  /// 用户反馈：「搜出来的角色很多没有生日、没有头像」。
+  ///
+  /// 根因：搜索为了速度（10 秒 → 1.4 秒），结果里
+  /// month/day 全是 0 占位，头像也是 null。
+  /// 详情要等用户点某一条才加载。
+  ///
+  /// 但用户看到列表时并不知道哪些「待加载」，
+  /// 只觉得「这应用搜出来的东西是空的」。
+  ///
+  /// 这个方法是折中：
+  /// · 列表先秒出（不阻塞）
+  /// · 后台逐个补齐，每补一个就回调一次
+  /// · UI 上那些「生日待加载」会逐个变成真实日期
+  ///
+  /// [onItemReady] 每补成一条就调用一次，
+  /// 让 UI 能渐进更新而不是等全部完成。
+  /// [maxItems] 限制补齐数量——补 20 条要 20 次请求，
+  /// 太多会拖垮反代。
+  Stream<CharacterRecord> enrichWithDetails(
+    List<CharacterRecord> records, {
+    int maxItems = 12,
+  });
 }
 
 /// 基于 Bangumi 反代 + AniList 的实现。
@@ -411,6 +442,44 @@ class MultiSourceSearchService implements RemoteCharacterService {
   static final Map<String, CharacterRecord?> _detailCache = {};
 
   @override
+  @override
+  Stream<CharacterRecord> enrichWithDetails(
+    List<CharacterRecord> records, {
+    int maxItems = 12,
+  }) async* {
+    // 只补前 maxItems 条：补太多请求会拖垮反代，
+    // 而且用户通常只看前几屏
+    final targets = records
+        .where((r) => r.month == 0 || r.avatar == null)
+        .take(maxItems);
+
+    for (final record in targets) {
+      try {
+        final detail = await loadDetail(record.id);
+        if (detail == null) {
+          // 这个角色在数据源里确实没有生日，
+          // 无法补齐——跳过，UI 保持「无生日数据」
+          continue;
+        }
+
+        // 用原名做兜底：搜索结果的 name 往往更准
+        yield CharacterRecord(
+          id: detail.id,
+          source: detail.source,
+          sourceId: detail.sourceId,
+          name: record.name.isNotEmpty ? record.name : detail.name,
+          nameNative: detail.nameNative,
+          nameOriginal: detail.nameOriginal,
+          month: detail.month,
+          day: detail.day,
+          avatar: detail.avatar,
+          nameCn: detail.nameCn,
+        );
+      } catch (e) {
+        debugPrint('补齐详情失败 ${record.id}: $e');
+      }
+    }
+  }
   Future<CharacterRecord?> loadDetail(String sourceId) async {
     // sourceId 形如 "bgm:7043" 或 "anilist:12345"
     final cached = _detailCache[sourceId];

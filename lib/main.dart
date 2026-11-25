@@ -1,12 +1,31 @@
 /// 应用入口。
 ///
-/// 职责仅限于：
-/// 1. 绑定 Flutter 引擎
-/// 2. 初始化时区数据库
-/// 3. 加载内置数据集
-/// 4. 装配依赖并启动 UI
+/// ═══════════════════════════════════════════════════════════════
+///  启动策略：先出画面，再干活
+/// ═══════════════════════════════════════════════════════════════
 ///
-/// **不在此处做业务逻辑**，保持冷启动路径尽量短。
+/// 用户反馈：「点击应用后要在桌面等待 3 秒才进入，没有启动图」。
+///
+/// **根因**：旧实现在 runApp 之前有两个平台通道 await：
+///
+///   1. SharedPreferences.getInstance()      读 XML 文件
+///   2. getApplicationDocumentsDirectory()    路径查询
+///
+/// 低端机上合计 1–3 秒。这期间：
+/// · Android 已撤掉原生启动图（进程起来了）
+/// · Flutter 还没画第一帧（还在等 await）
+/// → 屏幕上什么都没有，用户以为卡死。
+///
+/// **新策略**（业界常见做法，微信/淘宝都是这个套路）：
+///
+///   1. 立即 runApp 画出 [SplashPage]——纯 Flutter 组件，
+///      不碰任何平台通道，几毫秒就能出帧
+///   2. 后台异步完成初始化
+///   3. 就绪后重建 ProviderScope，切到真正的应用
+///
+/// 视觉上启动图「停留了一会儿」，而不是黑屏。
+///
+/// 注意：这不改变功能，只改变**谁先出现**。
 library;
 
 import 'dart:async';
@@ -16,7 +35,6 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -35,11 +53,10 @@ import 'data/repositories/drift_diary_repository.dart';
 import 'data/repositories/drift_memo_repository.dart';
 import 'data/repositories/drift_person_repository.dart';
 import 'data/services/character_dataset.dart';
-import 'data/services/notification_service.dart';
-import 'data/services/reminder_planner.dart';
 import 'data/services/secure_storage_service.dart';
 import 'features/diary/diary_providers.dart';
 import 'features/memo/memo_providers.dart';
+import 'features/splash/splash_page.dart';
 
 /// 内置数据集在 assets 中的路径。
 const String kDatasetAssetPath = 'assets/data/characters.json';
@@ -48,44 +65,73 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // ═══════════════════════════════════════════════════════════
-  //  启动性能约定
-  //
-  //  首帧之前的每一个 await 都会直接拖慢启动。实测发现
-  //  `secureStorage.read()` 与 `rootBundle.loadString()` 各自
-  //  要走一次平台通道 / 解压，在低端机上合计数百毫秒。
-  //
-  //  因此这里的原则是：
-  //    · 只做「没有它 UI 就画不出来」的同步初始化
-  //    · 其余全部改为惰性：需要时才加载
+  //  只做纯内存的同步初始化
   // ═══════════════════════════════════════════════════════════
-
-  // 时区数据库是纯内存操作，开销小且日期计算到处都要用，保留同步。
+  // 时区数据库是纯内存操作，且日期计算到处要用。
   tz_data.initializeTimeZones();
-
-  // 中文日期格式同理，是纯内存的表加载。
+  // 中文日期格式同理。
   initializeDateFormatting('zh_CN');
 
-  // ── 数据库 ────────────────────────────────────────────────
-  // 用 LazyDatabase 打开，构造时不碰磁盘，首次查询才真正连接。
+  // 数据库用 LazyDatabase，构造时不碰磁盘。
   final database = AppDatabase();
 
-  // ── 数据自检 ──────────────────────────────────────────────
-  // 清理历史遗留的非法生日记录（如「0 月 0 日」）。
-  // 放在 runApp 之后异步执行，不拖慢启动。
+  // ═══════════════════════════════════════════════════════════
+  //  立即出画面
+  // ═══════════════════════════════════════════════════════════
   //
-  // 早期版本因为搜索结果用 month=0 占位、补详情失败后直接入库，
-  // 产生了这类坏数据。现在除了堵住入口，还要清理存量。
+  // 这一步不等任何平台通道，几毫秒就有画面。
+  runApp(const _BootstrapApp());
 
+  // ═══════════════════════════════════════════════════════════
+  //  然后异步装配依赖
+  // ═══════════════════════════════════════════════════════════
+  try {
+    final deps = await _bootstrap(database);
+    _bootstrapState.value = deps;
+  } catch (e, st) {
+    debugPrint('初始化失败: $e\n$st');
+    _bootstrapError.value = '$e';
+  }
+}
+
+/// 初始化结果。
+class _AppDeps {
+  const _AppDeps({
+    required this.prefs,
+    required this.appPreferences,
+    required this.personRepository,
+    required this.memoRepository,
+    required this.diaryRepository,
+    required this.encryptedDiaryRepository,
+    required this.secureStorage,
+    required this.unlockService,
+    required this.datasetFuture,
+  });
+
+  final SharedPreferences prefs;
+  final AppPreferences appPreferences;
+  final DriftPersonRepository personRepository;
+  final DriftMemoRepository memoRepository;
+  final DriftDiaryRepository diaryRepository;
+  final DriftEncryptedDiaryRepository encryptedDiaryRepository;
+  final FlutterSecureStorageService secureStorage;
+  final DiaryUnlockService unlockService;
+  final Future<CharacterDataset> datasetFuture;
+}
+
+/// 初始化完成后的依赖（null 表示还在加载）。
+final ValueNotifier<_AppDeps?> _bootstrapState = ValueNotifier(null);
+
+/// 初始化错误信息。
+final ValueNotifier<String?> _bootstrapError = ValueNotifier(null);
+
+/// 完成依赖装配。
+Future<_AppDeps> _bootstrap(AppDatabase database) async {
   // ── 应用设置 ──────────────────────────────────────────────
-  // SharedPreferences 要读一个 XML 文件，有几十毫秒开销，
-  // 但它决定「要不要显示引导页」——没它无法决定首帧画什么，
-  // 所以只能在这里 await。
-  //
-  // 这是首帧前保留的唯一平台通道调用，其他都已改为惰性。
   final prefs = await SharedPreferences.getInstance();
   final appPreferences = AppPreferences(prefs);
 
-  // 加密日记库：不打开，用户进入加密日记模块时才解锁。
+  // ── 加密日记库 ────────────────────────────────────────────
   final docsDir = (await getApplicationDocumentsDirectory()).path;
   final encryptedManager = EncryptedDatabaseManager(
     databasePath: resolveEncryptedDbPath(docsDir),
@@ -98,67 +144,23 @@ Future<void> main() async {
   final encryptedDiaryRepository =
       DriftEncryptedDiaryRepository(manager: encryptedManager);
 
-  final secureStorage = const FlutterSecureStorageService();
+  const secureStorage = FlutterSecureStorageService();
   final unlockService = DiaryUnlockService(
     repository: encryptedDiaryRepository,
     secureStorage: secureStorage,
     manager: encryptedManager,
   );
 
-  // 注意：这里**不再** await unlockService.initialize()。
-  // 它内部要读 secure storage（平台通道），会阻塞首帧。
-  // 改由加密日记页在打开时自行判断（见 EncryptedDiaryPage.initState）。
+  // 注意：**不** await unlockService.initialize()。
+  // 它要读 secure storage（平台通道），改由加密日记页自行判断。
 
-  // 数据集同理：改为异步加载，UI 先出来再填入搜索结果。
-  // 用 FutureProvider 承接，加载完成前搜索页显示「加载中」。
   final datasetFuture = _loadDataset();
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        personRepositoryProvider.overrideWithValue(personRepository),
-        memoRepositoryProvider.overrideWithValue(memoRepository),
-        characterDatasetFutureProvider.overrideWith((ref) => datasetFuture),
-        diaryRepositoryProvider.overrideWithValue(diaryRepository),
-        encryptedDiaryRepositoryProvider
-            .overrideWithValue(encryptedDiaryRepository),
-        secureStorageServiceProvider.overrideWithValue(secureStorage),
-        appPreferencesProvider.overrideWithValue(appPreferences),
-        // 主题设置需要 prefs 才能读取已保存的模式
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        diaryUnlockServiceProvider.overrideWithValue(unlockService),
-      ],
-      child: const BirthdayBookApp(),
-    ),
-  );
-
-  // ═══════════════════════════════════════════════════════════
-  //  首帧之后再初始化提醒
+  // ── 首帧之后的初始化 ──────────────────────────────────────
   //
-  //  通知插件初始化要走平台通道（创建通知渠道、注册回调），
-  //  若放在 runApp 之前会直接拖慢启动。
-  //
-  //  但它又必须完成，否则提醒永远不响——
-  //  这正是上一版的问题：main() 里根本没有初始化通知。
-  //
-  //  折中方案：runApp 之后异步执行，不阻塞首帧。
-  //  代价是用户若在初始化完成前立刻杀掉应用，
-  //  本次不会排程——但下次启动会补上。
-  // ═══════════════════════════════════════════════════════════
+  // 这些都不影响界面能否显示，全部异步。
   unawaited(_initReminders(database, personRepository));
-
-  // ═══════════════════════════════════════════════════════════
-  //  注册周期性后台重排
-  // ═══════════════════════════════════════════════════════════
-  //
-  // 解决「应用被关闭后不通知」：
-  // Android 杀掉应用进程时会清除已排程的闹钟。
-  // WorkManager 每 6 小时唤醒一次重新排程，
-  // 即使闹钟被清也能补回来。
   unawaited(BackgroundScheduler.registerPeriodicReschedule());
-
-  // 数据自检：清理历史遗留的非法生日记录。
-  // 与提醒初始化一样放在首帧之后，不阻塞启动。
   unawaited(
     DataHealthCheck(repository: personRepository)
         .cleanupInvalidBirthdays()
@@ -171,15 +173,154 @@ Future<void> main() async {
       }
     }),
   );
+
+  return _AppDeps(
+    prefs: prefs,
+    appPreferences: appPreferences,
+    personRepository: personRepository,
+    memoRepository: memoRepository,
+    diaryRepository: diaryRepository,
+    encryptedDiaryRepository: encryptedDiaryRepository,
+    secureStorage: secureStorage,
+    unlockService: unlockService,
+    datasetFuture: datasetFuture,
+  );
+}
+
+/// 引导壳：先显示启动页，依赖就绪后换成真正的应用。
+class _BootstrapApp extends StatefulWidget {
+  const _BootstrapApp();
+
+  @override
+  State<_BootstrapApp> createState() => _BootstrapAppState();
+}
+
+class _BootstrapAppState extends State<_BootstrapApp> {
+  _AppDeps? _deps;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _bootstrapState.addListener(_onDepsReady);
+    _bootstrapError.addListener(_onError);
+
+    // 若初始化已经完成（极快的设备上可能先于此步），立即取用
+    _deps = _bootstrapState.value;
+    _error = _bootstrapError.value;
+  }
+
+  void _onDepsReady() {
+    if (!mounted) return;
+    setState(() => _deps = _bootstrapState.value);
+  }
+
+  void _onError() {
+    if (!mounted) return;
+    setState(() => _error = _bootstrapError.value);
+  }
+
+  @override
+  void dispose() {
+    _bootstrapState.removeListener(_onDepsReady);
+    _bootstrapError.removeListener(_onError);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_error != null) {
+      return _StartupErrorApp(error: _error!);
+    }
+
+    final deps = _deps;
+    if (deps == null) {
+      // 依赖未就绪 → 显示启动页
+      return const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: SplashPage(),
+      );
+    }
+
+    // 就绪 → 真正的应用
+    return ProviderScope(
+      overrides: [
+        personRepositoryProvider.overrideWithValue(deps.personRepository),
+        memoRepositoryProvider.overrideWithValue(deps.memoRepository),
+        characterDatasetFutureProvider.overrideWith((ref) => deps.datasetFuture),
+        diaryRepositoryProvider.overrideWithValue(deps.diaryRepository),
+        encryptedDiaryRepositoryProvider
+            .overrideWithValue(deps.encryptedDiaryRepository),
+        secureStorageServiceProvider.overrideWithValue(deps.secureStorage),
+        appPreferencesProvider.overrideWithValue(deps.appPreferences),
+        sharedPreferencesProvider.overrideWithValue(deps.prefs),
+        diaryUnlockServiceProvider.overrideWithValue(deps.unlockService),
+      ],
+      child: const BirthdayBookApp(),
+    );
+  }
+}
+
+/// 初始化失败时的兜底界面。
+///
+/// 比白屏好——至少用户知道出了什么问题，而不是以为应用坏了。
+class _StartupErrorApp extends StatelessWidget {
+  const _StartupErrorApp({required this.error});
+
+  final String error;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: const Color(0xFFFBFBFD),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  '启动失败',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF0F1A2E),
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  error,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF8A94A6),
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  '请杀掉应用后重新打开',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF8A94A6),
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// 初始化提醒系统并重建排程。
 ///
 /// 失败不抛异常——提醒不可用不应导致应用无法使用。
-///
-/// 注意：这里只做**首次排程**。之后的任何变更
-/// （改提醒时间、加人物、删人物）都由 `ReminderService`
-/// 在各处主动触发重排，不需要重启应用。
 Future<void> _initReminders(
   AppDatabase database,
   DriftPersonRepository repository,
@@ -197,17 +338,16 @@ Future<void> _initReminders(
     debugPrint('提醒初始化失败（不影响其他功能）: $e\n$st');
   }
 }
+
 /// 加载内置角色数据集。
 ///
 /// **容错策略**：数据集缺失或损坏时返回空数据集，
 /// 应用仍可正常使用（只是搜索不到内置角色）。
-/// 这比因资源缺失而白屏要好得多。
 Future<CharacterDataset> _loadDataset() async {
   try {
     final json = await rootBundle.loadString(kDatasetAssetPath);
     return CharacterDataset.parse(json);
   } catch (e) {
-    // 使用 debugPrint 而非 print，避免生产构建中输出。
     debugPrint('内置数据集加载失败（将使用空数据集）: $e');
     return CharacterDataset.empty;
   }

@@ -248,6 +248,17 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
                       // 否则与外层 SingleChildScrollView 嵌套会红屏
                       scrollable: false,
                       autoFocus: false,
+                      // ═══════════════════════════════════════════
+                      //  点中附件卡片时不移动光标、不弹工具栏
+                      // ═══════════════════════════════════════════
+                      //
+                      // 用户反馈：「点击卡片会出现编辑光标和菜单」。
+                      //
+                      // Quill 在 onSingleTapUp 里有约定：
+                      // onTapUp 返回 true 就直接 return，
+                      // 不再 hideToolbar、不移动光标
+                      // （见 flutter_quill editor.dart:516-520）。
+                      onTapUp: _handleEditorTapUp,
                       // 自定义图片渲染：本机的 WebP 用 Image.file 显示，
                       // 缺文件时给一个占位而不是崩溃
                       embedBuilders: [
@@ -596,6 +607,52 @@ class _DiaryEditorPageState extends ConsumerState<DiaryEditorPage> {
     }
   }
 
+  /// 处理编辑器内的点击。
+  ///
+  /// 返回 **true** 表示「这次点击我处理了，别动光标」，
+  /// Quill 会直接 return，不隐藏工具栏、不改变选区。
+  ///
+  /// 返回 false 走正常编辑流程。
+  ///
+  /// ═══════════════════════════════════════════════════════
+  ///  为什么需要
+  /// ═══════════════════════════════════════════════════════
+  ///
+  /// 附件卡片（录音/文件）是嵌入在文档里的 block embed。
+  /// 用户点卡片上的播放按钮时，点击会同时被编辑器捕获，
+  /// 光标落到卡片上，于是浮出复制/粘贴/编辑菜单，
+  /// 键盘也会弹出来——这完全不是用户想要的。
+  ///
+  /// 这里判断点击位置是否落在某个附件 embed 的范围内，
+  /// 是则拦下，交给卡片内部的手势处理。
+  bool _handleEditorTapUp(
+    TapUpDetails details,
+    TextPosition Function(Offset offset) getPositionForOffset,
+  ) {
+    try {
+      final position = getPositionForOffset(details.localPosition);
+      final node = _quillController.document
+          .queryChild(position.offset)
+          .node;
+
+      // 该节点是否是附件 embed
+      //
+      // Embed.value 的类型就是 Embeddable，无需再判空
+      if (node is quill.Embed) {
+        final type = node.value.type;
+        if (type == AttachmentEmbedType.audio ||
+            type == AttachmentEmbedType.file ||
+            type == quill.BlockEmbed.imageType) {
+          // 拦下：不移动光标，不弹工具栏
+          return true;
+        }
+      }
+      return false;
+    } catch (_) {
+      // 查询失败就走正常编辑流程，不影响打字
+      return false;
+    }
+  }
   /// 插入一个块级 embed（录音卡片、文件卡片）。
   void _insertEmbed(quill.Embeddable embed) {
     final sel = _quillController.selection;

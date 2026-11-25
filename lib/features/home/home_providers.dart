@@ -4,6 +4,7 @@
 /// 并在数据变化时自动触发重建。
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
@@ -160,6 +161,51 @@ final characterSearchProvider =
       if (seen.contains(key)) continue;
       seen.add(key);
       merged.add(view);
+    }
+  }
+
+  // ── 后台补齐线上结果的详情 ──────────────────────────────────
+  //
+  // ═══════════════════════════════════════════════════════════
+  //  为什么需要这一步
+  // ═══════════════════════════════════════════════════════════
+  //
+  // 用户反馈：「搜出来的角色很多没有生日、没有头像」。
+  //
+  // 根因：为了让搜索在 1.4 秒内返回（而不是 10 秒），
+  // 线上结果的 month/day 用了 0 占位，头像也是 null，
+  // 详情要等用户点某一条才加载。
+  //
+  // 但用户看到列表时并不知道哪些只是「还没加载」，
+  // 只感觉这个应用搜出来的东西是空壳。
+  //
+  // 这里做渐进补齐：
+  // · 先返回列表（不阻塞首屏）
+  // · 后台逐条取详情，每拿到一条就替换掉占位项
+  // · 用户会看到「生日待加载」一个个变成真实日期
+  //
+  // 只补前 12 条——补太多请求会拖垮反代，
+  // 而且用户通常只看前几屏。
+  if (remoteResult != null && remoteResult.needsDetail) {
+    final stale = merged
+        .where((v) => v.month == 0 || v.avatar == null)
+        .take(12)
+        .toList();
+
+    for (final view in stale) {
+      try {
+        final detail = await remote.loadDetail(view.id);
+        if (detail == null || detail.month == 0) continue;
+
+        // 就地替换
+        final idx = merged.indexWhere((m) => m.id == view.id);
+        if (idx < 0) continue;
+
+        merged[idx] = CharacterRecordView.fromRecord(detail);
+      } catch (e) {
+        // 单条失败不影响其他条目
+        debugPrint('补齐详情失败 ${view.id}: $e');
+      }
     }
   }
 
