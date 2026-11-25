@@ -26,6 +26,7 @@ import '../../shared/widgets/app_widgets.dart';
 import 'home_providers.dart';
 import 'widgets/birthday_tile.dart';
 import 'widgets/today_star_card.dart';
+import 'widgets/upcoming_header.dart';
 
 /// 首页。
 class HomePage extends ConsumerWidget {
@@ -161,6 +162,31 @@ class HomePage extends ConsumerWidget {
       ];
     }
 
+    // ═══════════════════════════════════════════════════════════
+    //  按「最近 7 天」分组
+    // ═══════════════════════════════════════════════════════════
+    //
+    // 用户要求：「生日在最近 7 天内就单独分一组，
+    //          用横线隔出来，让它突出一点」。
+    //
+    // 分组依据是 countdown.days（距下次生日的天数）：
+    //   upcoming  1–7 天  → 单独一组，顶部加醒目标记
+    //   later     8 天以上
+    //
+    // 为什么不含 0 天：今天的寿星已经由上面的
+    // TodayStarCard 单独展示，再列一次是重复。
+    final upcoming = <PersonWithCountdown>[];
+    final later = <PersonWithCountdown>[];
+
+    for (final item in items) {
+      final d = item.countdown.days;
+      if (d >= 1 && d <= 7) {
+        upcoming.add(item);
+      } else {
+        later.add(item);
+      }
+    }
+
     return [
       if (today.isNotEmpty) ...[
         SliverToBoxAdapter(
@@ -178,31 +204,75 @@ class HomePage extends ConsumerWidget {
           ),
         ),
       ],
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            today.isEmpty ? AppSpacing.lg : AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.sm,
-          ),
-          child: Text(
-            today.isEmpty ? '全部' : '即将到来',
-            style: AppTextStyles.overline,
+
+      // ── 最近 7 天 ──────────────────────────────────────────
+      if (upcoming.isNotEmpty) ...[
+        SliverToBoxAdapter(
+          child: UpcomingHeader(count: upcoming.length),
+        ),
+        SliverList.builder(
+          itemCount: upcoming.length,
+          itemBuilder: (context, index) {
+            final item = upcoming[index];
+            return BirthdayTile(
+              item: item,
+              showDivider: index < upcoming.length - 1,
+              onTap: () => onOpenPerson?.call(item.person.id),
+            );
+          },
+        ),
+      ],
+
+      // ── 更远的日子 ─────────────────────────────────────────
+      if (later.isNotEmpty) ...[
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              // 上面有「最近 7 天」组时留更多空隙，
+              // 用视觉间距把这组和上一组分开
+              upcoming.isNotEmpty ? AppSpacing.xl : AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                Text(
+                  '全部',
+                  style: AppTextStyles.overline,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  '${later.length} 位',
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textDisabled,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                // 右侧细横线，把分组标题「顶」起来
+                Expanded(
+                  child: Container(
+                    height: 0.5,
+                    color: AppColors.hairline,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-      SliverList.builder(
-        itemCount: items.length,
-        itemBuilder: (context, index) {
-          final item = items[index];
-          return BirthdayTile(
-            item: item,
-            showDivider: index < items.length - 1,
-            onTap: () => onOpenPerson?.call(item.person.id),
-          );
-        },
-      ),
+        SliverList.builder(
+          itemCount: later.length,
+          itemBuilder: (context, index) {
+            final item = later[index];
+            return BirthdayTile(
+              item: item,
+              showDivider: index < later.length - 1,
+              onTap: () => onOpenPerson?.call(item.person.id),
+            );
+          },
+        ),
+      ],
+
       const SliverToBoxAdapter(
         child: SizedBox(height: AppSpacing.huge + AppSpacing.xxl),
       ),
