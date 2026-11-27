@@ -3,7 +3,7 @@ description: >-
   角色生日簿 — 记录动漫角色与身边人的生日，提供倒计时提醒与可加密的日记。
   一个纯本地、离线优先、蓝白极简风格的 Android 应用。
 publish_to: "none"
-version: 0.58.0+58
+version: 0.45.0+45
 
 environment:
   sdk: ^3.12.0
