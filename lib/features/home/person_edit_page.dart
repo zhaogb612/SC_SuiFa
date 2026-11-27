@@ -23,6 +23,7 @@ import '../../domain/models/person.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_toast.dart';
 import '../../shared/widgets/app_widgets.dart';
+import '../../shared/widgets/birthday_wheel_picker.dart';
 import 'home_providers.dart';
 
 /// 人物编辑页。
@@ -402,112 +403,87 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
     );
   }
 
+  /// 生日选择：轮盘式（年 / 月 / 日）。
+  ///
+  /// 旧实现用两个下拉框选月日 + 一个 121 项的下拉选年份，
+  /// 用户反馈「列表太长，不符合整体页面」。
+  ///
+  /// 改成 iOS / Material 通用的三列滚轮：
+  /// 一眼看到相邻值，连续滑动不用抬手，高度固定不撑破页面。
   Widget _buildBirthdayPicker() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('生日', style: AppTextStyles.caption),
         const SizedBox(height: AppSpacing.sm),
+        BirthdayWheelPicker(
+          month: _month,
+          day: _day,
+          year: _year,
+          onChanged: (m, d, y) {
+            setState(() {
+              _month = m;
+              _day = d;
+              _year = y;
+            });
+          },
+        ),
+        const SizedBox(height: AppSpacing.sm),
+
+        // 一行摘要，让用户确认选了什么
         Row(
           children: [
-            Expanded(
-              child: _NumberDropdown(
-                label: '月',
-                value: _month,
-                max: 12,
-                onChanged: (v) {
-                  setState(() {
-                    _month = v;
-                    // 切换月份后修正日期，避免出现 4/31
-                    if (_day > _maxDay) _day = _maxDay;
-                  });
-                },
+            Text(
+              _birthdaySummary(),
+              style: AppTextStyles.label.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _NumberDropdown(
-                label: '日',
-                value: _day,
-                max: _maxDay,
-                onChanged: (v) => setState(() => _day = v),
+            if (_year == null) ...[
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                '（未填年份，不计算年龄）',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.textDisabled,
+                ),
               ),
-            ),
+            ],
           ],
         ),
+
+        // 闰日提示
         if (_month == 2 && _day == 29) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             '2 月 29 日在平年会按 2 月 28 日提醒',
             style: AppTextStyles.label.copyWith(color: AppColors.primary),
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        _buildYearPicker(),
-      ],
-    );
-  }
 
-  /// 出生年份（可选）。
-  ///
-  /// 为什么可选：
-  /// · 动漫角色的出生年份多为虚构（如 Spike 是 2044 年），
-  ///   如实填写会算出荒谬的年龄
-  /// · 很多角色根本没有设定年份
-  ///
-  /// 填了才显示年龄；不填只显示星座。
-  Widget _buildYearPicker() {
-    final thisYear = DateTime.now().year;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text('出生年份', style: AppTextStyles.caption),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              '可选',
-              style: AppTextStyles.label.copyWith(
-                color: AppColors.textTertiary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        DropdownButtonFormField<int?>(
-          initialValue: _year,
-          decoration: const InputDecoration(labelText: '年'),
-          style: AppTextStyles.body,
-          isExpanded: true,
-          items: [
-            const DropdownMenuItem<int?>(
-              value: null,
-              child: Text('不填（只记生日，不算年龄）'),
-            ),
-            for (var y = thisYear; y >= thisYear - 120; y--)
-              DropdownMenuItem<int?>(
-                value: y,
-                child: Text('$y 年'),
-              ),
-          ],
-          onChanged: (v) => setState(() => _year = v),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          _year == null
-              ? '填写后会显示「将满 N 岁」。动漫角色的年份多为虚构，不填也可以。'
-              : _ageHint(),
-          style: AppTextStyles.label.copyWith(
-            color: _year == null
-                ? AppColors.textTertiary
-                : AppColors.primary,
+        // 年龄提示
+        if (_year != null && _ageHint().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            _ageHint(),
+            style: AppTextStyles.label.copyWith(color: AppColors.primary),
           ),
-        ),
+        ],
       ],
     );
   }
 
+  /// 生日摘要文本，如「3 月 24 日 · 双鱼座」。
+  String _birthdaySummary() {
+    const names = [
+      '摩羯座', '水瓶座', '双鱼座', '白羊座', '金牛座', '双子座',
+      '巨蟹座', '狮子座', '处女座', '天秤座', '天蝎座', '射手座',
+    ];
+    const starts = [20, 19, 21, 20, 21, 22, 23, 23, 23, 24, 23, 22];
+    final idx = _day < starts[_month - 1]
+        ? (_month - 2 + 12) % 12
+        : _month - 1;
+    return '$_month 月 $_day 日 · ${names[idx]}';
+  }
   /// 年龄提示。
   String _ageHint() {
     final age = BirthdayCalculator.ageAtNextBirthday(

@@ -12,6 +12,7 @@ import '../../features/diary/diary_page.dart';
 import '../../features/calendar/calendar_page.dart';
 import '../../features/memo/memo_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/home/home_providers.dart';
 import '../../features/home/person_detail_page.dart';
 import '../../features/home/person_edit_page.dart';
 import '../../features/settings/permissions_page.dart';

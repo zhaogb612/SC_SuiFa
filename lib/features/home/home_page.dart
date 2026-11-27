@@ -36,10 +36,14 @@ class HomePage extends ConsumerWidget {
     this.onAddPerson,
     this.onOpenPerson,
     this.onOpenToday,
+    this.onRemovePerson,
   });
 
   /// 点击「添加」。
   final VoidCallback? onAddPerson;
+
+  /// 删除某个人物（滑动列表中触发）。
+  final void Function(int personId)? onRemovePerson;
 
   /// 点击某个人物。
   final void Function(int personId)? onOpenPerson;
@@ -196,12 +200,26 @@ class HomePage extends ConsumerWidget {
     return [
       // ── 当日生日 ───────────────────────────────────────────
       //
-      // 优先用 today（来自 todayPersonsProvider，含完整 Person），
-      // 没有则用 items 里 days == 0 的条目兜底。
+      // 用户要求：「当前生日要独立出一个列表，让用户执行删除等操作」。
+      //
+      // 结构：
+      //   1. 概览卡片（柔和色，不刺眼）
+      //   2. 独立列表，每行可滑动删除 / 点击进详情
+      //
+      // 为什么卡片和列表都要：
+      // 卡片给「今天有谁」的全局印象，列表给「逐个处理」的入口。
+      // 只有卡片时用户没法单独删除某个人。
       if (todayList.isNotEmpty || today.isNotEmpty) ...[
-        const SliverToBoxAdapter(
-          child: SectionHeader('当日生日'),
+        SliverToBoxAdapter(
+          child: SectionHeader(
+            '当日生日',
+            trailing: Text(
+              '${todayList.isNotEmpty ? todayList.length : today.length} 位',
+              style: HomeSectionStyle.normal,
+            ),
+          ),
         ),
+        // 概览卡片
         if (today.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
@@ -209,26 +227,33 @@ class HomePage extends ConsumerWidget {
                 AppSpacing.lg,
                 AppSpacing.xxs,
                 AppSpacing.lg,
-                AppSpacing.md,
+                AppSpacing.xs,
               ),
               child: TodayStarCard(
                 persons: today.cast(),
                 onTap: onOpenToday,
               ),
             ),
-          )
-        else
-          SliverList.builder(
-            itemCount: todayList.length,
-            itemBuilder: (context, index) {
-              final item = todayList[index];
-              return BirthdayTile(
-                item: item,
-                showDivider: false,
-                onTap: () => onOpenPerson?.call(item.person.id),
-              );
-            },
           ),
+        // 独立列表（可滑动删除）
+        SliverList.builder(
+          itemCount: todayList.length,
+          itemBuilder: (context, index) {
+            final item = todayList[index];
+            return Dismissible(
+              key: ValueKey('today-${item.person.id}'),
+              direction: DismissDirection.endToStart,
+              background: _buildDismissBackground(),
+              confirmDismiss: (_) => _confirmRemove(context, item),
+              onDismissed: (_) => onRemovePerson?.call(item.person.id),
+              child: BirthdayTile(
+                item: item,
+                showDivider: index < todayList.length - 1,
+                onTap: () => onOpenPerson?.call(item.person.id),
+              ),
+            );
+          },
+        ),
       ],
 
       // ── 最近生日（7 天内）──────────────────────────────────
@@ -283,6 +308,65 @@ class HomePage extends ConsumerWidget {
         child: SizedBox(height: AppSpacing.huge + AppSpacing.xxl),
       ),
     ];
+  }
+
+  /// 滑动删除时的红色背景。
+  Widget _buildDismissBackground() {
+    return Container(
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: AppSpacing.lg),
+      color: AppColors.danger.withValues(alpha: 0.12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIcon(
+            AppIcons.trash,
+            size: 16,
+            color: AppColors.danger,
+            semanticLabel: '删除',
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            '删除',
+            style: AppTextStyles.label.copyWith(
+              color: AppColors.danger,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 删除前确认。生日记录是用户手动积累的，误删会很恼火。
+  Future<bool> _confirmRemove(
+    BuildContext context,
+    PersonWithCountdown item,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('删除这条生日记录？'),
+        content: Text(
+          '「${item.person.displayName}」的生日和提醒规则都会被删除，'
+          '此操作无法撤销。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.danger,
+            ),
+            child: const Text('删除'),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
   }
 
   /// 添加按钮。

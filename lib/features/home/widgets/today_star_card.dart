@@ -1,14 +1,23 @@
 /// 今日寿星卡片。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  设计说明
+///  配色改版说明
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 这是全屏**唯一的重色块**。整页其他部分都是浅色留白，
-/// 只有这里用深墨色，形成绝对视觉焦点——这是大厂设计的常用手法。
+/// 用户反馈：「黑白模式下今日生日的标签卡片太显眼，颜色要优化」。
 ///
-/// 不用蓝色渐变：蓝色渐变已经被用滥了，且与浅色页面撞色。
-/// 深墨蓝（#0F1A2E）与浅背景形成强对比，更沉稳。
+/// 旧版用 `AppColors.ink` 作为卡片底色：
+/// · 浅色模式下 ink 是 #0F1A2E，一整块近黑，占屏幕上方大半，
+///   视觉重量远超页面其他元素——像一块补丁贴在白纸上
+/// · 深色模式下 ink 是近白，同样刺眼
+///
+/// 现在改为**柔和的品牌色浅底 + 细边框**：
+/// · 浅色：极淡的蓝白（primarySoft）
+/// · 深色：深一层的面板色（surfaceSunken）
+/// · 用品牌色描边强调「今天」这个特殊性，而不是靠大色块
+///
+/// 这也符合全站的设计约定：卡片不用重色块，
+/// 靠层级和留白建立结构。
 library;
 
 import 'package:flutter/material.dart';
@@ -44,36 +53,51 @@ class TodayStarCard extends StatelessWidget {
     final primary = persons.first;
     final isMultiple = persons.length > 1;
 
+    // 浅色用极淡的品牌色，深色用面板色——都不刺眼
+    final bg = AppColors.isDark
+        ? AppColors.surfaceSunken
+        : AppColors.primarySoft;
+
     return Material(
-      color: AppColors.ink,
-      borderRadius: BorderRadius.circular(AppRadius.xl),
+      color: bg,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        splashColor: AppColors.onInkMuted.withValues(alpha: 0.1),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        splashColor: AppColors.primary.withValues(alpha: 0.06),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            // 一像素品牌色描边，强调「今天」而不压过内容
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.18),
+            ),
+          ),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 顶部：小标签
               Row(
                 children: [
-                  Text(
-                    '今天',
-                    style: AppTextStyles.overline.copyWith(
-                      color: AppColors.onInkMuted,
-                    ),
+                  AppIcon(
+                    AppIcons.cake,
+                    size: 13,
+                    color: AppColors.primary,
+                    semanticLabel: '今天生日',
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Container(
-                    width: 16,
-                    height: 1,
-                    color: AppColors.onInkMuted,
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    '今天生日',
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
 
               // 主信息：头像 + 名字
               Row(
@@ -81,7 +105,7 @@ class TodayStarCard extends StatelessWidget {
                   if (!isMultiple)
                     AppAvatar(
                       name: primary.displayName,
-                      size: 44,
+                      size: 40,
                       imagePath: primary.avatarPath,
                       imageUrl: primary.avatarUrl,
                     ),
@@ -94,8 +118,8 @@ class TodayStarCard extends StatelessWidget {
                           isMultiple
                               ? '${persons.length} 位寿星'
                               : primary.displayName,
-                          style: AppTextStyles.h2.copyWith(
-                            color: AppColors.onInk,
+                          style: AppTextStyles.h3.copyWith(
+                            color: AppColors.textPrimary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -104,50 +128,46 @@ class TodayStarCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             primary.originalName!,
-                            style: AppTextStyles.caption.copyWith(
-                              color: AppColors.onInkMuted,
+                            style: AppTextStyles.label.copyWith(
+                              color: AppColors.textTertiary,
                             ),
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                        if (isMultiple) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            persons
-                                .map((p) => p.displayName)
-                                .join('、'),
-                            style: AppTextStyles.caption.copyWith(
-                              color: AppColors.onInkMuted,
-                            ),
-                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ],
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-
-              // 底部：日期 + 箭头
-              Row(
-                children: [
-                  Text(
-                    primary.birthdayLabel,
-                    style: AppTextStyles.numberSmall.copyWith(
-                      color: AppColors.onInkSecondary,
-                    ),
-                  ),
-                  const Spacer(),
                   AppIcon(
                     AppIcons.chevronRight,
                     size: 16,
-                    color: AppColors.onInkMuted,
+                    color: AppColors.textTertiary,
+                    semanticLabel: '查看详情',
                   ),
                 ],
               ),
+
+              // 多人时列出头像
+              if (isMultiple) ...[
+                const SizedBox(height: AppSpacing.md),
+                SizedBox(
+                  height: 34,
+                  child: Stack(
+                    children: [
+                      for (var i = 0; i < persons.length && i < 6; i++)
+                        Positioned(
+                          left: i * 24.0,
+                          child: AppAvatar(
+                            name: persons[i].displayName,
+                            size: 34,
+                            imagePath: persons[i].avatarPath,
+                            imageUrl: persons[i].avatarUrl,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
