@@ -28,6 +28,7 @@ abstract final class AppPrefKeys {
 
   /// 是否在列表里显示人物类型标签（动漫角色 / 身边的人）。
   static const String showPersonKindTag = 'show_person_kind_tag';
+
 }
 
 /// 应用设置服务。
@@ -103,6 +104,7 @@ class AppPreferences {
   Future<void> setShowPersonKindTag(bool value) async {
     await _prefs?.setBool(AppPrefKeys.showPersonKindTag, value);
   }
+
 }
 
 /// 应用设置 Provider。

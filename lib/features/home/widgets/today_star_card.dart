@@ -1,23 +1,21 @@
 /// 今日寿星卡片。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  配色改版说明
+///  设计演进
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 用户反馈：「黑白模式下今日生日的标签卡片太显眼，颜色要优化」。
+/// v0.44：底色用 AppColors.ink（近黑块）——太刺眼
+/// v0.45：改为 primarySoft 淡蓝底 + 1px 品牌色描边
+/// v0.48：用户反馈「还有一层描边和荧光，显得不好看」
 ///
-/// 旧版用 `AppColors.ink` 作为卡片底色：
-/// · 浅色模式下 ink 是 #0F1A2E，一整块近黑，占屏幕上方大半，
-///   视觉重量远超页面其他元素——像一块补丁贴在白纸上
-/// · 深色模式下 ink 是近白，同样刺眼
+/// 现在（v0.51）：
+/// · **去掉描边**——描边让卡片显得像「被框住的告警框」
+/// · **去掉大色块**——只用一个极淡的 tint 区分层级
+/// · 靠留白、圆角、字号建立结构，不靠颜色
 ///
-/// 现在改为**柔和的品牌色浅底 + 细边框**：
-/// · 浅色：极淡的蓝白（primarySoft）
-/// · 深色：深一层的面板色（surfaceSunken）
-/// · 用品牌色描边强调「今天」这个特殊性，而不是靠大色块
-///
-/// 这也符合全站的设计约定：卡片不用重色块，
-/// 靠层级和留白建立结构。
+/// 大厂的做法（iOS 健康、Harmony OS 日程）都是：
+/// 卡片本身几乎无装饰，全靠排版和间距区分信息层级。
+/// 这个卡片现在也是这个思路。
 library;
 
 import 'package:flutter/material.dart';
@@ -53,10 +51,11 @@ class TodayStarCard extends StatelessWidget {
     final primary = persons.first;
     final isMultiple = persons.length > 1;
 
-    // 浅色用极淡的品牌色，深色用面板色——都不刺眼
+    // 极淡的背景：刚够区分出「这是一张卡」，不构成色块
+    // 浅色用 4% 品牌色，深色用标准面板色
     final bg = AppColors.isDark
         ? AppColors.surfaceSunken
-        : AppColors.primarySoft;
+        : AppColors.primary.withValues(alpha: 0.04);
 
     return Material(
       color: bg,
@@ -64,25 +63,19 @@ class TodayStarCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        splashColor: AppColors.primary.withValues(alpha: 0.06),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            // 一像素品牌色描边，强调「今天」而不压过内容
-            border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.18),
-            ),
-          ),
+        splashColor: AppColors.primary.withValues(alpha: 0.05),
+        highlightColor: AppColors.primary.withValues(alpha: 0.03),
+        child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 顶部：小标签
+              // ── 顶部：图标 + 文案 ────────────────────────
               Row(
                 children: [
                   AppIcon(
                     AppIcons.cake,
-                    size: 13,
+                    size: 14,
                     color: AppColors.primary,
                     semanticLabel: '今天生日',
                   ),
@@ -91,87 +84,139 @@ class TodayStarCard extends StatelessWidget {
                     '今天生日',
                     style: AppTextStyles.label.copyWith(
                       color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.3,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
+                  const Spacer(),
+                  // 右侧箭头移到这里，和标签同一行——
+                  // 底部留白更干净
+                  if (onTap != null)
+                    AppIcon(
+                      AppIcons.chevronRight,
+                      size: 14,
+                      color: AppColors.textDisabled,
+                      semanticLabel: '查看详情',
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
 
-              // 主信息：头像 + 名字
-              Row(
-                children: [
-                  if (!isMultiple)
-                    AppAvatar(
-                      name: primary.displayName,
-                      size: 40,
-                      imagePath: primary.avatarPath,
-                      imageUrl: primary.avatarUrl,
-                    ),
-                  if (!isMultiple) const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isMultiple
-                              ? '${persons.length} 位寿星'
-                              : primary.displayName,
-                          style: AppTextStyles.h3.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (!isMultiple && primary.originalName != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            primary.originalName!,
-                            style: AppTextStyles.label.copyWith(
-                              color: AppColors.textTertiary,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  AppIcon(
-                    AppIcons.chevronRight,
-                    size: 16,
-                    color: AppColors.textTertiary,
-                    semanticLabel: '查看详情',
-                  ),
-                ],
-              ),
+              if (isMultiple)
+                _buildMultiple()
+              else
+                _buildSingle(primary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-              // 多人时列出头像
-              if (isMultiple) ...[
-                const SizedBox(height: AppSpacing.md),
-                SizedBox(
-                  height: 34,
-                  child: Stack(
-                    children: [
-                      for (var i = 0; i < persons.length && i < 6; i++)
-                        Positioned(
-                          left: i * 24.0,
-                          child: AppAvatar(
-                            name: persons[i].displayName,
-                            size: 34,
-                            imagePath: persons[i].avatarPath,
-                            imageUrl: persons[i].avatarUrl,
-                          ),
-                        ),
-                    ],
+  /// 单人：头像 + 名字。
+  Widget _buildSingle(Person person) {
+    return Row(
+      children: [
+        AppAvatar(
+          name: person.displayName,
+          size: 44,
+          imagePath: person.avatarPath,
+          imageUrl: person.avatarUrl,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                person.displayName,
+                style: AppTextStyles.h3.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (person.originalName != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  person.originalName!,
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textTertiary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ],
           ),
         ),
-      ),
+      ],
+    );
+  }
+
+  /// 多人：头像叠放 + 名字列表。
+  Widget _buildMultiple() {
+    final shown = persons.take(3).toList();
+    final rest = persons.length - shown.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            // 头像叠放
+            SizedBox(
+              width: 44.0 + (shown.length - 1) * 26,
+              height: 44,
+              child: Stack(
+                children: [
+                  for (var i = 0; i < shown.length; i++)
+                    Positioned(
+                      left: i * 26.0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          // 用背景色描一圈，让叠放的头像有分隔
+                          border: Border.all(
+                            color: AppColors.isDark
+                                ? AppColors.surfaceSunken
+                                : AppColors.background,
+                            width: 2,
+                          ),
+                        ),
+                        child: AppAvatar(
+                          name: shown[i].displayName,
+                          size: 40,
+                          imagePath: shown[i].avatarPath,
+                          imageUrl: shown[i].avatarUrl,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                persons.map((p) => p.displayName).join('、'),
+                style: AppTextStyles.bodyStrong.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        if (rest > 0) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '还有 $rest 位',
+            style: AppTextStyles.label.copyWith(
+              color: AppColors.textTertiary,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

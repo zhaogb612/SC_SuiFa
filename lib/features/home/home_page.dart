@@ -43,7 +43,7 @@ class HomePage extends ConsumerWidget {
   /// 点击「添加」。
   final VoidCallback? onAddPerson;
 
-  /// 删除某个人物（滑动列表中触发）。
+  /// 删除某个人物。
   final Future<void> Function(int personId)? onRemovePerson;
 
   /// 点击某个人物。

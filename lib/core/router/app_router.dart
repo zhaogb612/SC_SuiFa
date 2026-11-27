@@ -19,6 +19,7 @@ import '../../features/home/person_detail_page.dart';
 import '../../features/home/person_edit_page.dart';
 import '../../features/settings/permissions_page.dart';
 import '../../features/settings/settings_page.dart';
+import 'app_shell.dart';
 import '../constants/app_colors.dart';
 import '../../shared/widgets/app_icon.dart';
 
@@ -210,78 +211,3 @@ class _PlaceholderPage extends StatelessWidget {
   }
 }
 
-/// 底部导航框架。
-///
-/// 用 [StatefulShellRoute] 让三个 Tab 各自保留导航栈——
-/// 例如在生日簿里点进详情后切到设置，再切回来仍在详情页。
-class AppShell extends StatelessWidget {
-  /// 创建框架。
-  const AppShell({required this.navigationShell, super.key});
-
-  /// 导航状态。
-  final StatefulNavigationShell navigationShell;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) {
-          // initialLocation: true 表示再次点击当前 Tab 时回到根页面
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-        destinations: [
-          NavigationDestination(
-            icon: AppIcon(AppIcons.cake, size: 24),
-            selectedIcon: AppIcon(
-              AppIcons.cake,
-              size: 24,
-              color: AppColors.primary,
-            ),
-            label: '生日簿',
-          ),
-          NavigationDestination(
-            icon: AppIcon(AppIcons.diaryBook, size: 24),
-            selectedIcon: AppIcon(
-              AppIcons.diaryBook,
-              size: 24,
-              color: AppColors.primary,
-            ),
-            label: '日记',
-          ),
-          NavigationDestination(
-            icon: AppIcon(AppIcons.memoList, size: 24),
-            selectedIcon: AppIcon(
-              AppIcons.memoList,
-              size: 24,
-              color: AppColors.primary,
-            ),
-            label: '备忘录',
-          ),
-          NavigationDestination(
-            icon: AppIcon(AppIcons.calendar, size: 24),
-            selectedIcon: AppIcon(
-              AppIcons.calendar,
-              size: 24,
-              color: AppColors.primary,
-            ),
-            label: '日历',
-          ),
-          NavigationDestination(
-            icon: AppIcon(AppIcons.settings, size: 24),
-            selectedIcon: AppIcon(
-              AppIcons.settings,
-              size: 24,
-              color: AppColors.primary,
-            ),
-            label: '设置',
-          ),
-        ],
-      ),
-    );
-  }
-}

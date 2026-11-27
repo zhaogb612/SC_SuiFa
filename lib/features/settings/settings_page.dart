@@ -58,8 +58,6 @@ class SettingsPage extends ConsumerWidget {
             ),
 
             // ── 外观 ──────────────────────────────────────────
-            //
-            // 之前没有这个入口，用户无法切换深色模式。
             _Section(
               title: '外观',
               children: [
@@ -68,6 +66,15 @@ class SettingsPage extends ConsumerWidget {
                   label: '主题',
                   subtitle: '浅色 / 深色 / 跟随系统',
                   onTap: () => _push(context, const AppearancePage()),
+                ),
+                _SwitchRow(
+                  iconPath: AppIcons.notebook,
+                  label: '显示类型标签',
+                  subtitle: '在列表里标注「动漫角色」或「身边的人」',
+                  value: ref.watch(displaySettingsProvider).showPersonKindTag,
+                  onChanged: (v) => ref
+                      .read(displaySettingsProvider.notifier)
+                      .setShowPersonKindTag(v),
                 ),
               ],
             ),
@@ -144,18 +151,6 @@ class SettingsPage extends ConsumerWidget {
                   label: '隐私说明',
                   subtitle: '数据如何存放、何时联网',
                   onTap: () => _push(context, const PrivacyPage()),
-                ),
-                _Row(
-                  iconPath: AppIcons.edit,
-                  label: '使用说明',
-                  subtitle: '分步教你用每个功能',
-                  onTap: () => _push(context, const TutorialPage()),
-                ),
-                _Row(
-                  iconPath: AppIcons.notebook,
-                  label: '应用介绍',
-                  subtitle: '重新查看首次启动的介绍',
-                  onTap: () => _push(context, const OnboardingPageView()),
                 ),
                 _Row(
                   iconPath: AppIcons.share,
@@ -276,12 +271,16 @@ class _Row extends StatelessWidget {
     required this.label,
     required this.subtitle,
     required this.onTap,
+    this.trailing,
   });
 
   final String iconPath;
   final String label;
   final String subtitle;
   final VoidCallback onTap;
+
+  /// 右侧附加控件（如「图文」按钮）。为 null 时显示箭头。
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -314,11 +313,14 @@ class _Row extends StatelessWidget {
                   ],
                 ),
               ),
-              AppIcon(
-                AppIcons.chevronRight,
-                size: 14,
-                color: AppColors.textTertiary,
-              ),
+              if (trailing != null)
+                trailing!
+              else
+                  AppIcon(
+                    AppIcons.chevronRight,
+                    size: 14,
+                    color: AppColors.textTertiary,
+                  ),
             ],
           ),
         ),

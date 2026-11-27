@@ -79,7 +79,7 @@ class BirthdayTile extends ConsumerWidget {
               child: _buildInfo(person, countdown, showKindTag),
             ),
                   const SizedBox(width: AppSpacing.md),
-                  _buildTrailing(countdown),
+                  _buildTrailing(countdown, showKindTag),
                 ],
               ),
             ),
@@ -157,26 +157,12 @@ class BirthdayTile extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 3),
-        // 第二行：生日日期 + 类型小标签
-        //
-        // 用户要求：「在人物右下角加个小标签区分身边人/动漫角色，
-        // 不用太显眼，让用户明白就可以」。
-        //
-        // 做法：紧跟在日期后面，用一个极小的描边标签。
-        // · 不用填充色块（太抢眼，一排列表会显得花）
-        // · 只用 1px 边框 + 9sp 小字 + 弱化色
-        // · 动漫角色用品牌色边框，身边人用灰色——颜色即区分
-        Row(
-          children: [
-            Text(
-              person.birthdayLabel as String,
-              style: AppTextStyles.numberSmall.copyWith(
-                color: AppColors.textTertiary,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            _buildKindTag(person.kind as PersonKind),
-          ],
+        // 第二行只放生日日期，左对齐
+        Text(
+          person.birthdayLabel as String,
+          style: AppTextStyles.numberSmall.copyWith(
+            color: AppColors.textTertiary,
+          ),
         ),
       ],
     );
@@ -184,70 +170,89 @@ class BirthdayTile extends ConsumerWidget {
 
   /// 类型小标签：动漫角色 / 身边的人。
   ///
-  /// 用户反馈：「角标有点明显，写成一点文字就可以，
-  /// 不需要加背景和特殊文字」。
+  /// 用户反馈两轮：
+  /// 1. 「角标有点明显，写成一点文字就可以，不需要加背景」
+  /// 2. 「放在右侧日期的下方，而不是左侧，这样无法对齐」
   ///
-  /// 所以去掉了描边和字号强调，只留一段极淡的小字：
-  /// · 无边框、无背景、无字重
-  /// · 10sp，比日期还淡一档
-  /// · 用中点分隔而不是方框，视觉上更像「注释」而非「标签」
+  /// 现在是右侧栏的第二行，紧跟在天数下面：
+  /// · 纯文字，无边框无背景
+  /// · 9sp，比天数淡很多，不抢视觉重心
+  /// · 右对齐，与天数形成一列
   Widget _buildKindTag(PersonKind kind) {
-    final isAnime = kind == PersonKind.anime;
-
     return Text(
-      isAnime ? '动漫角色' : '身边的人',
+      kind == PersonKind.anime ? '动漫角色' : '身边的人',
       style: AppTextStyles.label.copyWith(
         color: AppColors.textDisabled,
-        fontSize: 10,
+        fontSize: 9,
         height: 1.2,
         letterSpacing: 0,
       ),
+      textAlign: TextAlign.right,
     );
   }
 
-  /// 右侧：天数。
+  /// 右侧：天数（上）+ 类型标签（下）。
   ///
-  /// 这是整行的视觉重心——用 18sp 深墨色，
+  /// 这是整行的视觉重心——天数用 18sp，
   /// 比名称（15sp）更大更重，形成明确的阅读顺序。
-  Widget _buildTrailing(BirthdayCountdown countdown) {
-    if (countdown.isToday) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: Text(
-          '今天',
-          style: AppTextStyles.label.copyWith(
-            color: AppColors.white,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
+  ///
+  /// 类型标签放在天数下方而不是左侧，
+  /// 这样左侧的姓名/日期能各自左对齐，右侧也成一列。
+  Widget _buildTrailing(BirthdayCountdown countdown, bool showKindTag) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          '${countdown.days}',
-          style: AppTextStyles.number.copyWith(
-            color: countdown.isWithinWeek
-                ? AppColors.primary
-                : AppColors.ink,
+        if (countdown.isToday)
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8,
+              vertical: 2,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Text(
+              '今天',
+              style: AppTextStyles.label.copyWith(
+                color: AppColors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 11,
+              ),
+            ),
+          )
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${countdown.days}',
+                style: AppTextStyles.number.copyWith(
+                  color: countdown.isWithinWeek
+                      ? AppColors.primary
+                      : AppColors.ink,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Text(
+                '天',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.textTertiary,
+                  letterSpacing: 0,
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(width: 2),
-        Text(
-          '天',
-          style: AppTextStyles.label.copyWith(
-            color: AppColors.textTertiary,
-            letterSpacing: 0,
-          ),
-        ),
+
+        // 类型标签：天数下方
+        if (showKindTag) ...[
+          const SizedBox(height: 2),
+          _buildKindTag(item.person.kind),
+        ],
       ],
     );
   }
