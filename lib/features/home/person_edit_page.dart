@@ -480,8 +480,8 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
     ];
     const starts = [20, 19, 21, 20, 21, 22, 23, 23, 23, 24, 23, 22];
     final idx = _day < starts[_month - 1]
-        ? (_month - 2 + 12) % 12
-        : _month - 1;
+        ? _month - 1
+        : _month % 12;
     return '$_month 月 $_day 日 · ${names[idx]}';
   }
   /// 年龄提示。

@@ -17,6 +17,7 @@ import '../../data/services/backup_service.dart';
 import '../../data/services/update_service.dart';
 import '../../shared/widgets/app_icon.dart';
 import 'about_page.dart';
+import '../stats/stats_page.dart';
 import 'tutorial_page.dart';
 import 'appearance_page.dart';
 import 'backup_page.dart';
@@ -83,6 +84,12 @@ class SettingsPage extends ConsumerWidget {
             _Section(
               title: '数据',
               children: [
+                _Row(
+                  iconPath: AppIcons.chart,
+                  label: '数据统计',
+                  subtitle: '生日、日记、备忘录的汇总',
+                  onTap: () => _push(context, const StatsPage()),
+                ),
                 _Row(
                   iconPath: AppIcons.download,
                   label: '角色数据集',

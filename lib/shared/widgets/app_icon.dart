@@ -93,6 +93,9 @@ abstract final class AppIcons {
   /// 相机（拍照设置头像）。
   static const String camera = '$_base/camera.svg';
 
+  /// 统计（柱状图）。
+  static const String chart = '$_base/chart.svg';
+
   /// 关闭（叉号）。
   static const String close = '$_base/close.svg';
 
