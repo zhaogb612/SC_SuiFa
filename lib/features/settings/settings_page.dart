@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_preferences.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
+import '../../core/display_settings.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/services/backup_service.dart';
@@ -92,15 +93,27 @@ class SettingsPage extends ConsumerWidget {
                   subtitle: '生日、日记、备忘录的汇总',
                   onTap: () => _push(
                     context,
-                    StatsPage(
-                      onOpenPerson: (id) => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => PersonDetailPage(personId: id),
+                    // 注意：onOpenPerson / onRemovePerson 里**不能**用
+                    // 设置页的 context 去 push——那时当前路由已经是统计页，
+                    // 用错误的 context 会导致导航栈混乱、点了没反应。
+                    //
+                    // 正确做法：把跳转做成「返回一个回调」，
+                    // 由统计页自己用它的 context 执行。
+                    // 这里直接传导航器实例，避免 context 作用域问题。
+                    Builder(
+                      builder: (statsContext) => StatsPage(
+                        onOpenPerson: (id) => Navigator.of(statsContext).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                PersonDetailPage(personId: id),
+                          ),
                         ),
+                        onRemovePerson: (id) async {
+                          await ref
+                              .read(personRepositoryProvider)
+                              .delete(id);
+                        },
                       ),
-                      onRemovePerson: (id) async {
-                        await ref.read(personRepositoryProvider).delete(id);
-                      },
                     ),
                   ),
                 ),
@@ -165,6 +178,68 @@ class SettingsPage extends ConsumerWidget {
   }
 }
 
+
+/// 带开关的设置行。
+///
+/// 与 _Row 的区别：右侧是 Switch 而非箭头，
+/// 点击整行或拨动开关都能切换。
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.iconPath,
+    required this.label,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String iconPath;
+  final String label;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    AppColors.watch(context);
+    return Material(
+      color: AppColors.transparent,
+      child: InkWell(
+        onTap: () => onChanged(!value),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              AppIcon(
+                iconPath,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: AppTextStyles.body),
+                    const SizedBox(height: 1),
+                    Text(subtitle, style: AppTextStyles.caption),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: value,
+                onChanged: onChanged,
+                activeTrackColor: AppColors.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 /// 分组。
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.children});

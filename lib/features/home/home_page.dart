@@ -201,15 +201,14 @@ class HomePage extends ConsumerWidget {
     return [
       // ── 当日生日 ───────────────────────────────────────────
       //
-      // 用户要求：「当前生日要独立出一个列表，让用户执行删除等操作」。
+      // 用户反馈：「下方那个列表鸡肋，卡片能跳转就够了」。
       //
-      // 结构：
-      //   1. 概览卡片（柔和色，不刺眼）
-      //   2. 独立列表，每行可滑动删除 / 点击进详情
+      // 所以现在只有一张卡片，点进去就是角色详情页，
+      // 在那里可以改生日、设提醒、删除——所有操作都在详情页完成。
       //
-      // 为什么卡片和列表都要：
-      // 卡片给「今天有谁」的全局印象，列表给「逐个处理」的入口。
-      // 只有卡片时用户没法单独删除某个人。
+      // 之前的「卡片 + 重复列表」有两个问题：
+      // · 同一个人出现两次，视觉重复
+      // · 滑动删除和点进详情两种交互混在一起，容易误操作
       if (todayList.isNotEmpty || today.isNotEmpty) ...[
         SliverToBoxAdapter(
           child: SectionHeader(
@@ -220,32 +219,20 @@ class HomePage extends ConsumerWidget {
             ),
           ),
         ),
-        // 概览卡片
-        if (today.isNotEmpty)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.xxs,
-                AppSpacing.lg,
-                AppSpacing.xs,
-              ),
-              child: TodayStarCard(
-                persons: today.cast(),
-                onTap: onOpenToday,
-              ),
-            ),
-          ),
-                // 独立列表（可滑动删除）
-        //
-        // 用专门的组件而不是内联 Dismissible：
-        // 它内部会先本地移除再删数据库，
-        // 避免「删了但卡片还在」和 Dismissible 红屏。
         SliverToBoxAdapter(
-          child: RemovableBirthdayList(
-            items: todayList,
-            onOpen: onOpenPerson,
-            onRemove: onRemovePerson,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xxs,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
+            child: TodayStarCard(
+              persons: today.isNotEmpty
+                  ? today.cast()
+                  : todayList.map((e) => e.person).toList(),
+              onTap: onOpenToday,
+            ),
           ),
         ),
       ],

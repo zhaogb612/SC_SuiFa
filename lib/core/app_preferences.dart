@@ -25,6 +25,9 @@ abstract final class AppPrefKeys {
   ///
   /// 0 表示切到后台立即锁定。
   static const String autoLockSeconds = 'auto_lock_seconds';
+
+  /// 是否在列表里显示人物类型标签（动漫角色 / 身边的人）。
+  static const String showPersonKindTag = 'show_person_kind_tag';
 }
 
 /// 应用设置服务。
@@ -87,6 +90,18 @@ class AppPreferences {
   /// 设置自动锁定时长。
   Future<void> setAutoLockSeconds(int seconds) async {
     await _prefs?.setInt(AppPrefKeys.autoLockSeconds, seconds);
+  }
+
+  /// 是否显示人物类型标签。
+  ///
+  /// 默认开启——大部分人用来区分角色与身边人是需要的；
+  /// 觉得多余的可以在设置里关掉。
+  bool get showPersonKindTag =>
+      _prefs?.getBool(AppPrefKeys.showPersonKindTag) ?? true;
+
+  /// 设置是否显示类型标签。
+  Future<void> setShowPersonKindTag(bool value) async {
+    await _prefs?.setBool(AppPrefKeys.showPersonKindTag, value);
   }
 }
 

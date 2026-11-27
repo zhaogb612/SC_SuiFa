@@ -15,6 +15,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
@@ -22,11 +23,12 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../domain/models/birthday_countdown.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_widgets.dart';
+import '../../../core/display_settings.dart';
 import '../../../domain/models/person.dart';
 import '../home_providers.dart';
 
 /// 单个人物的列表项。
-class BirthdayTile extends StatelessWidget {
+class BirthdayTile extends ConsumerWidget {
   /// 创建列表项。
   const BirthdayTile({
     required this.item,
@@ -45,9 +47,13 @@ class BirthdayTile extends StatelessWidget {
   final bool showDivider;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // 订阅主题变化，避免切换后仍显示旧配色
     AppColors.watch(context);
+
+    // 是否显示类型标签（用户可在设置里关闭）
+    final showKindTag =
+        ref.watch(displaySettingsProvider).showPersonKindTag;
     final person = item.person;
     final countdown = item.countdown;
     final isToday = countdown.isToday;
@@ -69,7 +75,9 @@ class BirthdayTile extends StatelessWidget {
                 children: [
                   _buildLeading(isToday),
                   const SizedBox(width: AppSpacing.md),
-                  Expanded(child: _buildInfo(person, countdown)),
+                  Expanded(
+              child: _buildInfo(person, countdown, showKindTag),
+            ),
                   const SizedBox(width: AppSpacing.md),
                   _buildTrailing(countdown),
                 ],
@@ -114,7 +122,11 @@ class BirthdayTile extends StatelessWidget {
   }
 
   /// 中间：名称 + 日期。
-  Widget _buildInfo(dynamic person, BirthdayCountdown countdown) {
+  Widget _buildInfo(
+    dynamic person,
+    BirthdayCountdown countdown,
+    bool showKindTag,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -172,28 +184,23 @@ class BirthdayTile extends StatelessWidget {
 
   /// 类型小标签：动漫角色 / 身边的人。
   ///
-  /// 极简设计——描边而非填充，9sp 字号，不抢日期和姓名的焦点。
+  /// 用户反馈：「角标有点明显，写成一点文字就可以，
+  /// 不需要加背景和特殊文字」。
+  ///
+  /// 所以去掉了描边和字号强调，只留一段极淡的小字：
+  /// · 无边框、无背景、无字重
+  /// · 10sp，比日期还淡一档
+  /// · 用中点分隔而不是方框，视觉上更像「注释」而非「标签」
   Widget _buildKindTag(PersonKind kind) {
     final isAnime = kind == PersonKind.anime;
-    final color = isAnime ? AppColors.primary : AppColors.textDisabled;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0.5),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(
-          color: color.withValues(alpha: 0.35),
-          width: 0.5,
-        ),
-      ),
-      child: Text(
-        isAnime ? '角色' : '身边',
-        style: AppTextStyles.label.copyWith(
-          color: color.withValues(alpha: 0.9),
-          fontSize: 9,
-          height: 1.2,
-          letterSpacing: 0,
-        ),
+    return Text(
+      isAnime ? '动漫角色' : '身边的人',
+      style: AppTextStyles.label.copyWith(
+        color: AppColors.textDisabled,
+        fontSize: 10,
+        height: 1.2,
+        letterSpacing: 0,
       ),
     );
   }

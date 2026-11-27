@@ -16,6 +16,7 @@ import '../../domain/models/birthday_countdown.dart';
 import '../../domain/models/person.dart';
 import '../../domain/models/reminder_rule.dart';
 import '../../shared/widgets/app_icon.dart';
+import '../../shared/widgets/app_toast.dart';
 import '../../shared/widgets/app_widgets.dart';
 import 'home_providers.dart';
 import 'person_edit_page.dart';
@@ -28,6 +29,51 @@ class PersonDetailPage extends ConsumerWidget {
 
   /// 人物 ID。
   final int personId;
+
+  /// 删除这个人（含提醒规则）。
+  ///
+  /// 二次确认：生日记录是用户手动积累的，误删很恼火。
+  ///
+  /// 为什么放在详情页而不是只藏在编辑页：
+  /// 用户从首页卡片点进来，最直接的诉求可能是「删掉这个人」，
+  /// 让他再进一层编辑页去找删除按钮是多余的。
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final person = ref.read(personDetailProvider(personId)).asData?.value;
+    final name = person?.displayName ?? '这个人';
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('删除「$name」？'),
+        content: const Text('生日记录和提醒规则都会被删除，此操作无法撤销。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.danger,
+            ),
+            child: const Text('删除'),
+          ),
+        ],
+      ),
+    );
+
+    if (ok != true || !context.mounted) return;
+
+    try {
+      await ref.read(personRepositoryProvider).delete(personId);
+      if (!context.mounted) return;
+      // 返回上一页——详情页对应的数据已经不存在了
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!context.mounted) return;
+      AppToast.error(context, '删除失败：$e');
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,6 +101,17 @@ class PersonDetailPage extends ConsumerWidget {
                 ref.invalidate(personListProvider);
               }
             },
+          ),
+          // 删除入口放在详情页，而不是只在编辑页里。
+          //
+          // 用户反馈：「卡片点进来就能直接删，不用绕去编辑页」。
+          // 详情页是查看这个人的主入口，删除属于「对这个人做什么」，
+          // 放在这里比藏进编辑页更符合直觉。
+          AppIconButton(
+            assetPath: AppIcons.trash,
+            semanticLabel: '删除',
+            color: AppColors.danger,
+            onPressed: () => _confirmDelete(context, ref),
           ),
         ],
       ),
