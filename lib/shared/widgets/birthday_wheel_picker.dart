@@ -1,37 +1,28 @@
-/// 生日选择器：轮盘式三人选择（月 / 日 / 年）。
+/// 生日选择器：三列滚轮（年 / 月 / 日）。
 ///
 /// ═══════════════════════════════════════════════════════════════
-///  为什么重做
+///  改版要点（用户反馈后重做）
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// 用户反馈：「添加人物生日的页面，选择生日的列表太长，不符合整体页面」。
+/// **问题 1：年份从 1900 开始**
+/// 旧实现 `minYear + index - 1`，索引 0 是 1900，
+/// 用户点开看到的是 1900、1901… 要往下滑一百多格才到 2000。
 ///
-/// 旧实现两个问题：
+/// 现在改为**新年份在前**：
+///   索引 0 = 不填
+///   索引 1 = 今年
+///   索引 2 = 去年
+///   …
+/// 打开时定位到「今年」，往上滑是更年轻，往下滑是更早。
+/// 这符合「大多数人生日在近几年」的直觉。
 ///
-/// 1. **年份用 DropdownButtonFormField，121 个选项**
-///    点开是一个覆盖半屏的长列表，要滑很久才能翻到 1990 年。
-///    iOS 的日期选择器、Android 的 DatePicker、
-///    微信的生日设置——没有一个是这么做的。
-///
-/// 2. **月/日也是下拉框**
-///    两次点击才能选定，且不能直观看到相邻选项。
-///
-/// ═══════════════════════════════════════════════════════════════
-///  现在的做法
-/// ═══════════════════════════════════════════════════════════════
-///
-/// 三列轮盘（Wheel）横向排列：
-///   [ 1995 ] [ 3 ] [ 24 ]
-///     年       月    日
-///
-/// · 滚轮可以连续滑动，手指不用抬起
-/// · 上下留出相邻值，能一眼看到「再滑一格会变成什么」
-/// · 中间高亮带，明确当前选中值
-/// · 高度固定在 180，不撑破页面
-/// · 年列可以选「不填」，对应动漫角色常见的情况
-///
-/// 这是 iOS / Material 日期选择器的共同形态，
-/// 大厂 App（微信、支付宝、淘宝）的生日设置页都是这个模式。
+/// **问题 2：整体方形、没有遮罩**
+/// 旧版是硬边矩形 + 上下渐变条，看起来像三根柱子。
+/// 现在：
+/// · 外层圆角 16，和内边距配合
+/// · 上下用真正的渐隐遮罩（不是色块盖）
+/// · 中间高亮带加圆角、加轻微阴影
+/// · 选中值加粗放大，非选中值缩小变淡
 library;
 
 import 'package:flutter/material.dart';
@@ -49,8 +40,7 @@ class BirthdayWheelPicker extends StatefulWidget {
     required this.year,
     required this.onChanged,
     super.key,
-    this.showYear = true,
-    this.minYear = 1900,
+    this.maxAge = 120,
   });
 
   /// 当前月份（1–12）。
@@ -65,26 +55,26 @@ class BirthdayWheelPicker extends StatefulWidget {
   /// 变化回调。
   final void Function(int month, int day, int? year) onChanged;
 
-  /// 是否显示年份列。
-  final bool showYear;
-
-  /// 年份下限。
-  final int minYear;
+  /// 年份上限（从今年往前推多少年）。
+  final int maxAge;
 
   @override
   State<BirthdayWheelPicker> createState() => _BirthdayWheelPickerState();
 }
 
 class _BirthdayWheelPickerState extends State<BirthdayWheelPicker> {
-  /// 单项高度。180 / 5 = 36，正好显示 5 行。
-  static const double _itemExtent = 36;
+  /// 单项高度。198 / 5 ≈ 39.6，取整 40，正好 5 行。
+  static const double _itemExtent = 40;
 
-  /// 选择器可视高度。
-  static const double _height = 180;
+  /// 选择器可视高度（5 行）。
+  static const double _height = 200;
 
   late FixedExtentScrollController _monthCtrl;
   late FixedExtentScrollController _dayCtrl;
   late FixedExtentScrollController _yearCtrl;
+
+  /// 今年，作为年份列的原点。
+  late final int _thisYear = DateTime.now().year;
 
   @override
   void initState() {
@@ -93,32 +83,56 @@ class _BirthdayWheelPickerState extends State<BirthdayWheelPicker> {
   }
 
   void _initControllers() {
-    final maxDay = _daysInMonth(widget.year ?? 2024, widget.month);
+    final maxDay = _daysInMonth(widget.year ?? _thisYear, widget.month);
     _monthCtrl = FixedExtentScrollController(initialItem: widget.month - 1);
-    _dayCtrl =
-        FixedExtentScrollController(initialItem: widget.day.clamp(1, maxDay) - 1);
-    // 年份列第一项是「不填」，所以索引要 +1
-    final yearCount = _yearCount;
-    final yearIdx = widget.year == null
-        ? 0
-        : (widget.year! - widget.minYear + 1).clamp(0, yearCount - 1);
-    _yearCtrl = FixedExtentScrollController(initialItem: yearIdx);
+    _dayCtrl = FixedExtentScrollController(
+      initialItem: widget.day.clamp(1, maxDay) - 1,
+    );
+    _yearCtrl = FixedExtentScrollController(
+      initialItem: _yearIndex(widget.year),
+    );
   }
+
+  /// 年份 → 滚轮索引。
+  ///
+  /// 0 = 不填，1 = 今年，2 = 去年 …
+  int _yearIndex(int? year) {
+    if (year == null) return 0;
+    final idx = _thisYear - year + 1;
+    // 超出范围的夹到边界，避免越界
+    return idx.clamp(0, widget.maxAge + 1);
+  }
+
+  /// 滚轮索引 → 年份。
+  int? _yearAt(int index) {
+    if (index == 0) return null;
+    final y = _thisYear - (index - 1);
+    if (y < _thisYear - widget.maxAge) return _thisYear - widget.maxAge;
+    return y;
+  }
+
+  /// 年份列总项数：不填 + maxAge+1 个年份。
+  int get _yearCount => widget.maxAge + 2;
 
   @override
   void didUpdateWidget(BirthdayWheelPicker old) {
     super.didUpdateWidget(old);
-    // 外部改了值（比如切换人物）时重建控制器
-    if (old.month != widget.month ||
-        old.day != widget.day ||
-        old.year != widget.year) {
+    // 外部值变了（切换人物）时重建控制器
+    if (old.year != widget.year) {
       _disposeControllers();
       _initControllers();
+      return;
+    }
+    if (old.month != widget.month) {
+      _monthCtrl.dispose();
+      _monthCtrl =
+          FixedExtentScrollController(initialItem: widget.month - 1);
+    }
+    if (old.day != widget.day) {
+      _dayCtrl.dispose();
+      _dayCtrl = FixedExtentScrollController(initialItem: widget.day - 1);
     }
   }
-
-  int get _yearCount =>
-      DateTime.now().year - widget.minYear + 2; // +1 不填，+1 闭合
 
   static int _daysInMonth(int year, int month) {
     if (month == 2) {
@@ -141,13 +155,12 @@ class _BirthdayWheelPickerState extends State<BirthdayWheelPicker> {
     super.dispose();
   }
 
-  /// 月份变化时，若日期超出该月上限则自动收敛。
+  /// 月份变化：日期超出该月上限时自动收敛。
   void _onMonthChanged(int index) {
     final newMonth = index + 1;
-    final maxDay = _daysInMonth(widget.year ?? 2024, newMonth);
+    final maxDay = _daysInMonth(widget.year ?? _thisYear, newMonth);
     final newDay = widget.day > maxDay ? maxDay : widget.day;
 
-    // 日期被修正时，同步滚轮位置
     if (newDay != widget.day) {
       _dayCtrl.jumpToItem(newDay - 1);
     }
@@ -158,11 +171,12 @@ class _BirthdayWheelPickerState extends State<BirthdayWheelPicker> {
     widget.onChanged(widget.month, index + 1, widget.year);
   }
 
+  /// 年份变化：闰年切换可能让 2/29 失效。
   void _onYearChanged(int index) {
-    final newYear = index == 0 ? null : widget.minYear + index - 1;
-    // 闰年切换可能让 2/29 失效
-    final maxDay = _daysInMonth(newYear ?? 2024, widget.month);
+    final newYear = _yearAt(index);
+    final maxDay = _daysInMonth(newYear ?? _thisYear, widget.month);
     final newDay = widget.day > maxDay ? maxDay : widget.day;
+
     if (newDay != widget.day) {
       _dayCtrl.jumpToItem(newDay - 1);
     }
@@ -173,99 +187,116 @@ class _BirthdayWheelPickerState extends State<BirthdayWheelPicker> {
   Widget build(BuildContext context) {
     AppColors.watch(context);
 
-    final dayCount = _daysInMonth(widget.year ?? 2024, widget.month);
+    final dayCount = _daysInMonth(widget.year ?? _thisYear, widget.month);
 
-    return Container(
-      height: _height,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceSunken,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: Stack(
-        children: [
-          // 中间选中高亮带
-          Positioned.fill(
-            child: Center(
-              child: Container(
-                height: _itemExtent,
-                margin: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.15),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: Container(
+        height: _height,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.hairline),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        child: Stack(
+          children: [
+            // 中间高亮带
+            Positioned.fill(
+              child: Center(
+                child: Container(
+                  height: _itemExtent,
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceSunken,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
               ),
             ),
-          ),
 
-          // 三列滚轮
-          Row(
-            children: [
-              if (widget.showYear) ...[
+            // 三列滚轮
+            Row(
+              children: [
                 Expanded(
                   flex: 4,
                   child: _buildWheel(
                     controller: _yearCtrl,
                     count: _yearCount,
                     onChanged: _onYearChanged,
-                    labelBuilder: (i) =>
-                        i == 0 ? '不填' : '${widget.minYear + i - 1}',
-                    suffix: '年',
+                    labelBuilder: (i) {
+                      if (i == 0) return '不填';
+                      final y = _yearAt(i);
+                      return '${y ?? ''}';
+                    },
+                    suffixBuilder: (i) => i == 0 ? '' : '年',
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: _buildWheel(
+                    controller: _monthCtrl,
+                    count: 12,
+                    onChanged: _onMonthChanged,
+                    labelBuilder: (i) => '${i + 1}',
+                    suffixBuilder: (_) => '月',
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: _buildWheel(
+                    controller: _dayCtrl,
+                    count: dayCount,
+                    onChanged: _onDayChanged,
+                    labelBuilder: (i) => '${i + 1}',
+                    suffixBuilder: (_) => '日',
                   ),
                 ),
               ],
-              Expanded(
-                flex: 3,
-                child: _buildWheel(
-                  controller: _monthCtrl,
-                  count: 12,
-                  onChanged: _onMonthChanged,
-                  labelBuilder: (i) => '${i + 1}',
-                  suffix: '月',
-                ),
-              ),
-              Expanded(
-                flex: 3,
-                child: _buildWheel(
-                  controller: _dayCtrl,
-                  count: dayCount,
-                  onChanged: _onDayChanged,
-                  labelBuilder: (i) => '${i + 1}',
-                  suffix: '日',
-                ),
-              ),
-            ],
-          ),
-
-          // 上下渐隐遮罩，让边缘柔和
-          IgnorePointer(
-            child: Column(
-              children: [
-                _buildFade(top: true),
-                const Spacer(),
-                _buildFade(top: false),
-              ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildFade({required bool top}) {
-    return Container(
-      height: (_height - _itemExtent) / 2,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: top ? Alignment.topCenter : Alignment.bottomCenter,
-          end: top ? Alignment.bottomCenter : Alignment.topCenter,
-          colors: [
-            AppColors.surfaceSunken,
-            AppColors.surfaceSunken.withValues(alpha: 0),
+            // 上下渐隐遮罩（真正的渐变，不是色块）
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: (_height - _itemExtent) / 2,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        AppColors.surface,
+                        AppColors.surface.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: (_height - _itemExtent) / 2,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        AppColors.surface,
+                        AppColors.surface.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -277,20 +308,23 @@ class _BirthdayWheelPickerState extends State<BirthdayWheelPicker> {
     required int count,
     required ValueChanged<int> onChanged,
     required String Function(int) labelBuilder,
-    required String suffix,
+    required String Function(int) suffixBuilder,
   }) {
     return ListWheelScrollView.useDelegate(
       controller: controller,
       itemExtent: _itemExtent,
-      // 弧度小一点，看起来更像 iOS 的滚轮
-      diameterRatio: 2.2,
-      perspective: 0.002,
+      diameterRatio: 2.0,
+      perspective: 0.003,
       physics: const FixedExtentScrollPhysics(),
       onSelectedItemChanged: onChanged,
       childDelegate: ListWheelChildBuilderDelegate(
         childCount: count,
         builder: (context, index) {
           if (index < 0 || index >= count) return null;
+
+          // 用滚轮位置判断是否选中，让选中项加粗放大
+          final selected = _isSelected(controller, index);
+
           return Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -300,23 +334,38 @@ class _BirthdayWheelPickerState extends State<BirthdayWheelPicker> {
                 Text(
                   labelBuilder(index),
                   style: AppTextStyles.numberSmall.copyWith(
-                    fontSize: 16,
-                    color: AppColors.textPrimary,
+                    fontSize: selected ? 18 : 15,
+                    fontWeight:
+                        selected ? FontWeight.w700 : FontWeight.w400,
+                    color: selected
+                        ? AppColors.textPrimary
+                        : AppColors.textTertiary,
                   ),
                 ),
-                const SizedBox(width: 2),
-                Text(
-                  suffix,
-                  style: AppTextStyles.label.copyWith(
-                    color: AppColors.textTertiary,
-                    fontSize: 10,
+                if (suffixBuilder(index).isNotEmpty) ...[
+                  const SizedBox(width: 2),
+                  Text(
+                    suffixBuilder(index),
+                    style: AppTextStyles.label.copyWith(
+                      fontSize: 10,
+                      color: selected
+                          ? AppColors.textSecondary
+                          : AppColors.textDisabled,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           );
         },
       ),
     );
+  }
+
+  /// 判断某项是否是当前选中项。
+  bool _isSelected(FixedExtentScrollController c, int index) {
+    if (!c.hasClients) return false;
+    final current = (c.offset / _itemExtent).round();
+    return current == index;
   }
 }

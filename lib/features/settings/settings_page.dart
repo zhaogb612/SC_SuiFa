@@ -18,6 +18,8 @@ import '../../data/services/update_service.dart';
 import '../../shared/widgets/app_icon.dart';
 import 'about_page.dart';
 import '../stats/stats_page.dart';
+import '../home/home_providers.dart';
+import '../home/person_detail_page.dart';
 import 'tutorial_page.dart';
 import 'appearance_page.dart';
 import 'backup_page.dart';
@@ -88,7 +90,19 @@ class SettingsPage extends ConsumerWidget {
                   iconPath: AppIcons.chart,
                   label: '数据统计',
                   subtitle: '生日、日记、备忘录的汇总',
-                  onTap: () => _push(context, const StatsPage()),
+                  onTap: () => _push(
+                    context,
+                    StatsPage(
+                      onOpenPerson: (id) => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => PersonDetailPage(personId: id),
+                        ),
+                      ),
+                      onRemovePerson: (id) async {
+                        await ref.read(personRepositoryProvider).delete(id);
+                      },
+                    ),
+                  ),
                 ),
                 _Row(
                   iconPath: AppIcons.download,

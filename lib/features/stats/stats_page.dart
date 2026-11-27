@@ -26,6 +26,7 @@ import '../../domain/models/memo.dart';
 import '../../domain/models/person.dart';
 import '../../shared/widgets/app_icon.dart';
 import '../../shared/widgets/app_widgets.dart';
+import 'stats_detail_page.dart';
 import '../diary/diary_providers.dart';
 import '../home/home_providers.dart';
 import '../memo/memo_providers.dart';
@@ -33,7 +34,39 @@ import '../memo/memo_providers.dart';
 /// 统计页。
 class StatsPage extends ConsumerWidget {
   /// 创建页面。
-  const StatsPage({super.key});
+  const StatsPage({
+    super.key,
+    this.onOpenPerson,
+    this.onRemovePerson,
+  });
+
+  /// 点击人物（从钻取列表进入详情）。
+  final void Function(int personId)? onOpenPerson;
+
+  /// 删除人物（从钻取列表左滑）。
+  final Future<void> Function(int personId)? onRemovePerson;
+
+  /// 打开钻取页。
+  void _drill(
+    BuildContext context, {
+    required String title,
+    StatsDrillKind? kind,
+    int? month,
+    String? zodiac,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StatsDetailPage(
+          title: title,
+          kind: kind,
+          month: month,
+          zodiac: zodiac,
+          onOpenPerson: onOpenPerson,
+          onRemovePerson: onRemovePerson,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,7 +140,22 @@ class StatsPage extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
                   ),
-                  child: _BirthdayCard(stats: bStats),
+                  child: _BirthdayCard(
+                    stats: bStats,
+                    onDrill: ({
+                      required String title,
+                      StatsDrillKind? kind,
+                      int? month,
+                      String? zodiac,
+                    }) =>
+                        _drill(
+                      context,
+                      title: title,
+                      kind: kind,
+                      month: month,
+                      zodiac: zodiac,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -252,9 +300,20 @@ class _OverviewCard extends StatelessWidget {
 
 /// 生日统计卡。
 class _BirthdayCard extends StatelessWidget {
-  const _BirthdayCard({required this.stats});
+  const _BirthdayCard({
+    required this.stats,
+    required this.onDrill,
+  });
 
   final BirthdayStats stats;
+
+  /// 钻取回调：(标题, 类型, 月份, 星座)。
+  final void Function({
+    required String title,
+    StatsDrillKind? kind,
+    int? month,
+    String? zodiac,
+  }) onDrill;
 
   @override
   Widget build(BuildContext context) {
@@ -337,9 +396,15 @@ class _MonthBars extends StatelessWidget {
   Widget build(BuildContext context) {
     AppColors.watch(context);
 
-    final maxCount = byMonth
-        .map((e) => e.count)
-        .reduce((a, b) => a > b ? a : b);
+    // ⚠️ 必须防御空列表：reduce 在空集合上会抛
+    // 「Bad state: No element」，直接红屏。
+    // 用户可能在统计页停留时删光所有人物，导致列表瞬间为空。
+    if (byMonth.isEmpty) return const SizedBox.shrink();
+
+    var maxCount = 1;
+    for (final b in byMonth) {
+      if (b.count > maxCount) maxCount = b.count;
+    }
 
     // 补齐 12 个月，缺失的显示空槽
     final counts = List<int>.filled(13, 0);

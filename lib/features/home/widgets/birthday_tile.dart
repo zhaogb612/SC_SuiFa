@@ -22,6 +22,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../domain/models/birthday_countdown.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_widgets.dart';
+import '../../../domain/models/person.dart';
 import '../home_providers.dart';
 
 /// 单个人物的列表项。
@@ -144,13 +145,56 @@ class BirthdayTile extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 3),
-        Text(
-          person.birthdayLabel as String,
-          style: AppTextStyles.numberSmall.copyWith(
-            color: AppColors.textTertiary,
-          ),
+        // 第二行：生日日期 + 类型小标签
+        //
+        // 用户要求：「在人物右下角加个小标签区分身边人/动漫角色，
+        // 不用太显眼，让用户明白就可以」。
+        //
+        // 做法：紧跟在日期后面，用一个极小的描边标签。
+        // · 不用填充色块（太抢眼，一排列表会显得花）
+        // · 只用 1px 边框 + 9sp 小字 + 弱化色
+        // · 动漫角色用品牌色边框，身边人用灰色——颜色即区分
+        Row(
+          children: [
+            Text(
+              person.birthdayLabel as String,
+              style: AppTextStyles.numberSmall.copyWith(
+                color: AppColors.textTertiary,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            _buildKindTag(person.kind as PersonKind),
+          ],
         ),
       ],
+    );
+  }
+
+  /// 类型小标签：动漫角色 / 身边的人。
+  ///
+  /// 极简设计——描边而非填充，9sp 字号，不抢日期和姓名的焦点。
+  Widget _buildKindTag(PersonKind kind) {
+    final isAnime = kind == PersonKind.anime;
+    final color = isAnime ? AppColors.primary : AppColors.textDisabled;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0.5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(
+          color: color.withValues(alpha: 0.35),
+          width: 0.5,
+        ),
+      ),
+      child: Text(
+        isAnime ? '角色' : '身边',
+        style: AppTextStyles.label.copyWith(
+          color: color.withValues(alpha: 0.9),
+          fontSize: 9,
+          height: 1.2,
+          letterSpacing: 0,
+        ),
+      ),
     );
   }
 

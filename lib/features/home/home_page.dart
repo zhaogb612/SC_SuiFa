@@ -26,6 +26,7 @@ import '../../shared/widgets/app_widgets.dart';
 import 'home_providers.dart';
 import 'widgets/birthday_tile.dart';
 import 'widgets/today_star_card.dart';
+import 'widgets/removable_birthday_list.dart';
 import 'widgets/upcoming_header.dart';
 
 /// 首页。
@@ -43,7 +44,7 @@ class HomePage extends ConsumerWidget {
   final VoidCallback? onAddPerson;
 
   /// 删除某个人物（滑动列表中触发）。
-  final void Function(int personId)? onRemovePerson;
+  final Future<void> Function(int personId)? onRemovePerson;
 
   /// 点击某个人物。
   final void Function(int personId)? onOpenPerson;
@@ -235,24 +236,17 @@ class HomePage extends ConsumerWidget {
               ),
             ),
           ),
-        // 独立列表（可滑动删除）
-        SliverList.builder(
-          itemCount: todayList.length,
-          itemBuilder: (context, index) {
-            final item = todayList[index];
-            return Dismissible(
-              key: ValueKey('today-${item.person.id}'),
-              direction: DismissDirection.endToStart,
-              background: _buildDismissBackground(),
-              confirmDismiss: (_) => _confirmRemove(context, item),
-              onDismissed: (_) => onRemovePerson?.call(item.person.id),
-              child: BirthdayTile(
-                item: item,
-                showDivider: index < todayList.length - 1,
-                onTap: () => onOpenPerson?.call(item.person.id),
-              ),
-            );
-          },
+                // 独立列表（可滑动删除）
+        //
+        // 用专门的组件而不是内联 Dismissible：
+        // 它内部会先本地移除再删数据库，
+        // 避免「删了但卡片还在」和 Dismissible 红屏。
+        SliverToBoxAdapter(
+          child: RemovableBirthdayList(
+            items: todayList,
+            onOpen: onOpenPerson,
+            onRemove: onRemovePerson,
+          ),
         ),
       ],
 
@@ -310,64 +304,6 @@ class HomePage extends ConsumerWidget {
     ];
   }
 
-  /// 滑动删除时的红色背景。
-  Widget _buildDismissBackground() {
-    return Container(
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSpacing.lg),
-      color: AppColors.danger.withValues(alpha: 0.12),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppIcon(
-            AppIcons.trash,
-            size: 16,
-            color: AppColors.danger,
-            semanticLabel: '删除',
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            '删除',
-            style: AppTextStyles.label.copyWith(
-              color: AppColors.danger,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 删除前确认。生日记录是用户手动积累的，误删会很恼火。
-  Future<bool> _confirmRemove(
-    BuildContext context,
-    PersonWithCountdown item,
-  ) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('删除这条生日记录？'),
-        content: Text(
-          '「${item.person.displayName}」的生日和提醒规则都会被删除，'
-          '此操作无法撤销。',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.danger,
-            ),
-            child: const Text('删除'),
-          ),
-        ],
-      ),
-    );
-    return ok ?? false;
-  }
 
   /// 添加按钮。
   ///

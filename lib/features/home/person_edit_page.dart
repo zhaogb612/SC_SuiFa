@@ -71,6 +71,9 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
   bool _busy = false;
   bool _isAnime = false;
   bool _loading = true;
+
+  /// 是否正在保存（防重复提交）。
+  bool _saving = false;
   Person? _existing;
 
   @override
@@ -522,48 +525,97 @@ class _PersonEditPageState extends ConsumerState<PersonEditPage> {
       return;
     }
 
+    // 月份/日期合法性校验
+    //
+    // 滚轮理论上不会产生非法值，但用户可能通过极端操作
+    // （快速滑动、外部数据导入）造成越界。这里挡一道，
+    // 避免把 0 月 0 日这类坏数据写进数据库——
+    // 那种数据会让首页排序和倒计时全部算错。
+    if (_month < 1 || _month > 12) {
+      AppToast.error(context, '月份无效（$_month），请重新选择');
+      return;
+    }
+    final maxDay = DateTime(2024, _month + 1, 0).day;
+    if (_day < 1 || _day > maxDay) {
+      AppToast.error(context, '日期无效（$_day），请重新选择');
+      return;
+    }
+    if (_year != null && (_year! < 1900 || _year! > DateTime.now().year)) {
+      AppToast.error(context, '年份无效（$_year），请重新选择');
+      return;
+    }
+
+    if (_saving) return;
+    setState(() => _saving = true);
+
     final repo = ref.read(personRepositoryProvider);
     final now = DateTime.now();
     final originalName = _originalNameController.text.trim();
     final note = _noteController.text.trim();
 
-    if (_existing != null) {
-      await repo.update(
-        _existing!.copyWith(
-          displayName: name,
-          originalName: originalName.isEmpty ? null : originalName,
-          note: note.isEmpty ? null : note,
-          birthMonth: _month,
-          birthDay: _day,
-          birthYear: _year,
-          avatarPath: _avatarPath,
-          avatarUrl: _avatarUrl,
-          kind: _isAnime ? PersonKind.anime : PersonKind.real,
-          updatedAt: now,
-        ),
-      );
-    } else {
-      await repo.create(
-        Person(
-          id: 0,
-          kind: _isAnime ? PersonKind.anime : PersonKind.real,
-          displayName: name,
-          originalName: originalName.isEmpty ? null : originalName,
-          note: note.isEmpty ? null : note,
-          birthMonth: _month,
-          birthDay: _day,
-          birthYear: _year,
-          avatarPath: _avatarPath,
-          avatarUrl: _avatarUrl,
-          source: PersonSource.manual,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
-    }
+    try {
+      if (_existing != null) {
+        await repo.update(
+          _existing!.copyWith(
+            displayName: name,
+            originalName: originalName.isEmpty ? null : originalName,
+            note: note.isEmpty ? null : note,
+            birthMonth: _month,
+            birthDay: _day,
+            birthYear: _year,
+            avatarPath: _avatarPath,
+            avatarUrl: _avatarUrl,
+            kind: _isAnime ? PersonKind.anime : PersonKind.real,
+            updatedAt: now,
+          ),
+        );
+      } else {
+        await repo.create(
+          Person(
+            id: 0,
+            kind: _isAnime ? PersonKind.anime : PersonKind.real,
+            displayName: name,
+            originalName: originalName.isEmpty ? null : originalName,
+            note: note.isEmpty ? null : note,
+            birthMonth: _month,
+            birthDay: _day,
+            birthYear: _year,
+            avatarPath: _avatarPath,
+            avatarUrl: _avatarUrl,
+            source: PersonSource.manual,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+      }
 
-    if (!mounted) return;
-    Navigator.of(context).pop(true);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e, st) {
+      // 之前没有 try-catch，任何异常（唯一索引冲突、
+      // 磁盘写满、数据库锁）都会让保存静默失败，
+      // 用户只看到「点了没反应」。
+      debugPrint('保存人物失败: $e\n$st');
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppToast.error(context, '保存失败：${_friendlyError(e)}');
+    }
+  }
+
+  /// 把异常翻译成用户能看懂的话。
+  String _friendlyError(Object e) {
+    final msg = e.toString();
+    if (msg.contains('UNIQUE constraint')) {
+      return '这个名字已经存在了，换一个名字试试';
+    }
+    if (msg.contains('disk') || msg.contains('full')) {
+      return '存储空间不足，请清理后再试';
+    }
+    if (msg.contains('locked') || msg.contains('busy')) {
+      return '数据库正忙，请稍后再试';
+    }
+    // 兜底：截断原始信息，避免弹窗被撑爆
+    return msg.length > 60 ? '${msg.substring(0, 60)}…' : msg;
   }
 
   Future<void> _confirmDelete() async {

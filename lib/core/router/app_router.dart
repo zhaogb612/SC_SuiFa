@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/home/add_person_page.dart';
@@ -13,6 +14,7 @@ import '../../features/calendar/calendar_page.dart';
 import '../../features/memo/memo_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/home/home_providers.dart';
+import '../providers.dart';
 import '../../features/home/person_detail_page.dart';
 import '../../features/home/person_edit_page.dart';
 import '../../features/settings/permissions_page.dart';
@@ -78,6 +80,26 @@ abstract final class AppRouter {
                     onAddPerson: () => context.push(AppRoutes.addPerson),
                     onOpenPerson: (id) =>
                         context.push(AppRoutes.personDetailOf(id)),
+                    // 今日卡片：点进去看当天寿星的详情。
+                    //
+                    // ⚠️ 这里之前**没有传**，onOpenToday 是 null，
+                    // 导致用户点卡片完全没反应。
+                    // 现在无论几人过生日，都跳到第一个人的详情页
+                    // （今日卡片本身是概览，具体操作在详情页里做）。
+                    onOpenToday: () {
+                      final container = ProviderScope.containerOf(context);
+                      final today =
+                          container.read(todayPersonsProvider).asData?.value ??
+                              const [];
+                      if (today.isEmpty) return;
+                      context.push(AppRoutes.personDetailOf(today.first.id));
+                    },
+                    onRemovePerson: (id) async {
+                      final container = ProviderScope.containerOf(context);
+                      await container
+                          .read(personRepositoryProvider)
+                          .delete(id);
+                    },
                   ),
                   routes: [
                     GoRoute(
