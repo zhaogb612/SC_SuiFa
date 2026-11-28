@@ -82,15 +82,30 @@ $Targets = @(
     @{ Path = (Join-Path $EnvRoot 'flutter-home\pub-cache');Level = 'Deep';     Desc = 'Pub 包缓存（需重下）' }
 )
 
-# 自动发现旧版本 Gradle 缓存目录（7.x / 8.x 中非当前使用的）
+# 自动发现 Gradle 版本目录
 $currentGradle = '9.5.0'
 if (Test-Path $GradleCaches) {
     Get-ChildItem $GradleCaches -Directory -ErrorAction SilentlyContinue | ForEach-Object {
-        if ($_.Name -match '^\d+\.\d+(\.\d+)?$' -and $_.Name -ne $currentGradle) {
+        if ($_.Name -notmatch '^\d+\.\d+(\.\d+)?$') { return }
+
+        if ($_.Name -ne $currentGradle) {
+            # 旧版本 Gradle 的整个缓存目录
             $Targets += @{
                 Path  = $_.FullName
                 Level = 'Standard'
                 Desc  = "Gradle 旧版缓存 $($_.Name)"
+            }
+        } else {
+            # 当前版本中的 transforms 是 AAR 解包与字节码转换的中间产物。
+            # 实测可占 4 GB 以上——比模块缓存还大。
+            # 删除后下次构建按需重建，不影响正确性。
+            $transforms = Join-Path $_.FullName 'transforms'
+            if (Test-Path $transforms) {
+                $Targets += @{
+                    Path  = $transforms
+                    Level = 'Safe'
+                    Desc  = 'Gradle 依赖转换缓存'
+                }
             }
         }
     }
